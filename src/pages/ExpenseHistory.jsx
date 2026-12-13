@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
 import Pagination from '../components/Pagination';
 import MobileDataCard from '../components/MobileDataCard';
 import PageHeader from '../components/PageHeader';
@@ -18,10 +19,23 @@ export default function ExpenseHistory() {
   const [expenses, setExpenses] = useState([]);
   const [filters, setFilters] = useState({ from: '', to: '', category_id: '' });
   const [appliedFilters, setAppliedFilters] = useState(filters);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
-  const pagination = usePagination(expenses);
+  const filteredExpenses = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return expenses;
+    return expenses.filter((expense) => [
+      expense.description,
+      expense.category,
+      expense.code,
+      expense.staff_name,
+      expense.ingredient_name_snapshot,
+      expense.status,
+    ].filter(Boolean).join(' ').toLowerCase().includes(query));
+  }, [expenses, search]);
+  const pagination = usePagination(filteredExpenses);
 
   useEffect(() => {
     let active = true;
@@ -125,14 +139,32 @@ export default function ExpenseHistory() {
       )}
 
       <section className="overflow-hidden rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Catatan pengeluaran</h2>
-          <span className="text-[11px] text-gray-500 md:text-sm">{expenses.length} catatan</span>
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Catatan pengeluaran</h2>
+            <span className="text-[11px] text-gray-500 md:text-sm">{filteredExpenses.length} catatan</span>
+          </div>
+          <label className="relative block w-full md:max-w-sm">
+            <span className="sr-only">Cari riwayat pengeluaran</span>
+            <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                pagination.reset();
+              }}
+              placeholder="Cari deskripsi, kategori, kode..."
+              className="min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-white py-2 pl-10 pr-3 text-sm text-brand-maroon outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-brand-orange"
+            />
+          </label>
         </div>
         {loading ? (
           <p className="py-10 text-center text-sm text-gray-500">Memuat riwayat…</p>
-        ) : expenses.length === 0 ? (
-          <p className="py-10 text-center text-sm text-gray-500">Tidak ada pengeluaran pada filter ini.</p>
+        ) : filteredExpenses.length === 0 ? (
+          <p className="py-10 text-center text-sm text-gray-500">
+            {search.trim() ? 'Tidak ditemukan pengeluaran yang cocok dengan pencarian.' : 'Tidak ada pengeluaran pada filter ini.'}
+          </p>
         ) : (
           <div className="space-y-3">
             {pagination.items.map((expense) => (

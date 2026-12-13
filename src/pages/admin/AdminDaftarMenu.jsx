@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, Coffee, Pencil, Trash2 } from 'lucide-react';
+import { Calendar, Coffee, Pencil, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Modal from '../../components/Modal';
 import CurrentDate from '../../components/CurrentDate';
@@ -12,6 +12,7 @@ const money = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
 
 export default function AdminDaftarMenu() {
   const [activeFilter, setActiveFilter] = useState('Semua menu');
+  const [search, setSearch] = useState('');
   const [menuData, setMenuData] = useState([]);
   const [addonData, setAddonData] = useState([]);
   const [editingMenu, setEditingMenu] = useState(null);
@@ -41,12 +42,19 @@ export default function AdminDaftarMenu() {
     'Add-on',
     'Belum lengkap',
   ], [menuData]);
-  const filteredMenu = useMemo(() => items.filter((item) => {
-    if (activeFilter === 'Semua menu') return true;
-    if (activeFilter === 'Belum lengkap') return item.hpp === null;
-    if (activeFilter === 'Add-on') return item.itemType === 'addon';
-    return item.itemType === 'menu' && item.category === activeFilter;
-  }), [activeFilter, items]);
+  const filteredMenu = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchesSearch = !query || `${item.name || ''} ${item.category || ''} ${item.menu_category || ''}`
+        .toLowerCase()
+        .includes(query);
+      if (!matchesSearch) return false;
+      if (activeFilter === 'Semua menu') return true;
+      if (activeFilter === 'Belum lengkap') return item.hpp === null;
+      if (activeFilter === 'Add-on') return item.itemType === 'addon';
+      return item.itemType === 'menu' && item.category === activeFilter;
+    });
+  }, [activeFilter, items, search]);
   const pagination = usePagination(filteredMenu);
   const pageMenu = pagination.items;
 
@@ -107,6 +115,21 @@ export default function AdminDaftarMenu() {
       </header>
 
       {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+      <label className="relative mb-3 block">
+        <span className="sr-only">Cari menu atau kategori</span>
+        <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            pagination.reset();
+          }}
+          placeholder="Cari menu atau kategori..."
+          className="min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-white py-2 pl-10 pr-3 text-sm text-brand-maroon outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-brand-orange"
+        />
+      </label>
 
       <div className="mb-3 flex gap-2 overflow-x-auto pb-3">
         {filters.map((filter) => (

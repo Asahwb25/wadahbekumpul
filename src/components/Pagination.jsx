@@ -8,7 +8,7 @@ export default function Pagination({ page, pageCount, total, pageSize, itemLabel
   const lastItem = Math.min(page * pageSize, total);
 
   return (
-    <nav aria-label="Navigasi halaman" className="mt-4 mb-24 flex flex-col gap-3 border-t border-gray-100 pt-3 sm:flex-row sm:items-center sm:justify-between lg:mb-0">
+    <nav aria-label="Navigasi halaman" className="mt-4 mb-23 flex flex-col gap-3 border-t border-gray-100 pt-3 sm:flex-row sm:items-center sm:justify-between lg:mb-0">
       <p className="text-[13px] text-gray-500">
         Menampilkan {firstItem}–{lastItem} dari {total} {itemLabel}
       </p>

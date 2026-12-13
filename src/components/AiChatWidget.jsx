@@ -61,10 +61,13 @@ export default function AiChatWidget() {
   const [engine, setEngine] = useState('gemini');
   const [days, setDays] = useState(180);
   const [sending, setSending] = useState(false);
+  const [launcherPosition, setLauncherPosition] = useState(null);
 
   const idRef = useRef(0);
   const inputRef = useRef(null);
   const endRef = useRef(null);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
 
   const push = (message) => setMessages((list) => [...list, { ...message, id: (idRef.current += 1) }]);
 
@@ -75,6 +78,59 @@ export default function AiChatWidget() {
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages, sending, open]);
+
+  useEffect(() => {
+    const keepLauncherVisible = () => {
+      setLauncherPosition((position) => {
+        if (!position) return position;
+        return {
+          left: Math.max(0, Math.min(position.left, window.innerWidth - 56)),
+          top: Math.max(0, Math.min(position.top, window.innerHeight - 56)),
+        };
+      });
+    };
+    window.addEventListener('resize', keepLauncherVisible);
+    return () => window.removeEventListener('resize', keepLauncherVisible);
+  }, []);
+
+  const startLauncherDrag = (event) => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: bounds.left,
+      top: bounds.top,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveLauncher = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+
+    drag.moved = true;
+    setLauncherPosition({
+      left: Math.max(0, Math.min(drag.left + deltaX, window.innerWidth - 56)),
+      top: Math.max(0, Math.min(drag.top + deltaY, window.innerHeight - 56)),
+    });
+  };
+
+  const endLauncherDrag = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+    }
+  };
 
   const ask = async (question, askDays, askEngine) => {
     setSending(true);
@@ -134,10 +190,22 @@ export default function AiChatWidget() {
     return (
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onPointerDown={startLauncherDrag}
+        onPointerMove={moveLauncher}
+        onPointerUp={endLauncherDrag}
+        onPointerCancel={() => { dragRef.current = null; }}
+        onClick={() => {
+          if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+          }
+          setOpen(true);
+        }}
         aria-label="Buka asisten AI"
-        title="Tanya asisten"
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full border-2 border-brand-maroon bg-brand-orange text-white shadow-[3px_3px_0px_#3E1A2B] transition-transform hover:scale-105"
+        aria-description="Tahan lalu geser untuk memindahkan tombol. Ketuk untuk membuka asisten."
+        title="Geser untuk pindahkan, ketuk untuk buka asisten"
+        style={launcherPosition ? { left: launcherPosition.left, top: launcherPosition.top } : undefined}
+        className={`fixed z-50 flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 border-brand-maroon bg-brand-orange text-white shadow-[3px_3px_0px_#3E1A2B] transition-colors hover:brightness-105 active:brightness-95 ${launcherPosition ? '' : 'bottom-5 right-5'} cursor-grab active:cursor-grabbing`}
       >
         <Coffee size={24} />
       </button>
