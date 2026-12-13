@@ -75,7 +75,7 @@ export default function StaffSewa() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto w-full overflow-hidden">
+    <div className="mx-auto w-full max-w-7xl overflow-hidden p-3 md:p-8">
       <PageHeader 
         title="Sewa PlayBox" 
         subtitle={rate === null ? 'Memuat tarif…' : `Rp${pricePerHour.toLocaleString('id-ID')} per jam. Dicatat sebagai pendapatan terpisah dari menu.`}
@@ -88,12 +88,12 @@ export default function StaffSewa() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+      <div className="grid w-full grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
         
         {/* KOLOM KIRI (Form Sewa) - Tambah min-w-0 */}
         <div className="lg:col-span-2 min-w-0">
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-4 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-            <h2 className="text-xl md:text-2xl font-bold text-brand-maroon font-display mb-6">Sewa baru</h2>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-6 md:text-2xl">Sewa baru</h2>
             
             {/* Input Durasi */}
             <div className="mb-6">
@@ -101,17 +101,17 @@ export default function StaffSewa() {
               <div className="flex items-center justify-between bg-[#FDF8E8] border-2 border-brand-maroon rounded-2xl p-3 md:p-4">
                 <button 
                   onClick={() => setDuration(Math.max(1, duration - 1))}
-                  className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-white border-2 border-brand-maroon rounded-full hover:bg-gray-50 text-brand-maroon shadow-[2px_2px_0px_#3E1A2B] shrink-0"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-maroon bg-white text-brand-maroon shadow-[2px_2px_0px_#3E1A2B] hover:bg-gray-50 active:bg-gray-100 md:h-12 md:w-12"
                 >
                   <Minus size={18} className="md:w-5 md:h-5" />
                 </button>
                 <div className="flex items-baseline gap-1 md:gap-2">
-                  <span className="text-4xl md:text-5xl font-extrabold font-display text-brand-maroon">{duration}</span>
+                  <span className="font-display text-3xl font-extrabold text-brand-maroon md:text-5xl">{duration}</span>
                   <span className="text-lg md:text-xl font-bold text-brand-maroon">jam</span>
                 </div>
                 <button 
                   onClick={() => setDuration(Math.min(24, duration + 1))}
-                  className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-brand-orange border-2 border-brand-maroon rounded-full hover:bg-opacity-90 text-white shadow-[2px_2px_0px_#3E1A2B] shrink-0"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-maroon bg-brand-orange text-white shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 active:translate-y-0.5 md:h-12 md:w-12"
                 >
                   <Plus size={18} className="md:w-5 md:h-5" />
                 </button>
@@ -124,7 +124,7 @@ export default function StaffSewa() {
                 <button
                   key={jam}
                   onClick={() => setDuration(jam)}
-                  className={`py-2 rounded-xl text-xs md:text-sm font-bold border-2 border-brand-maroon transition-colors ${
+                  className={`min-h-10 rounded-xl border-2 border-brand-maroon py-2 text-xs font-bold transition-colors active:scale-[0.98] md:text-sm ${
                     duration === jam ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                   }`}
                 >
@@ -157,12 +157,12 @@ export default function StaffSewa() {
             </div>
 
             {/* Total Otomatis (FIX: Layout Desktop) */}
-            <div className="bg-[#FCEAE8] border-2 border-brand-maroon rounded-2xl p-4 md:p-6 mb-8 flex flex-col md:flex-row md:justify-between md:items-center gap-2 md:gap-4">
+            <div className="mb-5 flex flex-col gap-2 rounded-2xl border-2 border-brand-maroon bg-[#FCEAE8] p-3 md:mb-8 md:flex-row md:items-center md:justify-between md:gap-4 md:p-6">
               <div className="shrink-0">
                 <p className="text-[10px] md:text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Total otomatis</p>
                 <p className="text-xs md:text-sm font-medium text-brand-maroon">{duration} jam × Rp{pricePerHour.toLocaleString('id-ID')}</p>
               </div>
-              <p className="text-3xl md:text-4xl font-extrabold font-display text-brand-maroon text-left md:text-right mt-1 md:mt-0 break-all">
+              <p className="mt-1 break-words text-left font-display text-2xl font-extrabold text-brand-maroon md:mt-0 md:text-right md:text-4xl">
                 Rp{totalPrice.toLocaleString('id-ID')}
               </p>
             </div>
@@ -171,7 +171,7 @@ export default function StaffSewa() {
             <button
               onClick={saveRental}
               disabled={saving || rate === null}
-              className="w-full bg-brand-orange text-white font-bold text-base md:text-lg py-3 md:py-4 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 text-base font-bold text-white shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 md:py-4 md:text-lg"
             >
               <CheckCircle2 size={20} /> {saving ? 'Menyimpan…' : 'Simpan sewa'}
             </button>
@@ -181,16 +181,16 @@ export default function StaffSewa() {
         </div>
 
         {/* KOLOM KANAN (Statistik & Riwayat) - Tambah min-w-0 */}
-        <div className="lg:col-span-1 min-w-0 space-y-6">
+        <div className="min-w-0 space-y-3 md:space-y-6 lg:col-span-1">
           
-          <div className="bg-brand-maroon text-white rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
+          <div className="rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <p className="font-bold text-[10px] md:text-xs tracking-wider uppercase mb-2 text-gray-300">Playbox hari ini</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold font-display mb-1">Rp{todayRevenue.toLocaleString('id-ID')}</h2>
+            <h2 className="mb-1 break-words font-display text-xl font-extrabold md:text-4xl">Rp{todayRevenue.toLocaleString('id-ID')}</h2>
             <p className="text-[10px] md:text-xs font-medium text-gray-300">{todayHours} jam disewa hari ini</p>
           </div>
 
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
-            <h3 className="font-bold text-brand-maroon text-lg font-display mb-4">Sewa yang kamu catat hari ini</h3>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">Sewa yang kamu catat hari ini</h3>
             
             <div className="flex flex-col gap-3">
               {todayRentals.slice(0, 5).map((item) => (

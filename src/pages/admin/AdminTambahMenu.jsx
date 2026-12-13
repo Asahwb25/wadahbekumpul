@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../utils/api';
 import CurrentDate from '../../components/CurrentDate';
 import MoneyInput from '../../components/MoneyInput';
+import MobileDataCard from '../../components/MobileDataCard';
 
 const formatRupiah = (value) => `Rp${Math.round(value || 0).toLocaleString('id-ID')}`;
 
@@ -174,39 +175,39 @@ export default function AdminTambahMenu() {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl p-3 md:p-8">
       
       {/* HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+      <div className="mb-4 flex flex-col justify-between gap-3 md:mb-8 md:flex-row md:items-center md:gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-brand-maroon font-display">
+          <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">
             {menuId || addonId ? 'Lengkapi resep & HPP' : 'Tambah menu & hitung HPP'}
           </h1>
-          <p className="text-gray-500 mt-1 font-sans">Pilih bahan baku, atur takarannya, lalu HPP dan margin dihitung otomatis.</p>
+          <p className="mt-1 text-[13px] font-sans text-gray-500 md:text-base">Pilih bahan baku, atur takarannya, lalu HPP dan margin dihitung otomatis.</p>
         </div>
-        <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2">
+        <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-1.5 md:py-2">
           <CalendarDays size={16} className="text-brand-maroon" />
-          <CurrentDate className="text-sm font-bold text-brand-maroon" />
+          <CurrentDate className="text-[13px] font-bold text-brand-maroon md:text-sm" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
         
         {/* KOLOM KIRI (Form & Resep) */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="space-y-3 lg:col-span-2 md:space-y-6">
           
           {/* KARTU INFO MENU */}
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-6 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-            <h2 className="text-xl font-bold text-brand-maroon font-display mb-6">Info {itemType === 'addon' ? 'Add-on' : 'menu'}</h2>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-6 md:text-xl">Info {itemType === 'addon' ? 'Add-on' : 'menu'}</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+            <div className="mb-5 grid grid-cols-1 gap-3 md:mb-6 md:grid-cols-2 md:gap-5">
               <div>
                 <label className="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">Nama {itemType === 'addon' ? 'Add-on' : 'menu'}</label>
                 <input
                   type="text"
                   value={menuName}
                   onChange={(event) => setMenuName(event.target.value)}
-                  className="w-full border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-sm font-sans focus:outline-none focus:ring-2 focus:ring-brand-orange"
+                  className="w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
               </div>
               <div>
@@ -215,7 +216,7 @@ export default function AdminTambahMenu() {
                   value={sellingPrice}
                   onChange={(value) => setSellingPrice(value === '' ? '' : String(value))}
                   placeholder="Contoh: 19.000"
-                  className="w-full border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-orange"
+                  className="w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
               </div>
             </div>
@@ -232,7 +233,7 @@ export default function AdminTambahMenu() {
                     type="button"
                     disabled={Boolean(menuId || addonId)}
                     onClick={() => setItemType(type.value)}
-                    className={`rounded-full border-2 border-brand-maroon px-4 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed ${
+                    className={`min-h-10 rounded-full border-2 border-brand-maroon px-4 py-2 text-[13px] font-bold transition-colors active:scale-[0.98] disabled:cursor-not-allowed md:text-sm ${
                       itemType === type.value ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                     }`}
                   >
@@ -249,7 +250,7 @@ export default function AdminTambahMenu() {
                         key={cat}
                         type="button"
                         onClick={() => { setActiveCategory(cat); setNewCategory(''); setShowNewCategory(false); }}
-                        className={`rounded-full border-2 border-brand-maroon px-5 py-2 text-sm font-bold transition-colors ${
+                        className={`min-h-10 rounded-full border-2 border-brand-maroon px-4 py-2 text-[13px] font-bold transition-colors active:scale-[0.98] md:px-5 md:text-sm ${
                           !newCategory && activeCategory === cat ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                         }`}
                       >
@@ -259,7 +260,7 @@ export default function AdminTambahMenu() {
                     <button
                       type="button"
                       onClick={() => { setShowNewCategory((shown) => !shown); setNewCategory(''); }}
-                      className={`rounded-full border-2 border-brand-maroon px-5 py-2 text-sm font-bold transition-colors ${
+                      className={`min-h-10 rounded-full border-2 border-brand-maroon px-4 py-2 text-[13px] font-bold transition-colors active:scale-[0.98] md:px-5 md:text-sm ${
                         showNewCategory ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                       }`}
                     >
@@ -272,7 +273,7 @@ export default function AdminTambahMenu() {
                       maxLength={50}
                       onChange={(event) => setNewCategory(event.target.value)}
                       placeholder="Nama kategori baru"
-                      className="mt-3 w-full rounded-xl border-2 border-brand-maroon px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange"
+                      className="mt-3 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                     />
                   )}
                 </>
@@ -283,7 +284,7 @@ export default function AdminTambahMenu() {
                     value={menuCategory}
                     onChange={(event) => setMenuCategory(event.target.value)}
                     disabled={!categories.length}
-                    className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm text-brand-maroon disabled:bg-gray-100"
+                    className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon disabled:bg-gray-100 md:px-4"
                   >
                     <option value="">Pilih kategori menu</option>
                     {[...new Set([...categories, menuCategory].filter(Boolean))].map((cat) => (
@@ -301,9 +302,9 @@ export default function AdminTambahMenu() {
           </div>
 
           {/* KARTU RESEP PER CUP */}
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-6 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-brand-maroon font-display">{itemType === 'addon' ? 'Komposisi Add-on' : 'Resep per porsi'}</h2>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <div className="mb-4 flex items-center justify-between gap-2 md:mb-6">
+              <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">{itemType === 'addon' ? 'Komposisi Add-on' : 'Resep per porsi'}</h2>
               {itemType === 'menu' && <span className="text-[10px] font-bold text-brand-maroon bg-[#EBDCA4] border border-brand-maroon px-3 py-1 rounded-full">1 MENU = 1 PORSI</span>}
             </div>
 
@@ -325,7 +326,7 @@ export default function AdminTambahMenu() {
             {loadError && <p role="alert" className="mb-4 text-sm text-red-700">{loadError} <Link to="/admin/daftar-bahan" className="font-bold underline">Kelola bahan</Link></p>}
             {!loadError && ingredients.length === 0 && <p className="mb-4 rounded-xl bg-[#FDF8E8] p-3 text-sm text-gray-600">Belum ada bahan. Tambahkan di <Link to="/admin/daftar-bahan" className="font-bold text-brand-maroon underline">Daftar Bahan</Link> atau catat pembelian melalui Pengeluaran.</p>}
 
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full text-left min-w-[500px]">
                 <thead>
                   <tr className="text-[9px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-200">
@@ -376,12 +377,50 @@ export default function AdminTambahMenu() {
                 </tbody>
               </table>
             </div>
+            <div className="space-y-3 lg:hidden">
+              {resepData.map((item) => (
+                <MobileDataCard key={item.id}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-words text-[13px] font-bold text-brand-maroon">{item.ingredient.name}</p>
+                      <p className="text-[11px] text-gray-500">{Number(item.ingredient.pack_size || 0).toLocaleString('id-ID')} {item.ingredient.unit} / kemasan</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeRecipe(item.id)}
+                      title="Hapus bahan"
+                      aria-label={`Hapus ${item.ingredient.name}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-400 active:bg-red-50"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                    <p><span className="block text-[10px] text-gray-500">Harga / kemasan</span><strong>{item.ingredient.purchase_price == null ? 'Belum diisi' : formatRupiah(item.ingredient.purchase_price)}</strong></p>
+                    <p><span className="block text-[10px] text-gray-500">Biaya resep</span><strong className="font-mono">{formatRupiah(getCost(item))}</strong></p>
+                    <label className="col-span-2">
+                      <span className="mb-1 block text-[10px] font-bold text-gray-500">Takaran ({item.ingredient.unit})</span>
+                      <input
+                        type="number"
+                        min="0.001"
+                        step="any"
+                        value={item.usage}
+                        onChange={(event) => setResepData((items) => items.map((recipe) => recipe.id === item.id ? { ...recipe, usage: event.target.value } : recipe))}
+                        placeholder={`Takaran ${item.ingredient.unit}`}
+                        className="w-full rounded-lg border-2 border-brand-maroon bg-[#FDF8E8] px-3 py-2 text-center font-mono text-sm"
+                      />
+                    </label>
+                  </div>
+                </MobileDataCard>
+              ))}
+              {resepData.length === 0 && <p className="rounded-xl bg-[#FDF8E8] py-6 text-center text-sm text-gray-500">Cari bahan di atas untuk menambahkannya ke resep.</p>}
+            </div>
 
-            <div className="flex justify-between items-center mt-6">
-              <Link to="/admin/daftar-bahan" className="flex items-center gap-1 text-sm font-bold text-brand-maroon hover:underline"><Plus size={16} /> Kelola daftar bahan</Link>
+            <div className="mt-4 flex flex-col items-start justify-between gap-3 md:mt-6 md:flex-row md:items-center">
+              <Link to="/admin/daftar-bahan" className="flex min-h-10 items-center gap-1 text-[13px] font-bold text-brand-maroon hover:underline md:text-sm"><Plus size={16} /> Kelola daftar bahan</Link>
               <div className="text-right">
                 <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide mr-2">TOTAL HPP</span>
-                <span className="text-xl font-extrabold font-display text-brand-maroon">{formatRupiah(totalHpp)}</span>
+                <span className="font-display text-lg font-extrabold text-brand-maroon md:text-xl">{formatRupiah(totalHpp)}</span>
               </div>
             </div>
           </div>
@@ -389,12 +428,12 @@ export default function AdminTambahMenu() {
         </div>
 
         {/* KOLOM KANAN (Preview HPP & Simpan) */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="space-y-3 md:space-y-6 lg:col-span-1">
           
           {/* KARTU HPP PER CUP (Maroon) */}
-          <div className="bg-brand-maroon text-white rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
+          <div className="rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <p className="text-[10px] font-bold tracking-wider uppercase mb-2 text-gray-300">HPP PER {itemType === 'addon' ? 'ADD-ON' : 'MENU'}</p>
-            <h2 className="text-4xl font-extrabold font-display mb-6">{formatRupiah(totalHpp)}</h2>
+            <h2 className="mb-4 break-words font-display text-2xl font-extrabold md:mb-6 md:text-4xl">{formatRupiah(totalHpp)}</h2>
 
             <div className="grid grid-cols-2 gap-3 mb-6">
               <div className="bg-white/10 rounded-xl p-3 border border-white/20">
@@ -421,8 +460,8 @@ export default function AdminTambahMenu() {
           </div>
 
           {/* KARTU SEBELUM DISIMPAN */}
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
-            <h3 className="font-bold text-brand-maroon text-lg font-display mb-4">Sebelum disimpan</h3>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">Sebelum disimpan</h3>
             <div className="space-y-3 mb-6">
               <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
                 <Check size={14} className={completeName && validPrice ? 'text-green-600' : 'text-gray-300'} /> Nama dan harga {itemType === 'addon' ? 'Add-on' : 'jual'} terisi
@@ -444,7 +483,7 @@ export default function AdminTambahMenu() {
               disabled={!completeName || !validPrice || !completeRecipe || saving
                 || (itemType === 'menu' && !selectedMenuCategory.trim())
                 || (itemType === 'addon' && !menuCategory)}
-              className="w-full bg-brand-orange text-white font-bold text-lg py-3.5 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 text-base font-bold text-white shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 md:py-3.5 md:text-lg"
             >
               <CheckCircle2 size={20} /> {saving ? 'Menyimpan...' : `Simpan ${itemType === 'addon' ? 'Add-on' : 'menu'}`}
             </button>

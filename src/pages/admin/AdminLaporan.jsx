@@ -67,9 +67,9 @@ function MetricCard({ title, value, note, dark = false, accent = false }) {
       ? 'bg-brand-orange text-brand-maroon'
       : 'bg-white text-brand-maroon';
   return (
-    <div className={`${colors} rounded-2xl p-5 border-2 border-brand-maroon shadow-[4px_4px_0px_#3E1A2B]`}>
+    <div className={`${colors} rounded-2xl border-2 border-brand-maroon p-3 shadow-[3px_3px_0px_#3E1A2B] sm:p-5 sm:shadow-[4px_4px_0px_#3E1A2B]`}>
       <p className={`font-bold text-[10px] tracking-wider uppercase mb-1 ${dark ? 'text-gray-300' : 'opacity-75'}`}>{title}</p>
-      <h2 className="text-2xl sm:text-3xl font-extrabold font-display mb-1">{value}</h2>
+      <h2 className="mb-1 break-words font-display text-lg font-extrabold sm:text-3xl">{value}</h2>
       <p className={`text-[10px] font-bold ${dark ? 'text-brand-orange' : 'opacity-75'}`}>{note}</p>
     </div>
   );
@@ -120,8 +120,8 @@ function WeeklyForecast({ refreshKey }) {
   }, [refreshKey]);
 
   return (
-    <section className="bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B] mb-6">
-      <h3 className="text-lg font-bold text-brand-maroon font-display">Prediksi 7 hari ke depan</h3>
+    <section className="mb-4 rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:mb-6 md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+      <h3 className="font-display text-base font-bold text-brand-maroon md:text-lg">Prediksi 7 hari ke depan</h3>
       <p className="text-xs text-gray-500 mt-1 mb-4">Diperbarui otomatis tiap 30 detik.</p>
 
       {error && (
@@ -146,7 +146,7 @@ function WeeklyForecast({ refreshKey }) {
           <p className="mb-3 text-sm font-bold text-brand-maroon">
             Total prediksi: {decimal(forecast.total_gelas)} gelas dalam 7 hari
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-2 xl:grid-cols-4">
             {(forecast.harian || []).map((day) => {
               const busyHours = (forecast.jam_ramai || [])
                 .filter((hour) => hour.tanggal === day.tanggal)
@@ -281,37 +281,37 @@ export default function AdminLaporan() {
   };
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto">
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between mb-6 gap-4">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
+      <div className="mb-4 flex flex-col justify-between gap-3 md:mb-6 md:gap-4 xl:flex-row xl:items-center">
         <div>
-          <h1 className="text-3xl font-extrabold text-brand-maroon font-display">Laporan & analitik</h1>
-          <p className="text-gray-500 mt-1 font-sans">Penjualan, margin menu, dan pola transaksi dari data operasional.</p>
+          <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">Laporan & analitik</h1>
+          <p className="mt-1 text-[13px] font-sans text-gray-500 md:text-base">Penjualan, margin menu, dan pola transaksi dari data operasional.</p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center md:gap-3">
           <div className="w-full sm:w-[360px]">
             <DateNavigator value={reportDate} onChange={setReportDate} />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex bg-white border-2 border-brand-maroon rounded-full overflow-hidden">
+            <div className="flex min-h-10 overflow-hidden rounded-full border-2 border-brand-maroon bg-white">
               {['Bulanan', 'Harian'].map((option) => (
                 <button
                   key={option}
                   type="button"
                   onClick={() => setPeriod(option)}
-                  className={`px-4 py-1.5 text-sm font-bold ${period === option ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
+                  className={`min-h-10 px-4 text-[13px] font-bold active:opacity-80 md:text-sm ${period === option ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
                 >
                   {option}
                 </button>
               ))}
             </div>
-            <span className="rounded-full border-2 border-brand-maroon bg-white px-4 py-1.5 text-sm font-bold text-brand-maroon">
+            <span className="rounded-full border-2 border-brand-maroon bg-white px-3 py-2 text-[13px] font-bold text-brand-maroon md:px-4 md:text-sm">
               {titleRange}
             </span>
             <button
               type="button"
               onClick={() => report && downloadReport(report, period)}
               disabled={!report}
-              className="flex items-center gap-1 text-sm font-bold text-brand-maroon hover:underline px-2 disabled:opacity-40"
+              className="flex min-h-10 items-center gap-1 px-2 text-sm font-bold text-brand-maroon hover:underline active:opacity-70 disabled:opacity-40"
             >
               <Download size={16} /> CSV
             </button>
@@ -319,7 +319,7 @@ export default function AdminLaporan() {
               type="button"
               onClick={retryLoad}
               aria-label="Muat ulang laporan"
-              className="flex items-center gap-1 rounded-lg border border-brand-maroon bg-white px-3 py-2 text-sm font-bold text-brand-maroon hover:bg-gray-50"
+              className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon bg-white px-3 py-2 text-sm font-bold text-brand-maroon hover:bg-gray-50 active:bg-gray-50"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Perbarui
             </button>
@@ -327,7 +327,7 @@ export default function AdminLaporan() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-gray-500">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 md:mb-4 md:text-xs">
         <span>
           {lastUpdated
             ? `Data diperbarui ${lastUpdated.toLocaleTimeString('id-ID')} · otomatis setiap 15 detik`
@@ -364,17 +364,17 @@ export default function AdminLaporan() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:mb-6 md:gap-4 lg:grid-cols-4">
         <MetricCard title="Penjualan bersih" value={loading ? 'Memuat...' : compactMoney(totals?.sales)} note={`${(totals?.transactions || 0).toLocaleString('id-ID')} transaksi`} accent />
         <MetricCard title="Laba kotor" value={loading ? 'Memuat...' : compactMoney(totals?.gross_profit)} note={`Margin ${grossMargin}% · penjualan dikurangi HPP`} />
         <MetricCard title="Pengeluaran" value={loading ? 'Memuat...' : compactMoney(totals?.expenses_deducted)} note="Pengeluaran di luar biaya HPP" />
         <MetricCard title="Laba rugi" value={loading ? 'Memuat...' : compactMoney(totals?.profit_loss)} note={`${(totals?.cups || 0).toLocaleString('id-ID')} cup terjual`} dark />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <section className="bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
-          <h3 className="text-lg font-bold text-brand-maroon font-display mb-1">Margin per menu</h3>
-          <p className="text-xs text-gray-500 font-medium mb-6">Menu dengan HPP lengkap, margin per porsi; jumlah terjual mengikuti periode.</p>
+      <div className="mb-4 grid grid-cols-1 gap-3 md:mb-6 md:gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <h3 className="mb-1 font-display text-base font-bold text-brand-maroon md:text-lg">Margin per menu</h3>
+          <p className="mb-4 text-[11px] font-medium text-gray-500 md:mb-6 md:text-xs">Menu dengan HPP lengkap, margin per porsi; jumlah terjual mengikuti periode.</p>
           {marginRows.length ? (
             <div className="space-y-4">
               {marginRows.map((menu) => (
@@ -395,8 +395,8 @@ export default function AdminLaporan() {
           )}
         </section>
 
-        <section className="bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
-          <h3 className="text-lg font-bold text-brand-maroon font-display mb-1">Pola jam ramai</h3>
+        <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <h3 className="mb-1 font-display text-base font-bold text-brand-maroon md:text-lg">Pola jam ramai</h3>
           <p className="text-xs text-gray-500 font-medium mb-4">Rata-rata transaksi per hari beroperasi menurut hari dan jam.</p>
           <div className="overflow-x-auto custom-scrollbar pb-2">
             <div className="min-w-[590px]">
@@ -443,8 +443,8 @@ export default function AdminLaporan() {
 
       <BusyHoursForecast targetDate={reportDate} />
 
-      <section className="bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B] mb-6">
-        <h3 className="text-lg font-bold text-brand-maroon font-display mb-1">Tren penjualan</h3>
+      <section className="mb-4 rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:mb-6 md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+        <h3 className="mb-1 font-display text-base font-bold text-brand-maroon md:text-lg">Tren penjualan</h3>
         <p className="text-xs text-gray-500 font-medium mb-6">Omzet harian berdasarkan tanggal transaksi; perbarui otomatis saat ada transaksi baru.</p>
         {dailyRows.length ? (
           <div className="h-56 overflow-x-auto custom-scrollbar">

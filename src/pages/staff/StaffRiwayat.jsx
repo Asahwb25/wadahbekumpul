@@ -2,15 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Ban, FileText, Search } from 'lucide-react';
 import CancellationDialog from '../../components/CancellationDialog';
 import DateNavigator from '../../components/DateNavigator';
+import MobileDataCard from '../../components/MobileDataCard';
 import Pagination from '../../components/Pagination';
 import PageHeader from '../../components/PageHeader';
 import TransactionReceipt from '../../components/TransactionReceipt';
 import { formatDate, getTodayDate } from '../../utils/dates';
 import { api } from '../../utils/api';
 import { mapTransactionReceipt } from '../../utils/transactionReceipt';
+import usePagination from '../../hooks/usePagination';
 
 const money = (value) => `Rp${value.toLocaleString('id-ID')}`;
-const PAGE_SIZE = 8;
 
 const mapTransaction = (transaction) => ({
   id: transaction.id,
@@ -45,7 +46,6 @@ export default function StaffRiwayat() {
   const [cancelError, setCancelError] = useState('');
   const [savingCancellation, setSavingCancellation] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
   const staffTransactions = transactions;
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export default function StaffRiwayat() {
     setLoading(true);
     setLoadError('');
     setDate(nextDate);
-    setCurrentPage(1);
+    pagination.reset();
   };
 
   const showReceipt = async (transaction) => {
@@ -99,9 +99,8 @@ export default function StaffRiwayat() {
     const matchesSearch = `${item.code} ${staffName} ${item.items} ${item.method} ${item.status} ${item.cancelReason || ''}`.toLowerCase().includes(query);
     return matchesStatus && matchesSearch;
   }), [filter, search, staffName, staffTransactions]);
-  const pageCount = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
-  const visiblePage = Math.min(currentPage, pageCount);
-  const pageTransactions = filteredTransactions.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
+  const pagination = usePagination(filteredTransactions);
+  const pageTransactions = pagination.items;
   const successfulTotal = staffTransactions.filter((item) => item.status === 'Berhasil').reduce((sum, item) => sum + item.total, 0);
 
   const cancelTransaction = async (reason) => {
@@ -134,7 +133,7 @@ export default function StaffRiwayat() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
       <PageHeader title="Riwayat Saya" subtitle={`Transaksi ${staffName} yang tercatat pada tanggal terpilih.`} />
       {loadError && (
         <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -148,36 +147,36 @@ export default function StaffRiwayat() {
           <button type="button" onClick={() => showReceipt(receiptError.transaction)} className="mt-2 font-bold underline">Coba lagi</button>
         </div>
       )}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-5 text-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
-          <p className="text-xs font-bold uppercase tracking-wide">Penjualan berhasil</p><p className="mt-1 font-display text-2xl font-extrabold">{money(successfulTotal)}</p>
+      <div className="mb-4 grid grid-cols-2 gap-3 md:mb-6 md:gap-4">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <p className="text-xs font-bold uppercase tracking-wide">Penjualan berhasil</p><p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{money(successfulTotal)}</p>
         </div>
-        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-5 text-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
-          <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Jumlah transaksi</p><p className="mt-1 font-display text-2xl font-extrabold">{staffTransactions.length}</p>
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Jumlah transaksi</p><p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{staffTransactions.length}</p>
         </div>
       </div>
 
-      <section className="rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
+      <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
         <div className="mb-5 flex flex-col gap-4">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
             <div>
-              <h2 className="font-display text-xl font-bold text-brand-maroon">Transaksi · {formatDate(date)}</h2>
+              <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Transaksi · {formatDate(date)}</h2>
               <p className="mt-1 text-xs text-gray-500">{staffTransactions.length} transaksi pada tanggal ini</p>
             </div>
             <div className="w-full md:w-[360px]"><DateNavigator value={date} onChange={changeDate} /></div>
           </div>
           <label className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 md:max-w-sm">
             <Search size={16} className="text-gray-400" />
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Cari ID, staff, menu..." className="w-full outline-none text-sm" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); pagination.reset(); }} placeholder="Cari ID, staff, menu..." className="w-full outline-none text-sm" />
           </label>
         </div>
         <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
           {['Semua', 'Berhasil', 'Dibatalkan'].map((status) => (
-            <button key={status} type="button" onClick={() => { setFilter(status); setCurrentPage(1); }} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold transition-colors ${filter === status ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>{status}</button>
+            <button key={status} type="button" onClick={() => { setFilter(status); pagination.reset(); }} className={`min-h-10 whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold transition-colors active:opacity-80 ${filter === status ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>{status}</button>
           ))}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[760px] text-left">
             <thead><tr className="border-b-2 border-gray-100 text-[10px] uppercase tracking-wider text-gray-500">
               <th className="p-3">ID / Waktu</th><th className="p-3">Menu</th><th className="p-3">Pembayaran</th><th className="p-3 text-right">Total</th><th className="p-3 text-center">Status</th><th className="p-3 text-center">Aksi</th>
@@ -207,7 +206,32 @@ export default function StaffRiwayat() {
           {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat transaksi...</p>}
           {!loading && !loadError && !filteredTransactions.length && <p className="py-8 text-center text-sm text-gray-500">Tidak ada transaksi yang cocok dengan tanggal dan pencarian.</p>}
         </div>
-        <Pagination page={visiblePage} pageCount={pageCount} total={filteredTransactions.length} pageSize={PAGE_SIZE} itemLabel="transaksi" onPageChange={setCurrentPage} />
+        <div className="space-y-3 lg:hidden">
+          {pageTransactions.map((item) => (
+            <MobileDataCard key={item.id} className={item.status === 'Dibatalkan' ? 'bg-gray-50' : ''}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="break-all text-sm font-bold text-brand-maroon">{item.code}</p>
+                  <p className="text-xs text-gray-500">{item.time}</p>
+                </div>
+                <span className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ${item.status === 'Berhasil' ? 'border-brand-maroon text-brand-maroon' : 'border-brand-orange bg-[#FCEAE8] text-brand-orange'}`}>{item.status}</span>
+              </div>
+              <p className="mt-2 text-[13px] leading-snug text-brand-maroon">{item.items}</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                <p><span className="block text-[10px] text-gray-500">Pembayaran</span><strong>{item.method}</strong></p>
+                <p><span className="block text-[10px] text-gray-500">Total</span><strong className="font-mono">{money(item.total)}</strong></p>
+              </div>
+              {item.cancelReason && <p className="mt-2 text-xs text-gray-500">{item.cancelledBy} · {item.cancelReason}</p>}
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-2">
+                <button type="button" disabled={receiptLoadingId !== null} onClick={() => showReceipt(item)} className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon px-3 text-xs font-bold text-brand-maroon disabled:opacity-50"><FileText size={15} />Nota</button>
+                {item.status === 'Berhasil' && <button type="button" onClick={() => { setCancelError(''); setPendingCancellation(item); }} aria-label={`Batalkan ${item.code}`} className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon px-3 text-xs font-bold text-brand-maroon"><Ban size={15} />Batalkan</button>}
+              </div>
+            </MobileDataCard>
+          ))}
+          {loading && <p className="py-6 text-center text-sm text-gray-500">Memuat transaksi...</p>}
+          {!loading && !loadError && !filteredTransactions.length && <p className="py-6 text-center text-sm text-gray-500">Tidak ada transaksi yang cocok dengan tanggal dan pencarian.</p>}
+        </div>
+        <Pagination {...pagination} itemLabel="transaksi" />
       </section>
 
       {pendingCancellation && (

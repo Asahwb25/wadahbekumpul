@@ -75,7 +75,7 @@ export default function AdminBeranda() {
   const maxUsage = Math.max(...ingredientUsage.map((item) => Number(item.qty_used)), 1);
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
       <PageHeader title="Beranda" subtitle="Ringkasan penjualan, modal, dan laba." />
 
       {error && (
@@ -85,32 +85,32 @@ export default function AdminBeranda() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-brand-orange text-brand-maroon rounded-2xl p-5 border-2 border-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:mb-6 md:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="font-bold text-[10px] tracking-wider uppercase mb-1">Penjualan</p>
-          <h2 className="text-3xl font-extrabold font-display mb-1">{loading ? 'Memuat...' : money(sales)}</h2>
+          <h2 className="mb-1 break-words font-display text-lg font-extrabold md:text-3xl">{loading ? 'Memuat...' : money(sales)}</h2>
           <p className="text-[10px] opacity-80 font-bold">{loading ? 'Memuat data...' : `${transactions} transaksi hari ini`}</p>
         </div>
-        <div className="bg-white text-brand-maroon rounded-2xl p-5 border-2 border-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="font-bold text-[10px] tracking-wider uppercase mb-1 text-gray-500">HPP</p>
-          <h2 className="text-3xl font-extrabold font-display mb-1">{loading ? 'Memuat...' : money(hpp)}</h2>
+          <h2 className="mb-1 break-words font-display text-lg font-extrabold md:text-3xl">{loading ? 'Memuat...' : money(hpp)}</h2>
           <p className="text-[10px] font-bold text-gray-500">Dari resep menu terjual</p>
         </div>
-        <div className="bg-brand-maroon text-white rounded-2xl p-5 border-2 border-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="font-bold text-[10px] tracking-wider uppercase mb-1 text-gray-300">Laba Kotor</p>
-          <h2 className="text-3xl font-extrabold font-display mb-1">{loading ? 'Memuat...' : money(grossProfit)}</h2>
+          <h2 className="mb-1 break-words font-display text-lg font-extrabold md:text-3xl">{loading ? 'Memuat...' : money(grossProfit)}</h2>
           <p className="text-[10px] font-bold text-brand-orange">Margin {margin}%</p>
         </div>
-        <div className="bg-white text-brand-maroon rounded-2xl p-5 border-2 border-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="font-bold text-[10px] tracking-wider uppercase mb-1 text-gray-500">Jumlah Cup</p>
-          <h2 className="text-3xl font-extrabold font-display mb-1">{loading ? 'Memuat...' : cups.toLocaleString('id-ID')}</h2>
+          <h2 className="mb-1 font-display text-lg font-extrabold md:text-3xl">{loading ? 'Memuat...' : cups.toLocaleString('id-ID')}</h2>
           <p className="text-[10px] font-bold text-gray-500">Rata-rata {averageCups} cup per transaksi</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        <div className="lg:col-span-2 bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
-          <div className="flex justify-between items-center mb-6">
+      <div className="mb-4 grid grid-cols-1 gap-3 md:mb-6 md:gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-2">
+          <div className="mb-3 flex items-center justify-between md:mb-6">
             <div>
               <h3 className="text-lg font-bold text-brand-maroon font-display">Penjualan per jam</h3>
               <p className="text-xs text-gray-500 font-medium">
@@ -121,7 +121,7 @@ export default function AdminBeranda() {
               DALAM RIBU RUPIAH
             </span>
           </div>
-          <div className="h-48 flex items-end justify-between gap-1 mt-8">
+          <div className="mt-5 flex h-36 items-end justify-between gap-1 md:mt-8 md:h-48">
             {chartHours.map((item) => (
               <div key={item.hour} className="flex flex-col items-center flex-1 group">
                 <span className="text-[9px] font-bold text-brand-maroon mb-1">
@@ -141,7 +141,7 @@ export default function AdminBeranda() {
           </div>
         </div>
 
-        <div className="lg:col-span-1 bg-brand-orange border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B] text-brand-maroon">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-1">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={20} />
             <h3 className="text-lg font-bold font-display">Data Tidak Lengkap</h3>
@@ -165,9 +165,9 @@ export default function AdminBeranda() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
-          <div className="flex justify-between items-center mb-6">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-2">
+          <div className="mb-3 flex items-center justify-between md:mb-6">
             <div>
               <h3 className="text-lg font-bold text-brand-maroon font-display">Pemakaian bahan</h3>
               <p className="text-xs text-gray-500 font-medium">Dihitung dari resep × menu terjual, bukan stok fisik.</p>
@@ -176,15 +176,15 @@ export default function AdminBeranda() {
           </div>
           <div className="space-y-4">
             {ingredientUsage.map((item) => (
-              <div key={item.ingredient_id} className="flex items-center gap-4">
-                <span className="text-sm font-bold text-brand-maroon w-36">{item.name}</span>
+              <div key={item.ingredient_id} className="flex items-center gap-2 md:gap-4">
+                <span className="w-24 text-[11px] font-bold text-brand-maroon md:w-36 md:text-sm">{item.name}</span>
                 <div className="flex-1 h-3 bg-[#EBDCA4] rounded-full overflow-hidden border border-brand-maroon">
                   <div
                     className="h-full bg-brand-maroon"
                     style={{ width: `${Math.max(4, (Number(item.qty_used) / maxUsage) * 100)}%` }}
                   ></div>
                 </div>
-                <span className="font-mono text-xs font-medium text-brand-maroon w-20 text-right">
+                <span className="w-16 text-right font-mono text-[10px] font-medium text-brand-maroon md:w-20 md:text-xs">
                   {Number(item.qty_used).toLocaleString('id-ID')} {item.unit}
                 </span>
               </div>
@@ -195,19 +195,19 @@ export default function AdminBeranda() {
           </div>
         </div>
 
-        <div className="lg:col-span-1 space-y-4">
-          <div className="bg-brand-orange border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B] text-brand-maroon">
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:col-span-1 lg:grid-cols-1">
+          <div className="col-span-2 rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-1">
             <p className="text-[10px] font-bold tracking-wider uppercase mb-1">Laba Rugi Hari Ini</p>
-            <h2 className="text-4xl font-extrabold font-display mb-2">{loading ? 'Memuat...' : money(profitLoss)}</h2>
+            <h2 className="mb-2 break-words font-display text-xl font-extrabold md:text-4xl">{loading ? 'Memuat...' : money(profitLoss)}</h2>
             <p className="text-xs font-medium opacity-80">Laba kotor + PlayBox - pengeluaran</p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white border-2 border-brand-maroon rounded-2xl p-4 shadow-[2px_2px_0px_#3E1A2B]">
+          <div className="col-span-2 grid grid-cols-2 gap-3 md:col-span-2 md:gap-4 lg:col-span-1">
+            <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[2px_2px_0px_#3E1A2B] md:p-4">
               <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wider mb-1">PLAYBOX</p>
               <h3 className="text-xl font-extrabold font-display text-brand-maroon">{money(playbox)}</h3>
               <p className="text-[10px] font-medium text-gray-500 mt-1">{playboxHours} jam sewa</p>
             </div>
-            <div className="bg-white border-2 border-brand-maroon rounded-2xl p-4 shadow-[2px_2px_0px_#3E1A2B]">
+            <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[2px_2px_0px_#3E1A2B] md:p-4">
               <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wider mb-1">PENGELUARAN</p>
               <h3 className="text-xl font-extrabold font-display text-brand-maroon">{loading ? 'Memuat...' : money(allExpensesTotal)}</h3>
               <p className="text-[10px] font-medium text-gray-500 mt-1">

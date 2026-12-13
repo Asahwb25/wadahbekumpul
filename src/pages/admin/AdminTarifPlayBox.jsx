@@ -63,7 +63,7 @@ export default function AdminTarifPlayBox() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto">
+    <div className="mx-auto max-w-4xl p-3 md:p-8">
       <PageHeader title="Tarif PlayBox" subtitle="Atur harga sewa per jam. Perubahan berlaku untuk sewa baru." />
 
       {loadError && (
@@ -73,17 +73,17 @@ export default function AdminTarifPlayBox() {
         </div>
       )}
 
-      <form onSubmit={savePrice} className="bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-        <div className="flex items-center gap-3 mb-6">
+      <form onSubmit={savePrice} className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="mb-4 flex items-center gap-3 md:mb-6">
           <div className="p-2 rounded-xl bg-[#EBDCA4] border-2 border-brand-maroon text-brand-maroon"><Gamepad2 size={22} /></div>
           <div>
-            <h2 className="text-xl font-bold text-brand-maroon font-display">Harga sewa per jam</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-base font-bold text-brand-maroon font-display md:text-xl">Harga sewa per jam</h2>
+            <p className="text-[13px] text-gray-500 md:text-sm">
               Tarif saat ini: {!loaded ? 'memuat…' : currentRate === null ? 'belum diatur' : `${money(currentRate)} per jam`}
             </p>
           </div>
         </div>
-        <label htmlFor="playbox-price" className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Harga (rupiah)</label>
+        <label htmlFor="playbox-price" className="mb-2 block text-[11px] font-bold uppercase tracking-wide text-gray-500 md:text-xs">Harga (rupiah)</label>
         <MoneyInput
           id="playbox-price"
           maxDigits={7}
@@ -94,13 +94,13 @@ export default function AdminTarifPlayBox() {
             setSaved(false);
             setSaveError('');
           }}
-          className="w-full md:w-64 border-2 border-brand-maroon rounded-xl px-4 py-3 text-brand-maroon font-mono"
+          className="w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-brand-maroon md:w-64 md:px-4 md:py-3"
         />
-        <p className="text-xs text-gray-500 mt-2">Contoh: Rp10.000 per jam. Sewa yang sudah tercatat tidak ikut berubah.</p>
+        <p className="mt-2 text-[11px] text-gray-500 md:text-xs">Contoh: Rp10.000 per jam. Sewa yang sudah tercatat tidak ikut berubah.</p>
         <button
           type="submit"
           disabled={saving || !loaded}
-          className="w-full md:w-auto mt-6 bg-brand-orange text-white font-bold px-6 py-3 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] flex justify-center items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange px-6 py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 md:mt-6 md:w-auto md:py-3"
         >
           <CheckCircle2 size={18} /> {saving ? 'Menyimpan…' : 'Simpan tarif'}
         </button>

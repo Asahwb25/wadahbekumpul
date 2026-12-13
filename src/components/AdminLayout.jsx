@@ -41,18 +41,18 @@ export default function AdminLayout() {
   ];
 
   return (
-    <div className="flex h-screen bg-brand-cream overflow-hidden relative">
+    <div className="relative flex h-dvh overflow-hidden bg-brand-cream">
       
       {/* OVERLAY GELAP (Hanya muncul di HP saat sidebar terbuka) */}
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 xl:hidden"
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
         ></div>
       )}
 
       {/* SIDEBAR ADMIN */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-brand-maroon flex flex-col justify-between h-full py-6 px-4 shrink-0 transition-transform duration-300 ease-in-out xl:static xl:translate-x-0 ${
+      <div className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 shrink-0 flex-col justify-between bg-brand-maroon px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] transition-transform duration-300 ease-in-out lg:static lg:h-full lg:translate-x-0 lg:py-6 ${
         isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
       }`}>
         
@@ -65,7 +65,7 @@ export default function AdminLayout() {
               <h1 className="font-bold text-lg leading-tight font-display">Wadah<br/>Berkumpul</h1>
             </div>
             {/* Tombol Close (X) di HP */}
-            <button onClick={() => setIsSidebarOpen(false)} className="xl:hidden text-gray-400 hover:text-white">
+            <button type="button" onClick={() => setIsSidebarOpen(false)} aria-label="Tutup navigasi" className="flex h-10 w-10 items-center justify-center text-gray-400 hover:text-white active:text-white lg:hidden">
               <X size={24} />
             </button>
           </div>
@@ -81,8 +81,8 @@ export default function AdminLayout() {
                       to={item.to}
                       end={item.end}
                       onClick={() => setIsSidebarOpen(false)} // Tutup sidebar pas menu diklik di HP
-                      className={({ isActive }) => 
-                        `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${isActive ? 'bg-brand-orange text-white font-bold' : 'text-gray-300 hover:bg-white/10'}`
+                      className={({ isActive }) =>
+                        `flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition-colors active:bg-white/10 ${isActive ? 'bg-brand-orange font-bold text-white' : 'text-gray-300 hover:bg-white/10'}`
                       }
                     >
                       {item.icon}
@@ -104,7 +104,7 @@ export default function AdminLayout() {
                 <p className="text-gray-400 text-xs">Admin</p>
               </div>
             </div>
-            <button onClick={async () => { await logout(); navigate('/'); }} className="text-gray-400 hover:text-white">
+            <button type="button" onClick={async () => { await logout(); navigate('/'); }} aria-label="Keluar" className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:text-white active:bg-white/10">
               <LogOut size={16} />
             </button>
           </div>
@@ -115,19 +115,19 @@ export default function AdminLayout() {
       <div className="flex-1 flex flex-col h-full overflow-hidden w-full">
         
         {/* HEADER KHUSUS HP (Hamburger Menu) */}
-        <header className="xl:hidden bg-white border-b-2 border-brand-maroon px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-brand-maroon bg-white px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] md:px-4 lg:hidden">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-brand-orange rounded-lg flex items-center justify-center text-white">
               <Coffee size={18} />
             </div>
-            <span className="font-bold text-brand-maroon font-display text-lg">Wadah Berkumpul</span>
+            <span className="font-display text-base font-bold text-brand-maroon">Wadah Berkumpul</span>
           </div>
-          <button onClick={() => setIsSidebarOpen(true)} className="text-brand-maroon p-1">
-            <Menu size={28} />
+          <button type="button" onClick={() => setIsSidebarOpen(true)} aria-label="Buka navigasi" className="flex h-10 w-10 items-center justify-center text-brand-maroon active:bg-brand-maroon/10">
+            <Menu size={24} />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <Outlet />
           <AiChatWidget />
         </div>

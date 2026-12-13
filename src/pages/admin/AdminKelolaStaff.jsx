@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, Pencil, Plus, UserCheck, UserX } from 'lucide-react';
 import Modal from '../../components/Modal';
 import CurrentDate from '../../components/CurrentDate';
+import MobileDataCard from '../../components/MobileDataCard';
 import { api } from '../../utils/api';
 
 const shifts = ['Pagi', 'Sore', 'Cadangan'];
@@ -193,30 +194,30 @@ export default function AdminKelolaStaff() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
-      <header className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
+      <header className="mb-4 flex flex-col justify-between gap-3 md:mb-6 md:flex-row md:items-center md:gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-brand-maroon">Kelola staff</h1>
-          <p className="mt-1 text-gray-500">Tambah, ubah, atau nonaktifkan staff. Daftar aktif muncul di layar Pilih Peran.</p>
+          <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">Kelola staff</h1>
+          <p className="mt-1 text-[13px] text-gray-500 md:text-base">Tambah, ubah, atau nonaktifkan staff. Daftar aktif muncul di layar Pilih Peran.</p>
         </div>
-        <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2 md:px-4 md:py-2.5">
-          <Calendar size={16} className="text-brand-maroon" /><CurrentDate className="text-sm font-bold text-brand-maroon" />
+        <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-1.5 md:px-4 md:py-2.5">
+          <Calendar size={16} className="text-brand-maroon" /><CurrentDate className="text-[13px] font-bold text-brand-maroon md:text-sm" />
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 xl:grid-cols-3">
         <section className="xl:col-span-2">
-          <div className="rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
-            <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center md:mb-6 md:gap-4">
               <div>
-                <h2 className="font-display text-xl font-bold text-brand-maroon">Daftar staff</h2>
+                <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Daftar staff</h2>
                 <p className="mt-1 text-xs font-medium text-gray-500">
                   {loading ? 'Memuat data staff…' : `${staffData.length} orang terdaftar, ${activeStaff.length} aktif.`}
                 </p>
               </div>
               <div className="flex gap-2">
                 {filters.map((filter) => (
-                  <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold ${activeFilter === filter ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>{filter}</button>
+                  <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`min-h-10 rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold active:opacity-80 ${activeFilter === filter ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>{filter}</button>
                 ))}
               </div>
             </div>
@@ -225,7 +226,7 @@ export default function AdminKelolaStaff() {
               <p role="alert" className="mb-4 rounded-xl border-2 border-red-300 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700">{actionError}</p>
             )}
 
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[700px] text-left">
                 <thead><tr className="border-b border-gray-200 text-[9px] font-bold uppercase tracking-wider text-gray-400">
                   <th className="w-[25%] pb-3 pl-2">Staff</th><th className="w-[20%] pb-3">Shift</th><th className="w-[15%] pb-3">Transaksi</th><th className="w-[20%] pb-3 text-center">Status</th><th className="w-[20%] pb-3 text-right pr-2">Aksi</th>
@@ -265,12 +266,42 @@ export default function AdminKelolaStaff() {
               )}
               {!loading && !loadError && !filteredStaff.length && <p className="py-8 text-center text-sm text-gray-500">Tidak ada staff pada filter ini.</p>}
             </div>
+            <div className="space-y-3 lg:hidden">
+              {filteredStaff.map((staff) => (
+                <MobileDataCard key={staff.id}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-brand-maroon bg-white text-xs font-bold text-brand-maroon">{staff.initial}</span>
+                      <div className="min-w-0">
+                        <p className="break-words text-[13px] font-bold text-brand-maroon">{staff.name}</p>
+                        <p className="text-[11px] text-gray-500">{staff.shift || 'Belum diatur'} · {staff.time}</p>
+                      </div>
+                    </div>
+                    <span className={`shrink-0 rounded-full border px-2 py-1 text-[9px] font-bold ${staff.status === 'AKTIF' ? 'border-brand-maroon text-brand-maroon' : 'border-brand-orange bg-[#FCEAE8] text-brand-orange'}`}>{staff.status}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-gray-100 pt-2">
+                    <p className="text-xs text-gray-500">Transaksi <strong className="font-mono text-brand-maroon">{staff.tx ?? '–'}</strong></p>
+                    <div className="flex gap-1">
+                      <button type="button" onClick={() => openEdit(staff)} aria-label={`Edit ${staff.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-[#FCEAE8]"><Pencil size={16} /></button>
+                      {staff.status === 'AKTIF' ? (
+                        <button type="button" disabled={busyId === staff.id} onClick={() => { setActionError(''); setDeactivatingStaff(staff); }} aria-label={`Nonaktifkan ${staff.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50 disabled:opacity-50"><UserX size={16} /></button>
+                      ) : (
+                        <button type="button" disabled={busyId === staff.id} onClick={() => changeActive(staff, true)} aria-label={`Aktifkan ${staff.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-green-50 disabled:opacity-50"><UserCheck size={16} /></button>
+                      )}
+                    </div>
+                  </div>
+                </MobileDataCard>
+              ))}
+              {loading && <p className="py-6 text-center text-sm text-gray-500">Memuat data staff…</p>}
+              {loadError && <p role="alert" className="py-6 text-center text-sm text-red-600">{loadError}</p>}
+              {!loading && !loadError && !filteredStaff.length && <p className="py-6 text-center text-sm text-gray-500">Tidak ada staff pada filter ini.</p>}
+            </div>
             <p className="mt-4 pl-2 text-[10px] italic text-gray-400">Staff yang dinonaktifkan tidak muncul di layar Pilih Peran, tetapi transaksi lama atas namanya tetap tersimpan.</p>
           </div>
         </section>
 
-        <aside className="space-y-6 xl:col-span-1">
-          <form onSubmit={addStaff} className="rounded-3xl border-2 border-brand-maroon bg-white p-6 shadow-[4px_4px_0px_#3E1A2B]">
+        <aside className="space-y-3 md:space-y-6 xl:col-span-1">
+          <form onSubmit={addStaff} className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <h3 className="mb-4 font-display text-lg font-bold text-brand-maroon">Tambah staff</h3>
             <label className="mb-4 block text-[10px] font-bold uppercase tracking-wide text-gray-500">Nama staff
               <input required value={newStaffName} onChange={(event) => { setNewStaffName(event.target.value); setAddError(''); }} placeholder="Contoh: Salsa" className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-4 py-2.5 text-sm font-normal normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
@@ -281,14 +312,14 @@ export default function AdminKelolaStaff() {
             <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-gray-500">Shift</p>
             <div className="mb-5 flex flex-wrap gap-2">
               {shifts.map((shift) => (
-                <button key={shift} type="button" onClick={() => setActiveShift(shift)} className={`rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold ${activeShift === shift ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>{shift}</button>
+                <button key={shift} type="button" onClick={() => setActiveShift(shift)} className={`min-h-10 rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold active:opacity-80 ${activeShift === shift ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>{shift}</button>
               ))}
             </div>
             {addError && <p role="alert" className="mb-3 text-xs font-bold text-red-600">{addError}</p>}
-            <button type="submit" disabled={adding} className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-3 text-sm font-bold text-white shadow-[2px_2px_0px_#3E1A2B] disabled:opacity-60"><Plus size={16} /> {adding ? 'Menyimpan…' : 'Simpan staff'}</button>
+            <button type="submit" disabled={adding} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 text-sm font-bold text-white shadow-[2px_2px_0px_#3E1A2B] active:translate-y-0.5 disabled:opacity-60"><Plus size={16} /> {adding ? 'Menyimpan…' : 'Simpan staff'}</button>
           </form>
 
-          <div className="rounded-3xl bg-brand-maroon p-6 text-white shadow-[4px_4px_0px_#3E1A2B]">
+          <div className="rounded-2xl bg-brand-maroon p-4 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <h4 className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-300">Tampil di pilih peran</h4>
             <p className="mb-5 text-xs font-medium leading-relaxed text-gray-200">Staff aktif akan muncul sebagai pilihan nama di layar awal.</p>
             <div className="flex gap-3">

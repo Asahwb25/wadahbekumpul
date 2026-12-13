@@ -99,7 +99,7 @@ export default function Login() {
   };
 
   return (
-    <main className="min-h-screen w-full bg-brand-cream lg:grid lg:h-screen lg:min-h-[600px] lg:grid-cols-[40%_60%] lg:overflow-hidden">
+    <main className="min-h-dvh w-full bg-brand-cream lg:grid lg:h-dvh lg:min-h-[600px] lg:grid-cols-[40%_60%] lg:overflow-hidden">
       <section className="relative hidden min-h-0 flex-col justify-between overflow-hidden bg-brand-maroon p-8 text-white lg:flex xl:p-12">
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-orange">
@@ -127,17 +127,17 @@ export default function Login() {
         </div>
       </section>
 
-      <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-8 xl:px-12">
+      <section className="flex min-h-dvh items-center justify-center px-3 py-5 sm:px-8 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-8 xl:px-12">
         <div className="w-full max-w-4xl">
-          <header className="mb-6 text-center md:text-left">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-brand-orange">Akses kasir</p>
-            <h2 className="font-display text-3xl font-extrabold text-brand-maroon">Masuk sebagai</h2>
-            <p className="mt-2 text-sm text-gray-500">Pilih staff atau admin, lalu masukkan PIN.</p>
+          <header className="mb-4 text-center md:mb-6 md:text-left">
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-orange md:mb-2 md:text-xs">Akses kasir</p>
+            <h2 className="font-display text-2xl font-extrabold text-brand-maroon md:text-3xl">Masuk sebagai</h2>
+            <p className="mt-1 text-[13px] text-gray-500 md:mt-2 md:text-sm">Pilih staff atau admin, lalu masukkan PIN.</p>
           </header>
 
-          <div className="grid items-stretch gap-4 md:grid-cols-2 md:gap-5">
-            <article className="flex h-full min-h-[416px] flex-col rounded-2xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] sm:p-5">
-              <div className="mb-4 flex items-center gap-3">
+          <div className="grid items-stretch gap-3 md:grid-cols-2 md:gap-5">
+            <article className="flex h-full min-h-0 flex-col rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] sm:p-5 md:min-h-[416px] md:shadow-[4px_4px_0px_#3E1A2B]">
+              <div className="mb-3 flex items-center gap-3 md:mb-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF8E8] text-brand-maroon">
                   <Users size={20} />
                 </div>
@@ -183,13 +183,13 @@ export default function Login() {
                 type="button"
                 disabled={!selectedId}
                 onClick={() => openPinDialog('staff')}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-3 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] transition-colors hover:bg-[#df4828] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] transition-colors hover:bg-[#df4828] active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 md:mt-4 md:py-3"
               >
                 Mulai shift <ArrowRight size={17} />
               </button>
             </article>
 
-            <article className="flex h-full min-h-[416px] flex-col rounded-2xl bg-brand-maroon p-4 text-white shadow-[4px_4px_0px_#3E1A2B] sm:p-5">
+            <article className="flex h-full min-h-0 flex-col rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] sm:p-5 md:min-h-[416px] md:shadow-[4px_4px_0px_#3E1A2B]">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-brand-orange">
                   <ShieldCheck size={21} />
@@ -200,7 +200,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center py-5 text-center md:py-8">
                 <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10 text-brand-orange">
                   <Coffee size={29} />
                 </div>
@@ -213,7 +213,7 @@ export default function Login() {
                 type="button"
                 disabled={!admin}
                 onClick={() => openPinDialog('admin')}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-orange bg-brand-orange py-3 font-bold text-white transition-colors hover:bg-[#df4828] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-orange bg-brand-orange py-2.5 font-bold text-white transition-colors hover:bg-[#df4828] active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 md:py-3"
               >
                 Masuk Admin <ArrowRight size={17} />
               </button>
@@ -224,7 +224,7 @@ export default function Login() {
 
       {loginRole && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-maroon/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-brand-maroon/60 backdrop-blur-sm md:items-center md:p-4"
           onClick={(event) => {
             if (event.target === event.currentTarget) setLoginRole(null);
           }}
@@ -233,7 +233,7 @@ export default function Login() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="pin-dialog-title"
-            className="w-full max-w-sm rounded-3xl border-2 border-brand-maroon bg-brand-cream p-5 shadow-[6px_6px_0px_#3E1A2B] sm:p-6"
+            className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl border-2 border-b-0 border-brand-maroon bg-brand-cream p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-[4px_0px_0px_#3E1A2B] md:max-h-[90vh] md:rounded-3xl md:border-b-2 md:p-6 md:shadow-[6px_6px_0px_#3E1A2B]"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
@@ -246,7 +246,7 @@ export default function Login() {
                 type="button"
                 aria-label="Tutup"
                 onClick={() => setLoginRole(null)}
-                className="rounded-lg p-2 text-brand-maroon hover:bg-brand-maroon/10"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-brand-maroon hover:bg-brand-maroon/10 active:bg-brand-maroon/10"
               >
                 <X size={20} />
               </button>

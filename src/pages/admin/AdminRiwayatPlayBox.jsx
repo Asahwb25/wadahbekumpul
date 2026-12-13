@@ -2,9 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Ban, Gamepad2, Search } from 'lucide-react';
 import CancellationDialog from '../../components/CancellationDialog';
 import DateNavigator from '../../components/DateNavigator';
+import MobileDataCard from '../../components/MobileDataCard';
 import PageHeader from '../../components/PageHeader';
+import Pagination from '../../components/Pagination';
 import { formatDate, getTodayDate } from '../../utils/dates';
 import { api, getUser } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
 
 const money = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
 const formatTime = (iso) =>
@@ -61,6 +64,8 @@ export default function AdminRiwayatPlayBox() {
     const searchable = `${rental.code} ${rental.staff} ${rental.method} ${rental.status} ${rental.time} ${rental.duration} ${rental.total}`;
     return matchesStatus && searchable.toLowerCase().includes(search.trim().toLowerCase());
   }), [dateRentals, filter, search]);
+  const pagination = usePagination(filteredRentals);
+  const pageRentals = pagination.items;
 
   // Sesi yang dibatalkan tidak dihitung ke pendapatan maupun jam sewa
   const validRentals = dateRentals.filter((rental) => rental.status === 'Selesai');
@@ -84,39 +89,39 @@ export default function AdminRiwayatPlayBox() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-4 md:p-8">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
       <PageHeader title="Riwayat PlayBox" subtitle="Lihat sesi sewa, tarif, dan metode pembayaran berdasarkan tanggal." />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-5 text-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:mb-6 md:grid-cols-3 md:gap-4">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="text-xs font-bold uppercase tracking-wide">Total pendapatan</p>
-          <p className="mt-1 font-display text-2xl font-extrabold">{money(totalRevenue)}</p>
+          <p className="mt-1 break-words font-display text-lg font-extrabold md:text-2xl">{money(totalRevenue)}</p>
         </div>
-        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-5 text-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Jumlah sesi</p>
-          <p className="mt-1 font-display text-2xl font-extrabold">{validRentals.length}</p>
+          <p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{validRentals.length}</p>
           {cancelledCount > 0 && <p className="mt-1 text-xs font-medium text-gray-500">{cancelledCount} dibatalkan</p>}
         </div>
-        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-5 text-brand-maroon shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="col-span-2 rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:col-span-1 md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
           <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Total waktu sewa</p>
-          <p className="mt-1 font-display text-2xl font-extrabold">{totalDuration} jam</p>
+          <p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{totalDuration} jam</p>
         </div>
       </div>
 
-      <section className="rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
+      <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
         <div className="mb-5 flex flex-col gap-4">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
             <div className="flex items-center gap-2">
               <Gamepad2 size={20} className="text-brand-maroon" />
               <div>
-                <h2 className="font-display text-xl font-bold text-brand-maroon">Sesi · {formatDate(date)}</h2>
+                <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Sesi · {formatDate(date)}</h2>
                 <p className="mt-1 text-xs text-gray-500">{dateRentals.length} sesi pada tanggal ini</p>
               </div>
             </div>
-            <div className="w-full md:w-[360px]"><DateNavigator value={date} onChange={setDate} /></div>
+            <div className="w-full md:w-[360px]"><DateNavigator value={date} onChange={(nextDate) => { setDate(nextDate); pagination.reset(); }} /></div>
           </div>
           <label className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 md:max-w-sm">
             <Search size={16} className="text-gray-400" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari kode, staff, metode..." className="w-full text-sm outline-none" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); pagination.reset(); }} placeholder="Cari kode, staff, metode..." className="w-full text-sm outline-none" />
           </label>
         </div>
 
@@ -129,16 +134,16 @@ export default function AdminRiwayatPlayBox() {
 
         <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
           {['Semua', 'Selesai', 'Dibatalkan'].map((status) => (
-            <button key={status} type="button" onClick={() => setFilter(status)} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold ${filter === status ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>{status}</button>
+            <button key={status} type="button" onClick={() => { setFilter(status); pagination.reset(); }} className={`min-h-10 whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold transition-colors active:opacity-80 ${filter === status ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>{status}</button>
           ))}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[820px] text-left">
             <thead><tr className="border-b-2 border-gray-100 text-[10px] uppercase tracking-wider text-gray-500">
               <th className="p-3">Kode / Waktu</th><th className="p-3">Durasi</th><th className="p-3">Tarif / jam</th><th className="p-3">Staff</th><th className="p-3">Pembayaran</th><th className="p-3 text-right">Total</th><th className="p-3 text-center">Status</th><th className="p-3 text-center">Aksi</th>
             </tr></thead>
-            <tbody>{filteredRentals.map((rental) => (
+            <tbody>{pageRentals.map((rental) => (
               <tr key={rental.id} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50 ${rental.status === 'Dibatalkan' ? 'opacity-60' : ''}`}>
                 <td className="p-3"><p className="text-sm font-bold text-brand-maroon">{rental.code}</p><p className="font-mono text-xs text-gray-500">{formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' })} · {rental.time}</p></td>
                 <td className="p-3 text-sm text-brand-maroon">{rental.duration} jam</td>
@@ -168,6 +173,33 @@ export default function AdminRiwayatPlayBox() {
           {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat…</p>}
           {!loading && !filteredRentals.length && <p className="py-8 text-center text-sm text-gray-500">{dateRentals.length ? 'Tidak ada sesi yang cocok dengan filter dan pencarian.' : 'Belum ada sesi pada tanggal ini.'}</p>}
         </div>
+        <div className="space-y-3 lg:hidden">
+          {pageRentals.map((rental) => (
+            <MobileDataCard key={rental.id} className={rental.status === 'Dibatalkan' ? 'bg-gray-50 opacity-70' : ''}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-brand-maroon">{rental.code}</p>
+                  <p className="text-[11px] text-gray-500">{formatDate(date, { day: 'numeric', month: 'short' })} · {rental.time}</p>
+                </div>
+                <span className="rounded-full border border-brand-maroon px-2 py-1 text-[10px] font-bold text-brand-maroon">{rental.status}</span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                <p><span className="block text-[10px] text-gray-500">Durasi</span><strong>{rental.duration} jam</strong></p>
+                <p><span className="block text-[10px] text-gray-500">Staff</span><strong>{rental.staff}</strong></p>
+                <p><span className="block text-[10px] text-gray-500">Tarif / jam</span><strong className="font-mono">{money(rental.pricePerHour)}</strong></p>
+                <p><span className="block text-[10px] text-gray-500">Pembayaran</span><strong>{rental.method}</strong></p>
+                <p><span className="block text-[10px] text-gray-500">Total</span><strong className="font-mono">{money(rental.total)}</strong></p>
+                {rental.reason && <p className="col-span-2 text-xs text-gray-500">{rental.reason}</p>}
+              </div>
+              <div className="mt-3 border-t border-gray-100 pt-2">
+                <button type="button" disabled={rental.status === 'Dibatalkan'} onClick={() => { setCancelError(''); setPendingCancel(rental); }} aria-label={`Batalkan ${rental.code}`} className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon px-3 text-xs font-bold text-brand-maroon disabled:opacity-40"><Ban size={15} />Batalkan</button>
+              </div>
+            </MobileDataCard>
+          ))}
+          {loading && <p className="py-6 text-center text-sm text-gray-500">Memuat…</p>}
+          {!loading && !filteredRentals.length && <p className="py-6 text-center text-sm text-gray-500">{dateRentals.length ? 'Tidak ada sesi yang cocok dengan filter dan pencarian.' : 'Belum ada sesi pada tanggal ini.'}</p>}
+        </div>
+        <Pagination {...pagination} itemLabel="sesi" />
       </section>
 
       {pendingCancel && (

@@ -4,19 +4,18 @@ import CurrentDate from './CurrentDate';
 
 export default function PageHeader({ title, subtitle }) {
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+    <div className="mb-5 flex flex-col gap-3 md:mb-8 md:flex-row md:items-center md:justify-between md:gap-4">
       <div>
-        {/* Ukuran text dikecilin di HP (text-2xl), baru gede di laptop (md:text-3xl) */}
-        <h1 className="text-2xl md:text-3xl font-extrabold text-brand-maroon font-display">{title}</h1>
+        <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">{title}</h1>
         {subtitle && (
-          <p className="text-sm md:text-base text-gray-500 mt-1 font-sans">{subtitle}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-gray-500 md:text-base">{subtitle}</p>
         )}
       </div>
       
       {/* Tombol Tanggal */}
-      <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2">
+      <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-1.5 md:py-2">
         <Calendar size={16} className="text-brand-maroon" />
-        <CurrentDate className="text-sm font-bold text-brand-maroon font-sans" />
+        <CurrentDate className="whitespace-nowrap text-[13px] font-bold text-brand-maroon md:text-sm" />
       </div>
     </div>
   );

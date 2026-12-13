@@ -20,7 +20,7 @@ export default function IngredientPurchaseFields({
   onUnitChange,
 }) {
   return (
-    <section className="mb-6 rounded-2xl border-2 border-brand-maroon bg-[#FDF8E8] p-4">
+    <section className="mb-5 rounded-2xl border-2 border-brand-maroon bg-[#FDF8E8] p-3 md:mb-6 md:p-4">
       <h3 className="mb-3 text-sm font-bold text-brand-maroon">Detail bahan yang dibeli</h3>
       <label htmlFor="expense-purchase-name" className="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500 md:text-xs">
         Nama bahan / kemasan

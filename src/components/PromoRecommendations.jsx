@@ -20,7 +20,7 @@ function RecommendationCard({ item }) {
     ? `Margin setelah promo ${(item.promo_margin_pct * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`
     : 'Margin belum bisa diperiksa karena HPP menu ini belum lengkap';
   return (
-    <article className="flex flex-col justify-between rounded-2xl border-2 border-brand-maroon bg-white p-5 shadow-[2px_2px_0px_#3E1A2B]">
+    <article className="flex flex-col justify-between rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[2px_2px_0px_#3E1A2B] md:p-5">
       <div>
         <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">
           #{item.rank} paling lambat{item.category ? ` · ${item.category}` : ''}
@@ -76,10 +76,10 @@ export default function PromoRecommendations({ targetDate }) {
   const warnings = data?.warnings || [];
 
   return (
-    <section className="rounded-3xl border-2 border-brand-maroon bg-[#FDF8E8] p-6 shadow-[4px_4px_0px_#3E1A2B] md:p-8">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <section className="rounded-2xl border-2 border-brand-maroon bg-[#FDF8E8] p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 md:mb-6">
         <div>
-          <h3 className="font-display text-xl font-bold text-brand-maroon">Rekomendasi promo</h3>
+          <h3 className="font-display text-base font-bold text-brand-maroon md:text-xl">Rekomendasi promo</h3>
           <p className="mt-1 text-xs font-medium text-gray-500">
             Menu paling lambat laku dalam {days} hari sampai {formatDate(asOf)}. Ini hanya saran: kamu yang memutuskan, dan aplikasi tidak menerapkan diskon otomatis.
           </p>
@@ -95,7 +95,7 @@ export default function PromoRecommendations({ targetDate }) {
                 type="button"
                 onClick={() => setDays(value)}
                 aria-pressed={days === value}
-                className={`px-3 py-1.5 text-sm font-bold ${days === value ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
+                className={`min-h-10 px-3 text-[13px] font-bold active:opacity-80 md:text-sm ${days === value ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
               >
                 {value} hari
               </button>
@@ -105,7 +105,7 @@ export default function PromoRecommendations({ targetDate }) {
             type="button"
             onClick={() => setReloadKey((value) => value + 1)}
             aria-label="Muat ulang rekomendasi"
-            className="rounded-lg border border-brand-maroon bg-white p-2 text-brand-maroon hover:bg-gray-50"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-maroon bg-white text-brand-maroon hover:bg-gray-50 active:bg-gray-50"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           </button>

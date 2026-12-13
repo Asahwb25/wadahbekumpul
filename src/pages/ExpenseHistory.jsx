@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import Pagination from '../components/Pagination';
+import MobileDataCard from '../components/MobileDataCard';
 import PageHeader from '../components/PageHeader';
 import { api, getUser } from '../utils/api';
+import usePagination from '../hooks/usePagination';
 
 const money = (value) => `Rp${Math.round(Number(value) || 0).toLocaleString('id-ID')}`;
 const dateTime = (value) => new Date(value).toLocaleString('id-ID', {
@@ -18,6 +21,7 @@ export default function ExpenseHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const pagination = usePagination(expenses);
 
   useEffect(() => {
     let active = true;
@@ -49,10 +53,11 @@ export default function ExpenseHistory() {
 
   const updateFilter = (key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
+    pagination.reset();
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-4 md:p-8">
+    <div className="mx-auto w-full max-w-7xl p-3 md:p-8">
       <PageHeader
         title="Riwayat pengeluaran"
         subtitle={isAdmin
@@ -66,8 +71,9 @@ export default function ExpenseHistory() {
           setLoading(true);
           setError('');
           setAppliedFilters({ ...filters });
+          pagination.reset();
         }}
-        className="mb-6 grid grid-cols-1 gap-4 rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] sm:grid-cols-2 md:mb-6 md:gap-4 md:rounded-3xl md:p-4 md:shadow-[4px_4px_0px_#3E1A2B] lg:grid-cols-4"
       >
         <label className="text-xs font-bold uppercase tracking-wide text-gray-500">
           Dari tanggal
@@ -105,7 +111,7 @@ export default function ExpenseHistory() {
         <button
           type="submit"
           disabled={loading}
-          className="self-end rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2.5 font-bold text-white disabled:opacity-50"
+          className="min-h-11 w-full self-end rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2.5 font-bold text-white active:translate-y-0.5 disabled:opacity-50 sm:w-auto"
         >
           Terapkan filter
         </button>
@@ -118,10 +124,10 @@ export default function ExpenseHistory() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
+      <section className="overflow-hidden rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold text-brand-maroon">Catatan pengeluaran</h2>
-          <span className="text-sm text-gray-500">{expenses.length} catatan</span>
+          <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Catatan pengeluaran</h2>
+          <span className="text-[11px] text-gray-500 md:text-sm">{expenses.length} catatan</span>
         </div>
         {loading ? (
           <p className="py-10 text-center text-sm text-gray-500">Memuat riwayat…</p>
@@ -129,8 +135,8 @@ export default function ExpenseHistory() {
           <p className="py-10 text-center text-sm text-gray-500">Tidak ada pengeluaran pada filter ini.</p>
         ) : (
           <div className="space-y-3">
-            {expenses.map((expense) => (
-              <article key={expense.id} className={`rounded-2xl border border-gray-200 p-4 ${expense.status === 'BATAL' ? 'bg-gray-50 opacity-70' : ''}`}>
+            {pagination.items.map((expense) => (
+              <MobileDataCard key={expense.id} className={`md:p-4 ${expense.status === 'BATAL' ? 'bg-gray-50 opacity-70' : ''}`}>
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -159,10 +165,11 @@ export default function ExpenseHistory() {
                   </div>
                   <p className="shrink-0 font-mono font-bold text-brand-maroon">{money(expense.amount)}</p>
                 </div>
-              </article>
+              </MobileDataCard>
             ))}
           </div>
         )}
+        {!loading && <Pagination {...pagination} itemLabel="catatan" />}
       </section>
     </div>
   );

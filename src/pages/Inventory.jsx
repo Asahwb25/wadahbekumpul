@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Search } from 'lucide-react';
 import Modal from '../components/Modal';
-import PageHeader from '../components/PageHeader';
 import Pagination from '../components/Pagination';
+import PageHeader from '../components/PageHeader';
 import { api, getUser } from '../utils/api';
+import usePagination from '../hooks/usePagination';
 
-const PAGE_SIZE = 8;
 const quantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 });
 const trackedDate = (value) => new Date(value).toLocaleString('id-ID', {
   timeZone: 'Asia/Makassar',
@@ -27,7 +27,6 @@ export default function Inventory() {
   const [resetError, setResetError] = useState('');
   const [pendingReset, setPendingReset] = useState(null);
   const [search, setSearch] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -66,9 +65,8 @@ export default function Inventory() {
     const query = search.trim().toLowerCase();
     return items.filter((item) => item.name.toLowerCase().includes(query));
   }, [items, search]);
-  const pageCount = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
-  const visiblePage = Math.min(currentPage, pageCount);
-  const pageItems = filteredItems.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
+  const pagination = usePagination(filteredItems);
+  const pageItems = pagination.items;
 
   const selectIngredient = (id) => {
     setSelectedId(id);
@@ -135,7 +133,7 @@ export default function Inventory() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-4 md:p-8">
+    <div className="mx-auto w-full max-w-7xl p-3 md:p-8">
       <PageHeader
         title="Stok bahan"
         subtitle="Pembelian bahan mulai dilacak otomatis. Catat saldo awal fisik jika ingin memasukkan stok yang sudah tersedia."
@@ -150,9 +148,9 @@ export default function Inventory() {
       {message && <p role="status" className="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{message}</p>}
 
       {isAdmin && (
-        <form onSubmit={saveOpeningStock} className="mb-6 rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] transition-shadow md:p-5">
-          <h2 className="mb-1 font-display text-lg font-bold text-brand-maroon">Saldo awal fisik</h2>
-          <p className="mb-4 text-sm leading-relaxed text-gray-600">Masukkan jumlah kemasan utuh dan sisa isi dari satu kemasan yang sedang terbuka. Ini menjadi dasar tracking untuk stok yang sudah tersedia.</p>
+        <form onSubmit={saveOpeningStock} className="mb-4 rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] transition-shadow md:mb-6 md:rounded-3xl md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <h2 className="mb-1 font-display text-base font-bold text-brand-maroon md:text-lg">Saldo awal fisik</h2>
+          <p className="mb-3 text-[13px] leading-relaxed text-gray-600 md:mb-4 md:text-sm">Masukkan jumlah kemasan utuh dan sisa isi dari satu kemasan yang sedang terbuka. Ini menjadi dasar tracking untuk stok yang sudah tersedia.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500 md:col-span-1">
               Bahan
@@ -160,7 +158,7 @@ export default function Inventory() {
                 required
                 value={selectedId}
                 onChange={(event) => selectIngredient(event.target.value)}
-                className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-gray-900"
+                className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-gray-900"
               >
                 <option value="" disabled>Pilih bahan</option>
                 {items.map((item) => (
@@ -177,7 +175,7 @@ export default function Inventory() {
                 step="1"
                 value={fullPackages}
                 onChange={(event) => setFullPackages(event.target.value)}
-                className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
+                className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
               />
             </label>
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500">
@@ -189,7 +187,7 @@ export default function Inventory() {
                 step="any"
                 value={openPackRemaining}
                 onChange={(event) => setOpenPackRemaining(event.target.value)}
-                className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
+                className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
               />
             </label>
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500">
@@ -201,21 +199,21 @@ export default function Inventory() {
                 step="any"
                 value={packSize}
                 onChange={(event) => setPackSize(event.target.value)}
-                className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
+                className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
               />
             </label>
           </div>
           <button
             type="submit"
             disabled={saving || loading || !selectedItem}
-            className="mt-4 rounded-xl border-2 border-brand-maroon bg-brand-orange px-5 py-2.5 font-bold text-white transition-colors hover:bg-brand-maroon disabled:opacity-50"
+            className="mt-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-brand-orange px-5 py-2.5 font-bold text-white transition-colors hover:bg-brand-maroon active:translate-y-0.5 disabled:opacity-50 sm:w-auto"
           >
             {saving ? 'Menyimpan…' : 'Simpan saldo awal'}
           </button>
         </form>
       )}
 
-      <section className="rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
+      <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-display text-lg font-bold text-brand-maroon">Ringkasan stok</h2>
           <label className="flex w-full items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 sm:max-w-xs">
@@ -224,7 +222,7 @@ export default function Inventory() {
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
-                setCurrentPage(1);
+                pagination.reset();
               }}
               placeholder="Cari nama bahan..."
               aria-label="Cari nama bahan"
@@ -242,7 +240,7 @@ export default function Inventory() {
           <>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {pageItems.map((item) => (
-              <article key={item.ingredient_id} className="rounded-2xl border border-gray-200 p-3 transition-colors hover:border-brand-maroon/40 hover:bg-[#FFFEFA]">
+              <article key={item.ingredient_id} className="rounded-xl border border-gray-200 p-3 transition-colors hover:border-brand-maroon/40 hover:bg-[#FFFEFA] active:bg-[#FFFEFA]">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-brand-maroon">{item.name}</h3>
@@ -263,7 +261,7 @@ export default function Inventory() {
                 </div>
                 {item.tracking_status === 'TERCATAT' ? (
                   <>
-                    <p className="mt-3 text-xl font-extrabold text-brand-maroon">
+                    <p className="mt-3 text-lg font-extrabold text-brand-maroon md:text-xl">
                       {quantity(Math.max(0, Number(item.stock_quantity)))} <span className="text-sm font-bold">{item.unit} tersisa</span>
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
@@ -289,7 +287,7 @@ export default function Inventory() {
               </article>
             ))}
             </div>
-            <Pagination page={visiblePage} pageCount={pageCount} total={filteredItems.length} pageSize={PAGE_SIZE} itemLabel="bahan" onPageChange={setCurrentPage} />
+            <Pagination {...pagination} itemLabel="bahan" />
           </>
         )}
       </section>

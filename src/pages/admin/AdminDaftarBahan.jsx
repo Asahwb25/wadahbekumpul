@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import MobileDataCard from '../../components/MobileDataCard';
 import PageHeader from '../../components/PageHeader';
 import Pagination from '../../components/Pagination';
 import { api } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
 
 const units = [
   { value: 'gram', label: 'gram (g)' },
@@ -11,7 +13,6 @@ const units = [
 ];
 const emptyForm = { name: '', unit: 'gram', purchase_price: '', pack_size: '' };
 const money = (value) => `Rp${Math.round(Number(value) || 0).toLocaleString('id-ID')}`;
-const PAGE_SIZE = 8;
 
 export default function AdminDaftarBahan() {
   const [ingredients, setIngredients] = useState([]);
@@ -22,7 +23,6 @@ export default function AdminDaftarBahan() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
 
   const loadIngredients = async () => {
     try {
@@ -46,9 +46,8 @@ export default function AdminDaftarBahan() {
   const visibleIngredients = ingredients.filter((item) =>
     item.name.toLowerCase().includes(search.trim().toLowerCase())
   );
-  const pageCount = Math.max(1, Math.ceil(visibleIngredients.length / PAGE_SIZE));
-  const visiblePage = Math.min(currentPage, pageCount);
-  const pageIngredients = visibleIngredients.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
+  const pagination = usePagination(visibleIngredients);
+  const pageIngredients = pagination.items;
 
   const startEdit = (item) => {
     setEditing(item.id);
@@ -107,25 +106,25 @@ export default function AdminDaftarBahan() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
       <PageHeader title="Daftar bahan" subtitle="Kelola bahan baku dan kemasan beserta harga dan isi per kemasan." />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form onSubmit={saveIngredient} className="lg:col-span-1 h-fit bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
-          <h2 className="text-xl font-bold text-brand-maroon font-display mb-5">{editing ? 'Edit bahan' : 'Tambah bahan'}</h2>
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
+        <form onSubmit={saveIngredient} className="h-fit rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-1">
+          <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-5 md:text-xl">{editing ? 'Edit bahan' : 'Tambah bahan'}</h2>
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Nama bahan</label>
-          <input required minLength="2" maxLength="100" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Susu UHT" className="w-full border-2 border-brand-maroon rounded-xl px-4 py-3 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-brand-orange" />
+          <input required minLength="2" maxLength="100" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Susu UHT" className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4 md:py-3" />
 
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Satuan isi kemasan</label>
-          <select required disabled={Boolean(editing)} value={form.unit} onChange={(event) => setForm({ ...form, unit: event.target.value })} className="w-full border-2 border-brand-maroon rounded-xl px-4 py-3 text-sm mb-4 disabled:bg-gray-100">
+          <select required disabled={Boolean(editing)} value={form.unit} onChange={(event) => setForm({ ...form, unit: event.target.value })} className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm disabled:bg-gray-100 md:px-4 md:py-3">
             {units.map((unit) => <option key={unit.value} value={unit.value}>{unit.label}</option>)}
           </select>
 
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Harga per kemasan (Rp)</label>
-          <input required type="number" min="0" step="1" value={form.purchase_price} onChange={(event) => setForm({ ...form, purchase_price: event.target.value })} placeholder="Contoh: 19000" className="w-full border-2 border-brand-maroon rounded-xl px-4 py-3 text-sm font-mono mb-4" />
+          <input required type="number" min="0" step="1" value={form.purchase_price} onChange={(event) => setForm({ ...form, purchase_price: event.target.value })} placeholder="Contoh: 19000" className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm md:px-4 md:py-3" />
 
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Total isi per kemasan</label>
-          <input required type="number" min="0.001" step="any" value={form.pack_size} onChange={(event) => setForm({ ...form, pack_size: event.target.value })} placeholder="Contoh: 1000" className="w-full border-2 border-brand-maroon rounded-xl px-4 py-3 text-sm font-mono mb-5" />
+          <input required type="number" min="0.001" step="any" value={form.pack_size} onChange={(event) => setForm({ ...form, pack_size: event.target.value })} placeholder="Contoh: 1000" className="mb-5 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm md:px-4 md:py-3" />
 
           {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
           {message && <p role="status" className="mb-3 text-sm text-green-700">{message}</p>}
@@ -134,19 +133,19 @@ export default function AdminDaftarBahan() {
             <button
               type="submit"
               disabled={saving}
-              className={`${editing ? 'flex-[1.4] text-sm' : 'flex-1'} min-w-0 bg-brand-orange text-white font-bold py-3 px-2 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50`}
+              className={`${editing ? 'flex-[1.4] text-sm' : 'flex-1'} min-h-11 min-w-0 rounded-xl border-2 border-brand-maroon bg-brand-orange px-2 py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] flex items-center justify-center gap-2 whitespace-nowrap active:translate-y-0.5 disabled:opacity-50`}
             >
               {!editing && <Plus size={18} />} {saving ? 'Menyimpan...' : editing ? 'Simpan perubahan' : 'Tambah bahan'}
             </button>
           </div>
         </form>
 
-        <section className="lg:col-span-2 bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-            <div><h2 className="text-xl font-bold text-brand-maroon font-display">Bahan terdaftar</h2><p className="text-xs text-gray-500 mt-1">{ingredients.length} bahan aktif</p></div>
-            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-2"><Search size={16} className="text-gray-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Cari bahan..." className="outline-none text-sm w-full sm:w-44" /></label>
+        <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-2">
+          <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div><h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Bahan terdaftar</h2><p className="mt-1 text-xs text-gray-500">{ingredients.length} bahan aktif</p></div>
+            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-1.5"><Search size={16} className="text-gray-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); pagination.reset(); }} placeholder="Cari bahan..." className="w-full text-sm outline-none sm:w-44" /></label>
           </div>
-          <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[650px] text-left">
               <thead><tr className="border-b border-gray-200 text-[10px] uppercase tracking-wide text-gray-500"><th className="pb-3">Nama bahan</th><th className="pb-3">Harga / kemasan</th><th className="pb-3">Isi kemasan</th><th className="pb-3">Biaya / satuan</th><th className="pb-3 text-right">Aksi</th></tr></thead>
               <tbody>
@@ -168,7 +167,31 @@ export default function AdminDaftarBahan() {
             {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat daftar bahan...</p>}
             {error && !ingredients.length && <p role="alert" className="py-3 text-center text-sm text-red-700">{error}</p>}
           </div>
-          <Pagination page={visiblePage} pageCount={pageCount} total={visibleIngredients.length} pageSize={PAGE_SIZE} itemLabel="bahan" onPageChange={setCurrentPage} />
+          <div className="space-y-3 lg:hidden">
+            {pageIngredients.map((item) => (
+              <MobileDataCard key={item.id}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="break-words text-[13px] font-bold text-brand-maroon">{item.name}</h3>
+                    <p className="text-[11px] text-gray-500">{item.unit}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <button type="button" onClick={() => startEdit(item)} aria-label={`Edit ${item.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-[#FCEAE8]"><Pencil size={16} /></button>
+                    <button type="button" onClick={() => removeIngredient(item)} aria-label={`Hapus ${item.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                  <p><span className="block text-[10px] text-gray-500">Harga / kemasan</span><strong>{item.purchase_price == null ? 'Belum diisi' : money(item.purchase_price)}</strong></p>
+                  <p><span className="block text-[10px] text-gray-500">Isi kemasan</span><strong>{item.pack_size == null ? 'Belum diisi' : `${Number(item.pack_size).toLocaleString('id-ID')} ${item.unit}`}</strong></p>
+                  <p className="col-span-2"><span className="block text-[10px] text-gray-500">Biaya / satuan</span><strong>{item.unit_price == null ? '-' : `${money(item.unit_price)} / ${item.unit}`}</strong></p>
+                </div>
+              </MobileDataCard>
+            ))}
+            {!loading && !visibleIngredients.length && <p className="py-6 text-center text-sm text-gray-500">{search ? 'Bahan tidak ditemukan.' : 'Belum ada bahan. Tambahkan bahan atau catat pembelian melalui Pengeluaran.'}</p>}
+            {loading && <p className="py-6 text-center text-sm text-gray-500">Memuat daftar bahan...</p>}
+            {error && !ingredients.length && <p role="alert" className="py-3 text-center text-sm text-red-700">{error}</p>}
+          </div>
+          <Pagination {...pagination} itemLabel="bahan" />
         </section>
       </div>
     </div>

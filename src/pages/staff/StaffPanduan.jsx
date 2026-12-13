@@ -27,13 +27,13 @@ export default function StaffPanduan() {
   ];
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto w-full overflow-hidden">
+    <div className="mx-auto w-full max-w-7xl overflow-hidden p-3 md:p-8">
       <PageHeader 
         title="Panduan penggunaan" 
         subtitle="" 
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+      <div className="grid w-full grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
         
         {/* KOLOM KIRI (Accordion) - Tambah min-w-0 biar gak blowout */}
         <div className="lg:col-span-2 min-w-0 space-y-3">
@@ -49,7 +49,7 @@ export default function StaffPanduan() {
               >
                 <button 
                   onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                  className="w-full flex items-center justify-between p-4 md:p-5 cursor-pointer text-left"
+                  className="flex min-h-11 w-full items-center justify-between p-3 text-left md:p-5"
                 >
                   <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0 pr-2">
                     
@@ -82,9 +82,9 @@ export default function StaffPanduan() {
                 
                 {/* Isi Konten Accordion */}
                 {isOpen && guide.content && (
-                  <div className="px-4 md:px-5 pb-5 pt-0 ml-10 md:ml-12">
+                  <div className="pb-4 pl-10 pr-3 pt-0 md:pb-5 md:pl-12 md:pr-5">
                     {typeof guide.content === 'string' ? (
-                      <p className="text-xs md:text-sm text-brand-maroon font-medium">{guide.content}</p>
+                      <p className="text-[13px] font-medium text-brand-maroon md:text-sm">{guide.content}</p>
                     ) : (
                       guide.content
                     )}
@@ -97,13 +97,13 @@ export default function StaffPanduan() {
 
         {/* KOLOM KANAN (Alur Satu Hari) - Sticky cuma buat laptop */}
         <div className="lg:col-span-1 min-w-0">
-          <div className="bg-brand-maroon text-white rounded-3xl p-5 md:p-8 shadow-[4px_4px_0px_#3E1A2B] lg:sticky lg:top-8">
+          <div className="rounded-2xl bg-brand-maroon p-4 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B] lg:sticky lg:top-8">
             <h3 className="text-xs md:text-sm font-bold text-gray-300 uppercase tracking-wider mb-1">Alur Satu Hari</h3>
-            <h2 className="text-xl md:text-2xl font-extrabold font-display mb-6">Dari buka sampai tutup</h2>
+            <h2 className="mb-4 font-display text-lg font-extrabold md:mb-6 md:text-2xl">Dari buka sampai tutup</h2>
 
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
               {/* Box Awal Hari */}
-              <div className="bg-[#EBDCA4] text-brand-maroon p-4 rounded-xl border border-brand-maroon">
+              <div className="rounded-xl border border-brand-maroon bg-[#EBDCA4] p-3 text-brand-maroon md:p-4">
                 <p className="text-[9px] md:text-[10px] font-extrabold uppercase tracking-wider mb-2">Awal Hari</p>
                 <p className="text-xs md:text-sm font-medium leading-relaxed">
                   Admin cek data bahan, menu, dan margin.

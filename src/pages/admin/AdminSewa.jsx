@@ -62,7 +62,7 @@ export default function AdminSewa() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
       <PageHeader title="Sewa PlayBox" subtitle="Catat durasi sewa dan metode pembayaran." />
 
       {loadError && (
@@ -72,13 +72,13 @@ export default function AdminSewa() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form onSubmit={addRental} className="lg:col-span-2 bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-          <div className="flex items-center gap-3 mb-6">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
+        <form onSubmit={addRental} className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-2">
+          <div className="mb-4 flex items-center gap-3 md:mb-6">
             <div className="p-2 rounded-xl bg-[#EBDCA4] border-2 border-brand-maroon text-brand-maroon"><Gamepad2 size={22} /></div>
             <div>
-              <h2 className="text-xl font-bold text-brand-maroon font-display">Sewa baru</h2>
-              <p className="text-xs text-gray-500">{rate === null ? 'Memuat tarif…' : `Tarif ${money(pricePerHour)} per jam.`}</p>
+              <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Sewa baru</h2>
+              <p className="text-[11px] text-gray-500 md:text-xs">{rate === null ? 'Memuat tarif…' : `Tarif ${money(pricePerHour)} per jam.`}</p>
             </div>
           </div>
           <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Durasi sewa</p>
@@ -88,7 +88,7 @@ export default function AdminSewa() {
                 type="button"
                 key={hours}
                 onClick={() => setDuration(hours)}
-                className={`py-3 rounded-xl border-2 border-brand-maroon font-bold ${duration === hours ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}
+                className={`min-h-11 rounded-xl border-2 border-brand-maroon py-2.5 font-bold active:scale-[0.98] ${duration === hours ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}
               >
                 {hours} jam
               </button>
@@ -102,7 +102,7 @@ export default function AdminSewa() {
             max="24"
             value={duration}
             onChange={(event) => setDuration(Math.min(24, Math.max(1, Number(event.target.value) || 1)))}
-            className="w-full md:w-40 border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-brand-maroon font-mono mb-6"
+            className="mb-5 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-brand-maroon md:mb-6 md:w-40 md:px-4"
           />
           <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Metode pembayaran</p>
           <div className="flex border-2 border-brand-maroon rounded-xl overflow-hidden mb-6">
@@ -111,13 +111,13 @@ export default function AdminSewa() {
                 type="button"
                 key={method}
                 onClick={() => setPayment(method)}
-                className={`flex-1 py-3 flex items-center justify-center gap-2 text-sm font-bold ${payment === method ? 'bg-brand-maroon text-white' : 'text-brand-maroon'}`}
+                className={`min-h-11 flex-1 py-2.5 flex items-center justify-center gap-2 text-sm font-bold active:opacity-80 ${payment === method ? 'bg-brand-maroon text-white' : 'text-brand-maroon'}`}
               >
                 {method === 'QRIS' ? <QrCode size={17} /> : <Banknote size={17} />}{method}
               </button>
             ))}
           </div>
-          <div className="bg-[#FCEAE8] border-2 border-brand-maroon rounded-2xl p-5 mb-6 flex justify-between items-center gap-3">
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-brand-maroon bg-[#FCEAE8] p-3 md:mb-6 md:p-5">
             <div>
               <p className="text-xs font-bold text-gray-500 uppercase">Total sewa</p>
               <p className="text-sm text-brand-maroon mt-1">{duration} jam × {money(pricePerHour)}</p>
@@ -127,7 +127,7 @@ export default function AdminSewa() {
           <button
             type="submit"
             disabled={saving || rate === null}
-            className="w-full bg-brand-orange text-white font-bold py-3 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] flex justify-center items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CheckCircle2 size={18} /> {saving ? 'Menyimpan…' : 'Simpan sewa'}
           </button>
@@ -135,14 +135,14 @@ export default function AdminSewa() {
           {saved && !saveError && <p role="status" className="mt-3 text-center text-sm font-bold text-green-700">Sewa berhasil dicatat.</p>}
         </form>
 
-        <aside className="space-y-6">
-          <div className="bg-brand-maroon text-white rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
+        <aside className="space-y-3 md:space-y-6">
+          <div className="rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <p className="text-xs font-bold text-gray-300 uppercase tracking-wide">Pendapatan sewa hari ini</p>
-            <p className="text-3xl font-extrabold font-display mt-2">{money(revenue)}</p>
+            <p className="mt-2 break-words text-xl font-extrabold font-display md:text-3xl">{money(revenue)}</p>
             <p className="text-xs text-gray-300 mt-2">{totalHours} jam disewa · {activeRentals.length} sesi</p>
           </div>
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-5 shadow-[4px_4px_0px_#3E1A2B]">
-            <h3 className="font-bold text-brand-maroon text-lg font-display mb-4">Sesi terbaru</h3>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">Sesi terbaru</h3>
             <div className="space-y-4">
               {loading && <p className="text-sm text-gray-500 text-center py-2">Memuat…</p>}
               {rentals.slice(0, 6).map((item) => (

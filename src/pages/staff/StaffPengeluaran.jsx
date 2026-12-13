@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader';
+import Pagination from '../../components/Pagination';
+import usePagination from '../../hooks/usePagination';
 import { AlertTriangle, Banknote, CheckCircle2, QrCode, Sparkles } from 'lucide-react';
 import IngredientPurchaseFields from '../../components/IngredientPurchaseFields';
 import ExpenseAiSuggest from '../../components/ExpenseAiSuggest';
@@ -19,6 +21,7 @@ const METHODS = [
 export default function StaffPengeluaran() {
   const [categories, setCategories] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const pagination = usePagination(expenses);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -202,7 +205,7 @@ export default function StaffPengeluaran() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto w-full overflow-hidden">
+    <div className="mx-auto w-full max-w-7xl overflow-hidden p-3 md:p-8">
       <PageHeader
         title="Pengeluaran"
         subtitle="Catat belanja dan biaya harian. Kategori bisa disarankan AI, dan kamu yang memutuskan."
@@ -215,12 +218,12 @@ export default function StaffPengeluaran() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+      <div className="grid w-full grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
 
         {/* KOLOM KIRI (Form) */}
         <div className="lg:col-span-2 min-w-0">
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-4 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-            <h2 className="text-xl md:text-2xl font-bold text-brand-maroon font-display mb-6">Catat pengeluaran</h2>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-6 md:text-2xl">Catat pengeluaran</h2>
 
             {/* Deskripsi */}
             <div className="mb-5">
@@ -232,14 +235,14 @@ export default function StaffPengeluaran() {
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder="Beli susu UHT 12 liter"
-                className="block w-full min-h-[3.25rem] max-h-48 resize-y bg-white border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-orange font-sans"
+                className="block min-h-[3.25rem] w-full max-h-48 resize-y rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-sans text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
               />
               <p className="mt-1 text-right text-[10px] font-medium text-gray-400">{description.length}/200</p>
               <ExpenseAiSuggest description={description} onApply={applyAiSuggestion} />
             </div>
 
             {/* Nominal & Tanggal */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+            <div className="mb-5 grid grid-cols-1 gap-3 md:mb-6 md:grid-cols-2 md:gap-5">
               <div>
                 <label htmlFor="exp-amount" className="block text-[10px] md:text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Nominal</label>
                 <input
@@ -249,7 +252,7 @@ export default function StaffPengeluaran() {
                   value={amountText}
                   onChange={handleAmountChange}
                   placeholder="Rp216.000"
-                  className="w-full bg-white border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange font-mono"
+                  className="w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
               </div>
               <div>
@@ -259,8 +262,8 @@ export default function StaffPengeluaran() {
                   type="date"
                   value={date}
                   max={todayWita()}
-                  onChange={(event) => setDate(event.target.value)}
-                  className="w-full bg-white border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange font-sans"
+                  onChange={(event) => { setDate(event.target.value); pagination.reset(); }}
+                  className="w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
               </div>
             </div>
@@ -282,7 +285,7 @@ export default function StaffPengeluaran() {
                     key={cat.id}
                     type="button"
                     onClick={() => setCategoryId(cat.id)}
-                    className={`px-3 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-bold border-2 border-brand-maroon transition-colors ${
+                    className={`min-h-10 rounded-full border-2 border-brand-maroon px-3 py-1.5 text-xs font-bold transition-colors active:scale-[0.98] md:px-4 md:py-2 md:text-sm ${
                       categoryId === cat.id ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                     }`}
                   >
@@ -316,7 +319,7 @@ export default function StaffPengeluaran() {
                     key={m.label}
                     type="button"
                     onClick={() => setMethod(m.value)}
-                    className={`flex-1 py-2.5 flex items-center justify-center gap-2 text-xs md:text-sm font-bold transition-colors ${
+                    className={`min-h-10 flex-1 py-2.5 flex items-center justify-center gap-2 text-xs md:text-sm font-bold transition-colors active:opacity-80 ${
                       index < METHODS.length - 1 ? 'border-r-2 border-brand-maroon' : ''
                     } ${method === m.value ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}
                   >
@@ -341,7 +344,7 @@ export default function StaffPengeluaran() {
               type="button"
               onClick={saveExpense}
               disabled={saving || loading || Boolean(pendingPurchase)}
-              className="w-full bg-brand-orange text-white font-bold text-base md:text-lg py-3 md:py-4 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 text-base font-bold text-white shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 md:py-4 md:text-lg"
             >
               <CheckCircle2 size={20} /> {saving ? 'Menyimpan…' : 'Simpan pengeluaran'}
             </button>
@@ -356,25 +359,25 @@ export default function StaffPengeluaran() {
         </div>
 
         {/* KOLOM KANAN (Rekap & Riwayat) */}
-        <div className="lg:col-span-1 min-w-0 space-y-6">
+        <div className="min-w-0 space-y-3 md:space-y-6 lg:col-span-1">
 
           {/* Kartu Rekap */}
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <p className="font-bold text-[10px] md:text-xs tracking-wider uppercase mb-2 text-gray-500">Pengeluaran kamu hari ini</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold font-display mb-1 text-brand-maroon break-all">{rupiah(totalToday)}</h2>
+            <h2 className="mb-1 break-words font-display text-xl font-extrabold text-brand-maroon md:text-4xl">{rupiah(totalToday)}</h2>
             <p className="text-[10px] md:text-xs font-medium text-gray-500">{activeExpenses.length} catatan</p>
           </div>
 
           {/* Kartu Riwayat */}
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
-            <h3 className="font-bold text-brand-maroon text-lg font-display mb-4">Sudah tercatat</h3>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">Sudah tercatat</h3>
 
             <div className="flex flex-col gap-4">
               {loading && <p className="text-sm text-gray-500 text-center py-4">Memuat…</p>}
-              {expenses.map((item) => (
+              {pagination.items.map((item) => (
                 <div
                   key={item.id}
-                  className={`flex items-center justify-between border-b border-gray-100 pb-4 last:border-0 last:pb-0 gap-2 ${
+                  className={`flex items-center justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0 gap-2 md:pb-4 ${
                     item.status === 'BATAL' ? 'opacity-50 line-through' : ''
                   }`}
                 >
@@ -395,6 +398,7 @@ export default function StaffPengeluaran() {
               ))}
               {!loading && !expenses.length && <p className="text-sm text-gray-500 text-center py-4">Belum ada pengeluaran hari ini.</p>}
             </div>
+            <Pagination {...pagination} itemLabel="catatan" />
           </div>
 
         </div>

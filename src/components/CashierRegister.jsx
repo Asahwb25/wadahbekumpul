@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PageHeader from './PageHeader';
+import BottomSheet from './BottomSheet';
 import { Banknote, CheckCircle2, Coffee, Minus, Plus, QrCode, Search, ShoppingCart, Split, X } from 'lucide-react';
 import { api } from '../utils/api';
 import TransactionReceipt from './TransactionReceipt';
@@ -45,6 +46,7 @@ export default function CashierRegister({ isAdmin = false }) {
   const [category, setCategory] = useState('Semua');
   const [search, setSearch] = useState('');
   const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const [selectedLineId, setSelectedLineId] = useState(null);
   const [splittingLineId, setSplittingLineId] = useState(null);
   const [splitQuantity, setSplitQuantity] = useState(1);
@@ -486,6 +488,7 @@ export default function CashierRegister({ isAdmin = false }) {
       setAvailabilityError('');
       refreshAvailability();
       setCart([]);
+      setCartOpen(false);
       setSelectedLineId(null);
       setSplittingLineId(null);
       setSplitQuantity(1);
@@ -499,8 +502,117 @@ export default function CashierRegister({ isAdmin = false }) {
     }
   };
 
+  const orderPanelContent = (
+    <>
+      <div className="mb-4 hidden items-center justify-between border-b-2 border-gray-100 pb-4 lg:flex">
+        <div className="flex items-center gap-2 text-brand-maroon">
+          <ShoppingCart size={20} />
+          <h2 className="font-display text-lg font-bold">Pesanan baru</h2>
+        </div>
+        <span className="rounded-full bg-[#EBDCA4] px-3 py-1 text-xs font-bold text-brand-maroon">{itemCount} item</span>
+      </div>
+      <div className="mb-5 max-h-48 space-y-3 overflow-y-auto lg:max-h-72">
+        {cart.length ? cart.map((line) => {
+          const lineTotal = getLineUnitPrice(line) * line.qty;
+          const lineModifiers = line.modifiers.map((modifier) => `${modifier.label}${modifier.quantity > 1 ? ` ×${modifier.quantity}` : ''}`).join(', ');
+          return (
+            <article key={line.lineId} className={`rounded-xl border p-3 ${selectedLineId === line.lineId ? 'border-brand-orange bg-[#FFF6F4]' : 'border-gray-200'}`}>
+              <button type="button" disabled={saving} onClick={() => setSelectedLineId(line.lineId)} className="mb-2 flex w-full items-start justify-between gap-2 text-left disabled:opacity-60">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-brand-maroon">{line.name}</span>
+                  <span className="block text-xs text-gray-500">{lineModifiers || 'Tanpa modifier'} · {money(getLineUnitPrice(line))}/item</span>
+                </span>
+                <span className="shrink-0 font-mono text-xs font-bold text-brand-maroon">{money(lineTotal)}</span>
+              </button>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase text-gray-400">{selectedLineId === line.lineId ? 'Dipilih' : 'Pilih modifier'}</span>
+                <div className="flex items-center rounded-lg border border-brand-maroon">
+                  <button type="button" disabled={saving} aria-label={`Kurangi ${line.name}`} onClick={() => updateQuantity(line.lineId, -1)} className="min-h-10 min-w-10 text-brand-maroon active:bg-[#FCEAE8] disabled:opacity-50"><Minus size={13} className="mx-auto" /></button>
+                  <span className="border-x border-brand-maroon px-2 text-xs font-bold">{line.qty}</span>
+                  <button type="button" disabled={saving || !cashierReady || !availabilityReady || !canAddToLine(line)} title={canAddToLine(line) ? undefined : 'Stok tidak cukup'} aria-label={`Tambah ${line.name}`} onClick={() => updateQuantity(line.lineId, 1)} className="min-h-10 min-w-10 text-brand-maroon active:bg-[#FCEAE8] disabled:opacity-50"><Plus size={13} className="mx-auto" /></button>
+                </div>
+              </div>
+              {line.modifiers.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {line.modifiers.map((modifier) => (
+                    <span key={modifier.id} className="inline-flex items-center gap-1 rounded-full border border-brand-maroon bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-maroon">
+                      {modifier.label}{modifier.quantity > 1 ? ` ×${modifier.quantity}` : ''}
+                      <button type="button" disabled={saving} onClick={() => removeModifier(line.lineId, modifier.id)} aria-label={`Hapus modifier ${modifier.label} dari ${line.name}`} title={`Hapus ${modifier.label}`} className="ml-1 rounded-full p-1 text-brand-maroon active:bg-[#FCEAE8] disabled:opacity-50">
+                        <X size={13} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {line.qty > 1 && (splittingLineId === line.lineId ? (
+                <div className="mt-3 rounded-xl border-2 border-brand-orange bg-white p-3">
+                  <p className="mb-2 text-xs font-bold text-brand-maroon">Berapa item yang ingin dipisah?</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center rounded-xl border-2 border-brand-maroon">
+                      <button type="button" aria-label="Kurangi jumlah item yang dipisah" disabled={saving || splitQuantity <= 1} onClick={() => setSplitQuantity((current) => Math.max(1, current - 1))} className="min-h-11 min-w-11 text-brand-maroon disabled:opacity-40"><Minus size={16} className="mx-auto" /></button>
+                      <span className="min-w-12 border-x-2 border-brand-maroon px-3 py-2 text-center font-bold text-brand-maroon">{splitQuantity}</span>
+                      <button type="button" aria-label="Tambah jumlah item yang dipisah" disabled={saving || splitQuantity >= line.qty - 1} onClick={() => setSplitQuantity((current) => Math.min(line.qty - 1, current + 1))} className="min-h-11 min-w-11 text-brand-maroon disabled:opacity-40"><Plus size={16} className="mx-auto" /></button>
+                    </div>
+                    <span className="text-right text-xs text-gray-500">Maks. {line.qty - 1} item</span>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <button type="button" disabled={saving} onClick={() => { setSplittingLineId(null); setSplitQuantity(1); }} className="min-h-11 flex-1 rounded-lg border-2 border-brand-maroon bg-white px-3 text-sm font-bold text-brand-maroon disabled:opacity-50">Batal</button>
+                    <button type="button" disabled={saving} onClick={() => splitItems(line)} className="min-h-11 flex-1 rounded-lg border-2 border-brand-maroon bg-brand-orange px-3 text-sm font-bold text-white disabled:opacity-50">Pisahkan {splitQuantity}</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" disabled={saving} onClick={() => beginSplit(line)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-[#FDF8E8] px-3 text-sm font-bold text-brand-maroon active:bg-[#F6EDCF] disabled:opacity-50">
+                  <Split size={17} /> Pisahkan item
+                </button>
+              ))}
+            </article>
+          );
+        }) : <p className="py-6 text-center text-sm text-gray-400">Klik kartu menu untuk menambahkannya.</p>}
+      </div>
+
+      {cartError && <p role="alert" className="mb-4 text-sm font-bold text-red-700">{cartError}</p>}
+      {overStock.length > 0 && <p role="alert" className="mb-4 text-sm font-bold text-red-700">Stok tidak cukup untuk: {overStock.join(', ')}. Kurangi pesanan sebelum menyimpan.</p>}
+
+      <div className="mb-4 rounded-xl bg-[#FDF8E8] p-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Modifier item</p>
+          {selectedLine && <span className="max-w-[65%] truncate text-xs font-bold text-brand-maroon">{selectedLine.name} ×{selectedLine.qty}</span>}
+        </div>
+        <p className="mb-3 text-[11px] leading-relaxed text-gray-500">{selectedLine ? 'Modifier hanya untuk item terpilih dan berlaku ke semua qty di baris ini.' : 'Pilih item di pesanan untuk mengatur modifier.'}</p>
+        <div className="flex flex-wrap gap-2">
+          {modifiers.map((modifier) => {
+            const count = selectedLine ? getModifierCount(selectedLine, modifier.id) : 0;
+            return (
+              <button key={modifier.id} type="button" disabled={!selectedLine || saving || (isAdmin && !cashierReady) || (modifier.kind === 'addon' && !availabilityReady) || !canAddModifier(modifier, selectedLine)} onClick={() => updateModifier(modifier)} className={`min-h-10 rounded-full border px-3 py-1.5 text-xs font-bold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${count ? 'border-brand-orange bg-brand-maroon text-white' : 'border-brand-maroon bg-white text-brand-maroon'}`}>
+                {modifier.label}{modifier.price ? ` +${money(modifier.price)}` : ''}{count > 0 ? ` · ${count}` : ''}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">Metode pembayaran</p>
+      <div className="mb-4 flex overflow-hidden rounded-xl border-2 border-brand-maroon">
+        {['QRIS', 'Tunai'].map((method) => (
+          <button key={method} type="button" disabled={saving || (isAdmin && !cashierReady)} onClick={() => setPaymentMethod(method)} className={`flex min-h-11 flex-1 items-center justify-center gap-2 text-sm font-bold disabled:opacity-50 ${paymentMethod === method ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>
+            {method === 'QRIS' ? <QrCode size={16} /> : <Banknote size={16} />}{method}
+          </button>
+        ))}
+      </div>
+      <div className="mb-4 flex items-end justify-between border-t-2 border-dashed border-gray-300 pt-3">
+        <span className="font-bold text-brand-maroon">Total</span>
+        <span className="font-mono text-xl font-extrabold text-brand-maroon">{money(total)}</span>
+      </div>
+      <button type="button" disabled={!cart.length || saving || !cashierReady || !availabilityReady || overStock.length > 0} onClick={saveTransaction} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] active:translate-y-0.5 disabled:opacity-50">
+        <CheckCircle2 size={18} /> {saving ? 'Menyimpan...' : 'Simpan transaksi'}
+      </button>
+      {transactionError && <p role="alert" className="mt-3 text-center text-sm font-bold text-red-700">{transactionError}</p>}
+      {savedId && <div role="status" className="mt-3 text-center text-sm font-bold text-green-700"><p>Transaksi {savedId} berhasil disimpan.</p><button type="button" onClick={() => setReceiptOpen(true)} className="mt-1 underline">Lihat / cetak nota</button></div>}
+    </>
+  );
+
   return (
-    <div className="mx-auto max-w-7xl p-4 pb-28 md:p-8">
+    <div className="mx-auto max-w-7xl p-3 pb-28 md:px-8 md:pt-8 md:pb-28 lg:pb-8">
       <PageHeader
         title={isAdmin ? 'Kasir admin' : 'Kasir'}
         subtitle={isAdmin ? 'Pilih menu, atur modifier per item, lalu simpan transaksi.' : `Shift ${staffName}. Pilih menu dan modifier untuk pesanan.`}
@@ -526,7 +638,7 @@ export default function CashierRegister({ isAdmin = false }) {
                 type="button"
                 disabled={adminShiftSaving || saving || cart.length > 0}
                 onClick={endAdminShift}
-                className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2 text-sm font-bold text-brand-maroon disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 rounded-xl border-2 border-brand-maroon bg-white px-4 py-2 text-sm font-bold text-brand-maroon disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {adminShiftSaving ? 'Memproses...' : 'Akhiri shift admin'}
               </button>
@@ -541,7 +653,7 @@ export default function CashierRegister({ isAdmin = false }) {
                 type="button"
                 disabled={adminShiftSaving}
                 onClick={startAdminShift}
-                className="rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {adminShiftSaving ? 'Memulai...' : 'Mulai shift admin'}
               </button>
@@ -550,7 +662,7 @@ export default function CashierRegister({ isAdmin = false }) {
         </section>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
         <section className="min-w-0 lg:col-span-2">
           <div className="mb-4 flex flex-col gap-3 md:flex-row">
             <label className="flex flex-1 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2">
@@ -559,7 +671,7 @@ export default function CashierRegister({ isAdmin = false }) {
             </label>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {categories.map((item) => (
-                <button key={item} type="button" onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-2 text-sm font-bold ${category === item ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>
+                <button key={item} type="button" onClick={() => setCategory(item)} className={`min-h-10 whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-2 text-sm font-bold active:opacity-80 ${category === item ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>
                   {item}
                 </button>
               ))}
@@ -605,12 +717,12 @@ export default function CashierRegister({ isAdmin = false }) {
                   </button>
                   {quantity > 0 ? (
                     <div className="flex items-center justify-between overflow-hidden rounded-lg border-2 border-brand-maroon bg-white">
-                      <button type="button" disabled={saving} aria-label={`Kurangi ${item.name}`} onClick={() => adjustProductQuantity(item, -1)} className="px-3 py-1.5 text-brand-maroon hover:bg-[#FCEAE8] disabled:opacity-50"><Minus size={16} /></button>
+                      <button type="button" disabled={saving} aria-label={`Kurangi ${item.name}`} onClick={() => adjustProductQuantity(item, -1)} className="min-h-10 min-w-10 text-brand-maroon hover:bg-[#FCEAE8] active:bg-[#FCEAE8] disabled:opacity-50"><Minus size={16} className="mx-auto" /></button>
                       <span className="flex-1 border-x-2 border-brand-maroon py-1.5 text-center text-sm font-bold text-brand-maroon">{quantity}</span>
-                      <button type="button" disabled={saving || !cashierReady || !availabilityReady || noMore} aria-label={`Tambah ${item.name}`} onClick={() => adjustProductQuantity(item, 1)} className="px-3 py-1.5 text-brand-maroon hover:bg-[#FCEAE8] disabled:opacity-50"><Plus size={16} /></button>
+                      <button type="button" disabled={saving || !cashierReady || !availabilityReady || noMore} aria-label={`Tambah ${item.name}`} onClick={() => adjustProductQuantity(item, 1)} className="min-h-10 min-w-10 text-brand-maroon hover:bg-[#FCEAE8] active:bg-[#FCEAE8] disabled:opacity-50"><Plus size={16} className="mx-auto" /></button>
                     </div>
                   ) : (
-                    <button type="button" disabled={saving || !cashierReady || !availabilityReady || noMore} onClick={() => addMenuItem(item)} className="flex w-full items-center justify-center gap-1 rounded-lg border-2 border-brand-maroon bg-brand-orange py-1.5 text-sm font-bold text-white disabled:opacity-50"><Plus size={16} /> Tambah</button>
+                    <button type="button" disabled={saving || !cashierReady || !availabilityReady || noMore} onClick={() => addMenuItem(item)} className="flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border-2 border-brand-maroon bg-brand-orange py-1.5 text-sm font-bold text-white active:translate-y-0.5 disabled:opacity-50"><Plus size={16} /> Tambah</button>
                   )}
                 </article>
               );
@@ -619,7 +731,7 @@ export default function CashierRegister({ isAdmin = false }) {
           </div>
         </section>
 
-        <aside id="cashier-order-panel" className="h-fit scroll-mt-6 rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6 lg:sticky lg:top-8">
+        <aside id="cashier-order-panel" className="hidden h-fit rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6 lg:sticky lg:top-8 lg:block">
           <div className="mb-4 flex items-center justify-between border-b-2 border-gray-100 pb-4">
             <div className="flex items-center gap-2 text-brand-maroon">
               <ShoppingCart size={20} />
@@ -780,10 +892,15 @@ export default function CashierRegister({ isAdmin = false }) {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-brand-maroon bg-brand-cream/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-[0_-4px_12px_rgba(62,26,43,0.12)] backdrop-blur md:hidden">
+      <BottomSheet open={cartOpen} onClose={() => setCartOpen(false)} title={`Pesanan baru · ${itemCount} item`} className="bg-white">
+        {orderPanelContent}
+      </BottomSheet>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-brand-maroon bg-brand-cream/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-[0_-4px_12px_rgba(62,26,43,0.12)] backdrop-blur lg:hidden">
         <button
           type="button"
-          onClick={() => document.getElementById('cashier-order-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onClick={() => setCartOpen(true)}
+          aria-label={`Buka pesanan, ${itemCount} item, total ${money(total)}`}
           className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-3 text-left text-white shadow-[2px_2px_0px_#3E1A2B]"
         >
           <span className="flex min-w-0 items-center gap-2">

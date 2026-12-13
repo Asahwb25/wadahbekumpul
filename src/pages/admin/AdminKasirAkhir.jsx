@@ -150,16 +150,16 @@ export default function AdminKasirAkhir() {
     setSaving(false);
   };
 
-  const inputClass = (color) => `w-full rounded-lg border-2 ${color} px-3 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange`;
+  const inputClass = (color) => `min-h-11 w-full rounded-lg border-2 ${color} px-3 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange`;
 
   return (
-    <div className="p-6 md:p-8 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl p-3 md:p-8">
       <PageHeader
         title="Kas akhir hari"
         subtitle="Hitung uang yang benar-benar kamu terima, lalu cocokkan dengan data sistem."
       />
 
-      <div className="mb-6 max-w-xl">
+      <div className="mb-4 max-w-xl md:mb-6">
         <DateNavigator value={date} onChange={changeDate} />
         {!isToday && <p className="mt-2 text-xs font-medium text-gray-500">Menutup kas untuk {formatDate(date)}.</p>}
       </div>
@@ -171,18 +171,18 @@ export default function AdminKasirAkhir() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
 
         {/* KOLOM KIRI (Form Hitung Kas) */}
         <div className="lg:col-span-2">
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-6 md:p-8 shadow-[4px_4px_0px_#3E1A2B]">
-            <h2 className="text-2xl font-bold text-brand-maroon font-display mb-1">{isToday ? 'Hitung kas hari ini' : 'Hitung kas'}</h2>
-            <p className="text-sm text-gray-500 font-medium mb-6">
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h2 className="mb-1 font-display text-lg font-bold text-brand-maroon md:text-2xl">{isToday ? 'Hitung kas hari ini' : 'Hitung kas'}</h2>
+            <p className="mb-4 text-[13px] font-medium text-gray-500 md:mb-6 md:text-sm">
               {loading ? 'Memuat data sistem…' : `Selisih di atas ${thresholdLabel(Math.max(cashThreshold, qrisThreshold))} dari data sistem akan ditandai.`}
             </p>
 
             {/* SECTION TUNAI */}
-            <div className="border-2 border-brand-maroon rounded-2xl p-4 md:p-5 mb-5">
+            <div className="mb-4 rounded-2xl border-2 border-brand-maroon p-3 md:mb-5 md:p-5">
               <div className="flex flex-col md:flex-row justify-between md:items-center mb-4 gap-2">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg border-2 border-brand-maroon flex items-center justify-center">
@@ -193,12 +193,12 @@ export default function AdminKasirAkhir() {
                 <StatusBadge calc={cash} threshold={cashThreshold} />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                <div>
+              <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-3 md:gap-4">
+                <div className="order-1">
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Menurut sistem</p>
                   <p className="font-mono text-lg text-gray-600">{money(cash.system)}</p>
                 </div>
-                <div>
+                <div className="order-3 col-span-2 md:order-none md:col-span-1">
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Yang kamu hitung</p>
                   <MoneyInput
                     aria-label="Tunai yang kamu hitung"
@@ -209,7 +209,7 @@ export default function AdminKasirAkhir() {
                     className={`${inputClass('border-brand-maroon')} text-brand-maroon`}
                   />
                 </div>
-                <div className="text-left md:text-right mt-2 md:mt-0">
+                <div className="order-2 text-right md:order-none md:mt-0">
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Selisih</p>
                   {cash.hasCount ? (
                     <>
@@ -230,7 +230,7 @@ export default function AdminKasirAkhir() {
             </div>
 
             {/* SECTION QRIS */}
-            <div className="border-2 border-brand-orange rounded-2xl p-4 md:p-5 mb-8 relative">
+            <div className="relative mb-5 rounded-2xl border-2 border-brand-orange p-3 md:mb-8 md:p-5">
               <div className="flex flex-col md:flex-row justify-between md:items-center mb-4 gap-2">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg border-2 border-brand-orange flex items-center justify-center">
@@ -241,12 +241,12 @@ export default function AdminKasirAkhir() {
                 <StatusBadge calc={qris} threshold={qrisThreshold} />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end mb-4">
-                <div>
+              <div className="mb-4 grid grid-cols-2 items-end gap-3 md:grid-cols-3 md:gap-4">
+                <div className="order-1">
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Menurut sistem</p>
                   <p className="font-mono text-lg text-gray-600">{money(qris.system)}</p>
                 </div>
-                <div>
+                <div className="order-3 col-span-2 md:order-none md:col-span-1">
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Yang kamu hitung</p>
                   <MoneyInput
                     aria-label="QRIS yang kamu hitung"
@@ -257,7 +257,7 @@ export default function AdminKasirAkhir() {
                     className={`${inputClass('border-brand-orange')} text-brand-orange`}
                   />
                 </div>
-                <div className="text-left md:text-right mt-2 md:mt-0">
+                <div className="order-2 text-right md:order-none md:mt-0">
                   <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Selisih</p>
                   {qris.hasCount ? (
                     <>
@@ -287,13 +287,13 @@ export default function AdminKasirAkhir() {
         </div>
 
         {/* KOLOM KANAN (Rekap & Tombol) */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="space-y-3 lg:col-span-1 md:space-y-6">
 
           {/* Kartu Selisih Total (Maroon) */}
-          <div className="bg-brand-maroon text-white rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
+          <div className="rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <p className="text-[10px] font-bold tracking-wider uppercase mb-2 text-gray-300">SELISIH TOTAL</p>
-            <h2 className="text-4xl font-extrabold font-display mb-2">{bothCounted ? signedMoney(totalDifference) : '–'}</h2>
-            <p className="text-xs font-medium text-gray-300 mb-5">
+            <h2 className="mb-2 break-words font-display text-2xl font-extrabold md:text-4xl">{bothCounted ? signedMoney(totalDifference) : '–'}</h2>
+            <p className="mb-4 text-[11px] font-medium text-gray-300 md:mb-5 md:text-xs">
               {bothCounted ? `${percentage(totalDifference, systemTotal)} dari data sistem.` : 'Isi hitungan tunai dan QRIS untuk melihat selisih.'}
             </p>
 
@@ -310,8 +310,8 @@ export default function AdminKasirAkhir() {
           </div>
 
           {/* Kartu Sebelum Tutup */}
-          <div className="bg-white border-2 border-brand-maroon rounded-3xl p-6 shadow-[4px_4px_0px_#3E1A2B]">
-            <h3 className="font-bold text-brand-maroon text-lg font-display mb-4">Sebelum tutup</h3>
+          <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">Sebelum tutup</h3>
             <div className="space-y-4 mb-2">
               <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
                 {cash.hasCount ? <CheckCircle2 size={16} className="text-green-600 flex-shrink-0" /> : <Circle size={16} className="text-gray-300 flex-shrink-0" />} Kas tunai sudah dihitung
@@ -338,7 +338,7 @@ export default function AdminKasirAkhir() {
               type="button"
               onClick={saveClosing}
               disabled={saving || loading || Boolean(loadError) || (alreadySaved && !dirty)}
-              className="w-full bg-brand-orange text-white font-bold text-lg py-3.5 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 flex items-center justify-center gap-2 mb-3 disabled:opacity-60"
+              className="mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 text-base font-bold text-white shadow-[2px_2px_0px_#3E1A2B] hover:bg-opacity-90 active:translate-y-0.5 disabled:opacity-60 md:py-3.5 md:text-lg"
             >
               {saving ? 'Menyimpan…' : alreadySaved ? 'Perbarui kas' : `Simpan kas ${isToday ? 'hari ini' : 'tanggal ini'}`}
             </button>

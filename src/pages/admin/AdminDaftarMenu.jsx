@@ -3,11 +3,12 @@ import { Calendar, Coffee, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Modal from '../../components/Modal';
 import CurrentDate from '../../components/CurrentDate';
+import MobileDataCard from '../../components/MobileDataCard';
 import Pagination from '../../components/Pagination';
 import { api } from '../../utils/api';
+import usePagination from '../../hooks/usePagination';
 
 const money = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
-const PAGE_SIZE = 8;
 
 export default function AdminDaftarMenu() {
   const [activeFilter, setActiveFilter] = useState('Semua menu');
@@ -19,7 +20,6 @@ export default function AdminDaftarMenu() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     Promise.all([api('/menus'), api('/addons')])
@@ -47,9 +47,8 @@ export default function AdminDaftarMenu() {
     if (activeFilter === 'Add-on') return item.itemType === 'addon';
     return item.itemType === 'menu' && item.category === activeFilter;
   }), [activeFilter, items]);
-  const pageCount = Math.max(1, Math.ceil(filteredMenu.length / PAGE_SIZE));
-  const visiblePage = Math.min(currentPage, pageCount);
-  const pageMenu = filteredMenu.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
+  const pagination = usePagination(filteredMenu);
+  const pageMenu = pagination.items;
 
   const editMenu = (menu) => {
     setEditingMenu(menu);
@@ -95,15 +94,15 @@ export default function AdminDaftarMenu() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
-      <header className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
+      <header className="mb-4 flex flex-col justify-between gap-3 md:mb-6 md:flex-row md:items-center md:gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl font-extrabold text-brand-maroon">Daftar menu</h1>
-          <p className="mt-1 text-gray-500">Harga jual, HPP, dan margin tiap menu. Hanya Admin yang bisa melihat dan mengubah.</p>
+          <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">Daftar menu</h1>
+          <p className="mt-1 text-[13px] text-gray-500 md:text-base">Harga jual, HPP, dan margin tiap menu. Hanya Admin yang bisa melihat dan mengubah.</p>
         </div>
-        <div className="flex w-fit shrink-0 items-center gap-2 self-start rounded-xl border-2 border-brand-maroon bg-white px-3 py-2 md:self-auto md:px-4 md:py-2.5">
+        <div className="flex w-fit shrink-0 items-center gap-2 self-start rounded-xl border-2 border-brand-maroon bg-white px-3 py-1.5 md:self-auto md:px-4 md:py-2.5">
           <Calendar size={16} className="shrink-0 text-brand-maroon" />
-          <CurrentDate className="whitespace-nowrap text-sm font-bold text-brand-maroon" />
+          <CurrentDate className="whitespace-nowrap text-[13px] font-bold text-brand-maroon md:text-sm" />
         </div>
       </header>
 
@@ -111,14 +110,14 @@ export default function AdminDaftarMenu() {
 
       <div className="mb-3 flex gap-2 overflow-x-auto pb-3">
         {filters.map((filter) => (
-          <button key={filter} type="button" onClick={() => { setActiveFilter(filter); setCurrentPage(1); }} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-5 py-2 text-sm font-bold transition-colors ${activeFilter === filter ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>
+          <button key={filter} type="button" onClick={() => { setActiveFilter(filter); pagination.reset(); }} className={`min-h-10 whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-2 text-[13px] font-bold transition-colors active:scale-[0.98] ${activeFilter === filter ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>
             {filter}
           </button>
         ))}
       </div>
 
-      <section className="rounded-3xl border-2 border-brand-maroon bg-white p-2 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
-        <div className="overflow-x-auto">
+      <section className="rounded-2xl border-2 border-brand-maroon bg-white p-2 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[800px] border-collapse text-left">
             <thead>
               <tr className="border-b-2 border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-500">
@@ -186,7 +185,46 @@ export default function AdminDaftarMenu() {
           {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat daftar menu...</p>}
           {!loading && !filteredMenu.length && <p className="py-8 text-center text-sm text-gray-500">Tidak ada menu pada filter ini.</p>}
         </div>
-        <Pagination page={visiblePage} pageCount={pageCount} total={filteredMenu.length} pageSize={PAGE_SIZE} itemLabel="menu" onPageChange={setCurrentPage} />
+        <div className="space-y-3 lg:hidden">
+          {pageMenu.map((menu) => {
+            const margin = menu.hpp === null || !menu.price ? null : ((menu.price - menu.hpp) / menu.price) * 100;
+            const recipeUrl = menu.itemType === 'addon'
+              ? `/admin/tambah-menu?addonId=${menu.id}`
+              : `/admin/tambah-menu?menuId=${menu.id}`;
+            return (
+              <MobileDataCard key={`${menu.itemType}-${menu.id}`} className={margin === null ? 'bg-[#FDF8E8]' : ''}>
+                <div className="flex items-start gap-2">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-maroon bg-[#EBDCA4]"><Coffee size={17} className="text-brand-maroon opacity-70" /></div>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-[13px] font-bold text-brand-maroon">{menu.name}</p>
+                    <p className="text-[11px] text-gray-500">{menu.itemType === 'addon' ? `Add-on · ${menu.menu_category || 'Kategori belum dipilih'}` : menu.category}</p>
+                  </div>
+                  <div className="flex gap-1">
+                    {menu.itemType === 'addon' ? (
+                      <Link to={recipeUrl} aria-label={`Edit ${menu.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-[#FCEAE8]"><Pencil size={16} /></Link>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => editMenu(menu)} aria-label={`Edit ${menu.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-[#FCEAE8]"><Pencil size={16} /></button>
+                        <button type="button" onClick={() => setDeletingMenu(menu)} aria-label={`Hapus ${menu.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50"><Trash2 size={16} /></button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                  <p><span className="block text-[10px] text-gray-500">Harga jual</span><strong className="font-mono">{money(menu.price)}</strong></p>
+                  <p><span className="block text-[10px] text-gray-500">HPP</span><strong className="font-mono">{menu.hpp === null ? '-' : money(menu.hpp)}</strong></p>
+                  <p><span className="block text-[10px] text-gray-500">Margin</span><strong>{margin === null ? 'Belum bisa dihitung' : `${margin.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`}</strong></p>
+                  <Link to={recipeUrl} className={`flex min-h-10 items-center justify-center rounded-full border px-2 text-[10px] font-bold ${menu.hpp !== null ? 'border-brand-maroon text-brand-maroon' : 'border-brand-orange text-brand-orange'}`}>
+                    {menu.hpp !== null ? 'LENGKAP' : 'BELUM LENGKAP'}
+                  </Link>
+                </div>
+              </MobileDataCard>
+            );
+          })}
+          {loading && <p className="py-6 text-center text-sm text-gray-500">Memuat daftar menu...</p>}
+          {!loading && !filteredMenu.length && <p className="py-6 text-center text-sm text-gray-500">Tidak ada menu pada filter ini.</p>}
+        </div>
+        <Pagination {...pagination} itemLabel="menu" />
       </section>
 
       {editingMenu && (

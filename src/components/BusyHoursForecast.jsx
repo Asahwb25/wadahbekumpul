@@ -36,15 +36,15 @@ function AiForecast({ data }) {
 
   return (
     <>
-      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-4 text-brand-maroon">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:mb-5 md:grid-cols-3">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon md:p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider">Puncak diperkirakan</p>
-          <p className="mt-1 font-display text-2xl font-extrabold">{data.peak?.label || '-'}</p>
+          <p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{data.peak?.label || '-'}</p>
           <p className="text-[10px] font-bold">
             {data.peak ? `± ${number(data.peak.expected)} ${METRIC_LABEL[metric]} per jam` : 'Belum ada puncak'}
           </p>
         </div>
-        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-4 text-brand-maroon">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon md:p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Jendela ramai</p>
           {data.busy_windows?.length ? (
             <ul className="mt-2 space-y-1">
@@ -58,7 +58,7 @@ function AiForecast({ data }) {
             <p className="mt-2 text-xs text-gray-500">Tidak ada jam yang menonjol.</p>
           )}
         </div>
-        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-4 text-brand-maroon">
+        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon md:p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Kualitas data</p>
           <p className="mt-1 text-sm font-bold">
             {quality ? `${quality.weeks_used} dari ${quality.weeks_requested} minggu dipakai` : '-'}
@@ -68,7 +68,7 @@ function AiForecast({ data }) {
       </div>
 
       <div className="overflow-x-auto custom-scrollbar pb-2">
-        <div className="flex h-44 min-w-[420px] items-end gap-1">
+        <div className="flex h-36 min-w-[420px] items-end gap-1 md:h-44">
           {hours.map((hour) => {
             const value = valueOf(hour);
             const level = LEVELS[hour.level] || LEVELS.normal;
@@ -167,10 +167,10 @@ export default function BusyHoursForecast({ targetDate }) {
   }, [source, targetDate, reloadKey]);
 
   return (
-    <section className="mb-6 rounded-3xl border-2 border-brand-maroon bg-white p-6 shadow-[4px_4px_0px_#3E1A2B]">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <section className="mb-4 rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:mb-6 md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 md:mb-5">
         <div>
-          <h3 className="font-display text-lg font-bold text-brand-maroon">Prediksi jam ramai</h3>
+          <h3 className="font-display text-base font-bold text-brand-maroon md:text-lg">Prediksi jam ramai</h3>
           <p className="mt-1 text-xs font-medium text-gray-500">
             {source === 'ai'
               ? `Dari pola hari yang sama pada minggu-minggu sebelum ${formatDate(targetDate)}.`
@@ -188,7 +188,7 @@ export default function BusyHoursForecast({ targetDate }) {
                 type="button"
                 onClick={() => setSource(item.id)}
                 aria-pressed={source === item.id}
-                className={`px-4 py-1.5 text-sm font-bold ${source === item.id ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
+                className={`min-h-10 px-4 text-[13px] font-bold active:opacity-80 md:text-sm ${source === item.id ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
               >
                 {item.label}
               </button>
@@ -198,7 +198,7 @@ export default function BusyHoursForecast({ targetDate }) {
             type="button"
             onClick={() => setReloadKey((value) => value + 1)}
             aria-label="Muat ulang prediksi"
-            className="rounded-lg border border-brand-maroon bg-white p-2 text-brand-maroon hover:bg-gray-50"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-maroon bg-white text-brand-maroon hover:bg-gray-50 active:bg-gray-50"
           >
             <RefreshCw size={15} className={state.loading ? 'animate-spin' : ''} />
           </button>

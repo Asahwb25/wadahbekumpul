@@ -16,28 +16,28 @@ export default function AdminPanduan() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl p-3 md:p-8">
       <PageHeader title="Panduan admin" subtitle="Alur ringkas mengelola operasional Wadah Berkumpul dari awal hingga tutup." />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
         <section className="lg:col-span-2 space-y-3">
           {guides.map((guide, index) => {
             const Icon = guide.icon;
             const isOpen = openIndex === index;
             return (
               <article key={guide.title} className={`border-2 border-brand-maroon rounded-2xl overflow-hidden ${isOpen ? 'bg-[#FCEAE8]' : 'bg-white'}`}>
-                <button onClick={() => setOpenIndex(isOpen ? -1 : index)} aria-expanded={isOpen} className="w-full flex items-center justify-between p-4 md:p-5 text-left">
+                <button onClick={() => setOpenIndex(isOpen ? -1 : index)} aria-expanded={isOpen} className="flex min-h-11 w-full items-center justify-between p-3 text-left md:p-5">
                   <span className="flex items-center gap-3 min-w-0"><span className={`w-9 h-9 rounded-xl border-2 border-brand-maroon flex items-center justify-center shrink-0 ${isOpen ? 'bg-brand-orange text-white' : 'text-brand-maroon'}`}><Icon size={18} /></span><span className="font-bold text-brand-maroon font-display">{guide.title}</span></span>
                   {isOpen ? <ChevronDown size={20} className="text-brand-maroon shrink-0" /> : <ChevronRight size={20} className="text-brand-maroon shrink-0" />}
                 </button>
-                {isOpen && <ol className="list-decimal list-inside space-y-3 px-5 md:px-8 pb-5 text-sm text-brand-maroon">{guide.content.map((step) => <li key={step}>{step}</li>)}</ol>}
+                {isOpen && <ol className="list-decimal list-inside space-y-3 px-4 pb-4 text-[13px] text-brand-maroon md:px-8 md:pb-5 md:text-sm">{guide.content.map((step) => <li key={step}>{step}</li>)}</ol>}
               </article>
             );
           })}
         </section>
-        <aside className="bg-brand-maroon text-white rounded-3xl p-6 md:p-8 shadow-[4px_4px_0px_#3E1A2B] lg:sticky lg:top-8 h-fit">
+        <aside className="h-fit rounded-2xl bg-brand-maroon p-4 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B] lg:sticky lg:top-8">
           <div className="flex items-center gap-2 text-brand-orange mb-2"><BookOpen size={18} /><p className="text-xs font-bold uppercase tracking-wider">Urutan yang disarankan</p></div>
-          <h2 className="text-2xl font-extrabold font-display mb-6">Operasional harian</h2>
-          <div className="space-y-5">
+          <h2 className="mb-4 font-display text-xl font-extrabold md:mb-6 md:text-2xl">Operasional harian</h2>
+          <div className="space-y-4 md:space-y-5">
             {[['Awal hari', 'Cek menu, resep, staff, dan kas awal.'], ['Selama operasional', 'Catat transaksi, sewa PlayBox, dan biaya saat terjadi.'], ['Akhir hari', 'Cocokkan kas, periksa riwayat, lalu tinjau laporan.']].map(([title, body], index) => (
               <div key={title} className="flex gap-3"><span className="w-7 h-7 rounded-full bg-[#EBDCA4] text-brand-maroon flex items-center justify-center font-bold text-xs shrink-0">{index + 1}</span><div><p className="font-bold text-sm">{title}</p><p className="text-xs text-gray-300 mt-1 leading-relaxed">{body}</p></div></div>
             ))}
