@@ -210,7 +210,7 @@ export default function BusyHoursForecast({ targetDate }) {
       {state.error && (
         <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
           <p>{state.error}</p>
-          <p className="mt-1 text-xs">Bagian laporan lain tetap bisa dipakai.</p>
+          <p className="mt-1 text-xs">Bagian laporan lain tetap bisa dipakai. Kalau datanya belum cukup, pilih tanggal yang punya riwayat penjualan.</p>
           <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="mt-2 font-bold underline">Coba lagi</button>
         </div>
       )}
