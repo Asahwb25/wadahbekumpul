@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, CheckCircle2, Check, Trash2, Search } from 'lucide-react';
+import { Plus, CheckCircle2, Check, Trash2, Search, CalendarDays } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../utils/api';
 import CurrentDate from '../../components/CurrentDate';
+import MoneyInput from '../../components/MoneyInput';
 
 const formatRupiah = (value) => `Rp${Math.round(value || 0).toLocaleString('id-ID')}`;
 
@@ -183,7 +184,8 @@ export default function AdminTambahMenu() {
           </h1>
           <p className="text-gray-500 mt-1 font-sans">Pilih bahan baku, atur takarannya, lalu HPP dan margin dihitung otomatis.</p>
         </div>
-        <div className="flex items-center gap-2 border-2 border-brand-maroon bg-white px-4 py-2 rounded-full w-fit">
+        <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2">
+          <CalendarDays size={16} className="text-brand-maroon" />
           <CurrentDate className="text-sm font-bold text-brand-maroon" />
         </div>
       </div>
@@ -208,13 +210,11 @@ export default function AdminTambahMenu() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">{itemType === 'addon' ? 'Harga Add-on' : 'Harga jual'}</label>
-                <input
-                  type="number"
-                  min={itemType === 'addon' ? '0' : '1'}
-                  step="100"
+                <label className="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">{itemType === 'addon' ? 'Harga Add-on (Rp)' : 'Harga jual (Rp)'}</label>
+                <MoneyInput
                   value={sellingPrice}
-                  onChange={(event) => setSellingPrice(event.target.value)}
+                  onChange={(value) => setSellingPrice(value === '' ? '' : String(value))}
+                  placeholder="Contoh: 19.000"
                   className="w-full border-2 border-brand-maroon rounded-xl px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-orange"
                 />
               </div>
@@ -232,7 +232,7 @@ export default function AdminTambahMenu() {
                     type="button"
                     disabled={Boolean(menuId || addonId)}
                     onClick={() => setItemType(type.value)}
-                    className={`rounded-full border-2 border-brand-maroon px-5 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed ${
+                    className={`rounded-full border-2 border-brand-maroon px-4 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed ${
                       itemType === type.value ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                     }`}
                   >

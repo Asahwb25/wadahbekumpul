@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, Pencil, Plus, UserCheck, UserX } from 'lucide-react';
 import Modal from '../../components/Modal';
+import CurrentDate from '../../components/CurrentDate';
 import { api } from '../../utils/api';
-import { formatDate, getTodayDate } from '../../utils/dates';
 
 const shifts = ['Pagi', 'Sore', 'Cadangan'];
 const shiftTimes = { Pagi: '09.00–16.00', Sore: '15.00–22.00', Cadangan: 'bila dibutuhkan' };
@@ -199,8 +199,8 @@ export default function AdminKelolaStaff() {
           <h1 className="font-display text-3xl font-extrabold text-brand-maroon">Kelola staff</h1>
           <p className="mt-1 text-gray-500">Tambah, ubah, atau nonaktifkan staff. Daftar aktif muncul di layar Pilih Peran.</p>
         </div>
-        <div className="hidden items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 md:flex">
-          <Calendar size={16} className="text-brand-maroon" /><span className="text-sm font-bold text-brand-maroon">{formatDate(getTodayDate())}</span>
+        <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2 md:px-4 md:py-2.5">
+          <Calendar size={16} className="text-brand-maroon" /><CurrentDate className="text-sm font-bold text-brand-maroon" />
         </div>
       </header>
 

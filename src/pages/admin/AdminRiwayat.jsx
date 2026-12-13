@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Ban, FileText, Search, Trash2 } from 'lucide-react';
 import CancellationDialog from '../../components/CancellationDialog';
 import DateNavigator from '../../components/DateNavigator';
+import Pagination from '../../components/Pagination';
 import PageHeader from '../../components/PageHeader';
 import TransactionReceipt from '../../components/TransactionReceipt';
 import { formatDate, getTodayDate } from '../../utils/dates';
@@ -9,6 +10,7 @@ import { api } from '../../utils/api';
 import { mapTransactionReceipt } from '../../utils/transactionReceipt';
 
 const money = (value) => `Rp${value.toLocaleString('id-ID')}`;
+const PAGE_SIZE = 8;
 
 const mapTransaction = (transaction) => ({
   id: transaction.id,
@@ -43,6 +45,7 @@ export default function AdminRiwayat() {
   const [cancelError, setCancelError] = useState('');
   const [savingCancellation, setSavingCancellation] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const dateTransactions = transactions;
 
   useEffect(() => {
@@ -72,6 +75,7 @@ export default function AdminRiwayat() {
     setLoading(true);
     setLoadError('');
     setDate(value);
+    setCurrentPage(1);
   };
 
   const showReceipt = async (transaction) => {
@@ -93,6 +97,9 @@ export default function AdminRiwayat() {
     const matchesSearch = `${item.code} ${item.staff} ${item.items} ${item.method} ${item.status} ${item.cancelReason || ''} ${item.cancelledBy || ''}`.toLowerCase().includes(query);
     return matchesStatus && matchesSearch;
   }), [dateTransactions, filter, search]);
+  const pageCount = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, pageCount);
+  const pageTransactions = filteredTransactions.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
   const successfulTransactions = dateTransactions.filter((item) => item.status === 'Berhasil');
   const successfulTotal = successfulTransactions.reduce((sum, item) => sum + item.total, 0);
 
@@ -154,13 +161,13 @@ export default function AdminRiwayat() {
           </div>
           <label className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 md:max-w-sm">
             <Search size={16} className="text-gray-400" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari ID, staff, menu..." className="w-full outline-none text-sm" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Cari ID, staff, menu..." className="w-full outline-none text-sm" />
           </label>
         </div>
 
         <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
           {['Semua', 'Berhasil', 'Dibatalkan'].map((status) => (
-            <button key={status} type="button" onClick={() => setFilter(status)} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold ${filter === status ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon'}`}>{status}</button>
+            <button key={status} type="button" onClick={() => { setFilter(status); setCurrentPage(1); }} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-4 py-1.5 text-xs font-bold transition-colors ${filter === status ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>{status}</button>
           ))}
         </div>
 
@@ -169,7 +176,7 @@ export default function AdminRiwayat() {
             <thead><tr className="border-b-2 border-gray-100 text-[10px] uppercase tracking-wider text-gray-500">
               <th className="p-3">ID / Waktu</th><th className="p-3">Menu</th><th className="p-3">Staff</th><th className="p-3">Pembayaran</th><th className="p-3 text-right">Total</th><th className="p-3 text-center">Status</th><th className="p-3 text-center">Aksi</th>
             </tr></thead>
-            <tbody>{filteredTransactions.map((item) => (
+            <tbody>{pageTransactions.map((item) => (
               <tr key={item.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
                 <td className="p-3"><p className="text-sm font-bold text-brand-maroon">{item.code}</p><p className="font-mono text-xs text-gray-500">{item.time}</p></td>
                 <td className="max-w-sm p-3 text-sm text-brand-maroon">{item.items}</td>
@@ -194,6 +201,7 @@ export default function AdminRiwayat() {
           {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat transaksi...</p>}
           {!loading && !loadError && !filteredTransactions.length && <p className="py-8 text-center text-sm text-gray-500">Tidak ada transaksi yang cocok dengan tanggal dan pencarian.</p>}
         </div>
+        <Pagination page={visiblePage} pageCount={pageCount} total={filteredTransactions.length} pageSize={PAGE_SIZE} itemLabel="transaksi" onPageChange={setCurrentPage} />
       </section>
 
       {(pendingAction?.type === 'cancel' || pendingAction?.type === 'delete') && (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
+import Pagination from '../../components/Pagination';
 import { api } from '../../utils/api';
 
 const units = [
@@ -10,6 +11,7 @@ const units = [
 ];
 const emptyForm = { name: '', unit: 'gram', purchase_price: '', pack_size: '' };
 const money = (value) => `Rp${Math.round(Number(value) || 0).toLocaleString('id-ID')}`;
+const PAGE_SIZE = 8;
 
 export default function AdminDaftarBahan() {
   const [ingredients, setIngredients] = useState([]);
@@ -20,6 +22,7 @@ export default function AdminDaftarBahan() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const loadIngredients = async () => {
     try {
@@ -43,6 +46,9 @@ export default function AdminDaftarBahan() {
   const visibleIngredients = ingredients.filter((item) =>
     item.name.toLowerCase().includes(search.trim().toLowerCase())
   );
+  const pageCount = Math.max(1, Math.ceil(visibleIngredients.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, pageCount);
+  const pageIngredients = visibleIngredients.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
 
   const startEdit = (item) => {
     setEditing(item.id);
@@ -138,13 +144,13 @@ export default function AdminDaftarBahan() {
         <section className="lg:col-span-2 bg-white border-2 border-brand-maroon rounded-3xl p-5 md:p-6 shadow-[4px_4px_0px_#3E1A2B]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div><h2 className="text-xl font-bold text-brand-maroon font-display">Bahan terdaftar</h2><p className="text-xs text-gray-500 mt-1">{ingredients.length} bahan aktif</p></div>
-            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-2"><Search size={16} className="text-gray-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari bahan..." className="outline-none text-sm w-full sm:w-44" /></label>
+            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-2"><Search size={16} className="text-gray-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Cari bahan..." className="outline-none text-sm w-full sm:w-44" /></label>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[650px] text-left">
               <thead><tr className="border-b border-gray-200 text-[10px] uppercase tracking-wide text-gray-500"><th className="pb-3">Nama bahan</th><th className="pb-3">Harga / kemasan</th><th className="pb-3">Isi kemasan</th><th className="pb-3">Biaya / satuan</th><th className="pb-3 text-right">Aksi</th></tr></thead>
               <tbody>
-                {visibleIngredients.map((item) => (
+                {pageIngredients.map((item) => (
                   <tr key={item.id} className="border-b border-gray-100 last:border-0">
                     <td className="py-4 pr-3"><p className="font-bold text-sm text-brand-maroon">{item.name}</p><p className="text-xs text-gray-500">{item.unit}</p></td>
                     <td className="py-4 font-mono text-sm text-brand-maroon">{item.purchase_price == null ? 'Belum diisi' : money(item.purchase_price)}</td>
@@ -162,6 +168,7 @@ export default function AdminDaftarBahan() {
             {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat daftar bahan...</p>}
             {error && !ingredients.length && <p role="alert" className="py-3 text-center text-sm text-red-700">{error}</p>}
           </div>
+          <Pagination page={visiblePage} pageCount={pageCount} total={visibleIngredients.length} pageSize={PAGE_SIZE} itemLabel="bahan" onPageChange={setCurrentPage} />
         </section>
       </div>
     </div>

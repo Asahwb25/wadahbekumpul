@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { AlertTriangle, Search } from 'lucide-react';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
+import Pagination from '../components/Pagination';
 import { api, getUser } from '../utils/api';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 const quantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 });
 const trackedDate = (value) => new Date(value).toLocaleString('id-ID', {
   timeZone: 'Asia/Makassar',
@@ -149,10 +150,10 @@ export default function Inventory() {
       {message && <p role="status" className="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{message}</p>}
 
       {isAdmin && (
-        <form onSubmit={saveOpeningStock} className="mb-6 rounded-3xl border-2 border-brand-maroon bg-white p-5 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
-          <h2 className="mb-1 font-display text-xl font-bold text-brand-maroon">Saldo awal fisik</h2>
-          <p className="mb-4 text-sm text-gray-600">Masukkan jumlah kemasan utuh dan sisa isi dari satu kemasan yang sedang terbuka. Ini menjadi dasar tracking untuk stok yang sudah tersedia.</p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <form onSubmit={saveOpeningStock} className="mb-6 rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] transition-shadow md:p-5">
+          <h2 className="mb-1 font-display text-lg font-bold text-brand-maroon">Saldo awal fisik</h2>
+          <p className="mb-4 text-sm leading-relaxed text-gray-600">Masukkan jumlah kemasan utuh dan sisa isi dari satu kemasan yang sedang terbuka. Ini menjadi dasar tracking untuk stok yang sudah tersedia.</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500 md:col-span-1">
               Bahan
               <select
@@ -207,7 +208,7 @@ export default function Inventory() {
           <button
             type="submit"
             disabled={saving || loading || !selectedItem}
-            className="mt-4 rounded-xl border-2 border-brand-maroon bg-brand-orange px-5 py-2.5 font-bold text-white disabled:opacity-50"
+            className="mt-4 rounded-xl border-2 border-brand-maroon bg-brand-orange px-5 py-2.5 font-bold text-white transition-colors hover:bg-brand-maroon disabled:opacity-50"
           >
             {saving ? 'Menyimpan…' : 'Simpan saldo awal'}
           </button>
@@ -215,8 +216,8 @@ export default function Inventory() {
       )}
 
       <section className="rounded-3xl border-2 border-brand-maroon bg-white p-4 shadow-[4px_4px_0px_#3E1A2B] md:p-6">
-        <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="font-display text-xl font-bold text-brand-maroon">Ringkasan stok</h2>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="font-display text-lg font-bold text-brand-maroon">Ringkasan stok</h2>
           <label className="flex w-full items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 sm:max-w-xs">
             <Search size={16} className="shrink-0 text-gray-400" />
             <input
@@ -239,9 +240,9 @@ export default function Inventory() {
           <p className="py-10 text-center text-sm text-gray-500">Bahan tidak ditemukan.</p>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {pageItems.map((item) => (
-              <article key={item.ingredient_id} className="rounded-2xl border border-gray-200 p-4">
+              <article key={item.ingredient_id} className="rounded-2xl border border-gray-200 p-3 transition-colors hover:border-brand-maroon/40 hover:bg-[#FFFEFA]">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-brand-maroon">{item.name}</h3>
@@ -262,14 +263,14 @@ export default function Inventory() {
                 </div>
                 {item.tracking_status === 'TERCATAT' ? (
                   <>
-                    <p className="mt-4 text-2xl font-extrabold text-brand-maroon">
+                    <p className="mt-3 text-xl font-extrabold text-brand-maroon">
                       {quantity(Math.max(0, Number(item.stock_quantity)))} <span className="text-sm font-bold">{item.unit} tersisa</span>
                     </p>
-                    <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                      <p><span className="block text-xs text-gray-500">Kemasan utuh tersisa</span><strong>{quantity(item.unopened_packages)}</strong></p>
-                      <p><span className="block text-xs text-gray-500">Kemasan habis</span><strong>{quantity(item.empty_packages)}</strong></p>
+                    <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                      <p><span className="block text-[11px] text-gray-500">Kemasan utuh tersisa</span><strong>{quantity(item.unopened_packages)}</strong></p>
+                      <p><span className="block text-[11px] text-gray-500">Kemasan habis</span><strong>{quantity(item.empty_packages)}</strong></p>
                       <p className="col-span-2">
-                        <span className="block text-xs text-gray-500">Kemasan terbuka</span>
+                        <span className="block text-[11px] text-gray-500">Kemasan terbuka</span>
                         <strong>
                           {item.open_package_remaining == null
                             ? 'Tidak ada kemasan terbuka'
@@ -288,32 +289,7 @@ export default function Inventory() {
               </article>
             ))}
             </div>
-            <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-500">
-                Menampilkan {(visiblePage - 1) * PAGE_SIZE + 1}–{Math.min(visiblePage * PAGE_SIZE, filteredItems.length)} dari {filteredItems.length} bahan
-              </p>
-              <div className="flex items-center justify-between gap-3 sm:justify-end">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                  disabled={visiblePage === 1}
-                  className="inline-flex items-center gap-1 rounded-xl border-2 border-brand-maroon px-3 py-2 text-sm font-bold text-brand-maroon hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronLeft size={16} /> Sebelumnya
-                </button>
-                <span className="whitespace-nowrap text-sm font-bold text-brand-maroon">
-                  {visiblePage} / {pageCount}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))}
-                  disabled={visiblePage === pageCount}
-                  className="inline-flex items-center gap-1 rounded-xl border-2 border-brand-maroon px-3 py-2 text-sm font-bold text-brand-maroon hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Berikutnya <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
+            <Pagination page={visiblePage} pageCount={pageCount} total={filteredItems.length} pageSize={PAGE_SIZE} itemLabel="bahan" onPageChange={setCurrentPage} />
           </>
         )}
       </section>

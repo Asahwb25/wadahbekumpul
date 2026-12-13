@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, Coffee, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Calendar, Coffee, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Modal from '../../components/Modal';
+import CurrentDate from '../../components/CurrentDate';
+import Pagination from '../../components/Pagination';
 import { api } from '../../utils/api';
-import { formatDate, getTodayDate } from '../../utils/dates';
 
 const money = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
+const PAGE_SIZE = 8;
 
 export default function AdminDaftarMenu() {
   const [activeFilter, setActiveFilter] = useState('Semua menu');
@@ -17,6 +19,7 @@ export default function AdminDaftarMenu() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     Promise.all([api('/menus'), api('/addons')])
@@ -44,6 +47,9 @@ export default function AdminDaftarMenu() {
     if (activeFilter === 'Add-on') return item.itemType === 'addon';
     return item.itemType === 'menu' && item.category === activeFilter;
   }), [activeFilter, items]);
+  const pageCount = Math.max(1, Math.ceil(filteredMenu.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, pageCount);
+  const pageMenu = filteredMenu.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
 
   const editMenu = (menu) => {
     setEditingMenu(menu);
@@ -91,20 +97,13 @@ export default function AdminDaftarMenu() {
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto">
       <header className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold text-brand-maroon">Daftar menu</h1>
           <p className="mt-1 text-gray-500">Harga jual, HPP, dan margin tiap menu. Hanya Admin yang bisa melihat dan mengubah.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link to="/admin/tambah-menu" className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange px-5 py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B]">
-            <Plus size={18} /> Tambah menu
-          </Link>
-          <Link to="/admin/tambah-menu?type=addon" className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-5 py-2.5 font-bold text-brand-maroon shadow-[2px_2px_0px_#3E1A2B]">
-            <Plus size={18} /> Tambah Add-on
-          </Link>
-          <div className="hidden items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 md:flex">
-            <Calendar size={16} className="text-brand-maroon" /><span className="text-sm font-bold text-brand-maroon">{formatDate(getTodayDate())}</span>
-          </div>
+        <div className="flex w-fit shrink-0 items-center gap-2 self-start rounded-xl border-2 border-brand-maroon bg-white px-3 py-2 md:self-auto md:px-4 md:py-2.5">
+          <Calendar size={16} className="shrink-0 text-brand-maroon" />
+          <CurrentDate className="whitespace-nowrap text-sm font-bold text-brand-maroon" />
         </div>
       </header>
 
@@ -112,7 +111,7 @@ export default function AdminDaftarMenu() {
 
       <div className="mb-3 flex gap-2 overflow-x-auto pb-3">
         {filters.map((filter) => (
-          <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-5 py-2 text-sm font-bold ${activeFilter === filter ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>
+          <button key={filter} type="button" onClick={() => { setActiveFilter(filter); setCurrentPage(1); }} className={`whitespace-nowrap rounded-full border-2 border-brand-maroon px-5 py-2 text-sm font-bold transition-colors ${activeFilter === filter ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'}`}>
             {filter}
           </button>
         ))}
@@ -127,7 +126,7 @@ export default function AdminDaftarMenu() {
               </tr>
             </thead>
             <tbody>
-              {filteredMenu.map((menu) => {
+              {pageMenu.map((menu) => {
                 const margin = menu.hpp === null || !menu.price ? null : ((menu.price - menu.hpp) / menu.price) * 100;
                 const recipeUrl = menu.itemType === 'addon'
                   ? `/admin/tambah-menu?addonId=${menu.id}`
@@ -187,6 +186,7 @@ export default function AdminDaftarMenu() {
           {loading && <p className="py-8 text-center text-sm text-gray-500">Memuat daftar menu...</p>}
           {!loading && !filteredMenu.length && <p className="py-8 text-center text-sm text-gray-500">Tidak ada menu pada filter ini.</p>}
         </div>
+        <Pagination page={visiblePage} pageCount={pageCount} total={filteredMenu.length} pageSize={PAGE_SIZE} itemLabel="menu" onPageChange={setCurrentPage} />
       </section>
 
       {editingMenu && (

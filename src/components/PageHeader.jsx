@@ -14,7 +14,7 @@ export default function PageHeader({ title, subtitle }) {
       </div>
       
       {/* Tombol Tanggal */}
-      <div className="flex items-center gap-2 border-2 border-brand-maroon bg-[#FDF8E8] px-4 py-2 rounded-full w-fit">
+      <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-2">
         <Calendar size={16} className="text-brand-maroon" />
         <CurrentDate className="text-sm font-bold text-brand-maroon font-sans" />
       </div>

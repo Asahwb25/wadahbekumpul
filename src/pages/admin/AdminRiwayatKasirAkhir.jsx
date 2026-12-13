@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import DateNavigator from '../../components/DateNavigator';
+import Pagination from '../../components/Pagination';
 import PageHeader from '../../components/PageHeader';
 import { api } from '../../utils/api';
 import { formatDate, getTodayDate } from '../../utils/dates';
@@ -10,6 +11,7 @@ const money = (value) => (value === null || value === undefined
   : `${value < 0 ? '-' : ''}Rp${Math.abs(value).toLocaleString('id-ID')}`);
 const shortDate = (value) => formatDate(value, { day: 'numeric', month: 'short', year: 'numeric' });
 const timeOf = (iso) => new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+const PAGE_SIZE = 8;
 
 // API mengirim satu baris per tanggal dan metode; tabel ini satu baris per tanggal
 function groupByDate(rows) {
@@ -37,6 +39,7 @@ export default function AdminRiwayatKasirAkhir() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,6 +62,7 @@ export default function AdminRiwayatKasirAkhir() {
   const changeDate = (next) => {
     const value = next > getTodayDate() ? getTodayDate() : next;
     setDate(value);
+    setCurrentPage(1);
     setLoading(true);
     setLoadError('');
   };
@@ -66,6 +70,7 @@ export default function AdminRiwayatKasirAkhir() {
   const showAll = () => {
     if (date === '') return;
     setDate('');
+    setCurrentPage(1);
     setLoading(true);
     setLoadError('');
   };
@@ -89,6 +94,9 @@ export default function AdminRiwayatKasirAkhir() {
       return searchable.toLowerCase().includes(keyword);
     });
   }, [closings, search]);
+  const pageCount = Math.max(1, Math.ceil(filteredClosings.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, pageCount);
+  const pageClosings = filteredClosings.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
 
   const totalDifference = closings.reduce((sum, closing) => sum + closing.difference, 0);
   const latestClosing = closings.reduce((latest, closing) => (
@@ -136,7 +144,7 @@ export default function AdminRiwayatKasirAkhir() {
           </div>
           <label className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 md:max-w-sm">
             <Search size={16} className="text-gray-400" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari tanggal, nama, nominal..." className="w-full text-sm outline-none" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Cari tanggal, nama, nominal..." className="w-full text-sm outline-none" />
           </label>
         </div>
         <div className="overflow-x-auto">
@@ -144,7 +152,7 @@ export default function AdminRiwayatKasirAkhir() {
             <thead><tr className="border-b-2 border-gray-100 text-[10px] uppercase tracking-wider text-gray-500">
               <th className="p-3">Tanggal / Waktu</th><th className="p-3 text-right">Kas sistem</th><th className="p-3 text-right">Kas dihitung</th><th className="p-3 text-right">QRIS sistem</th><th className="p-3 text-right">QRIS dihitung</th><th className="p-3 text-right">Selisih total</th>
             </tr></thead>
-            <tbody>{filteredClosings.map((closing) => (
+            <tbody>{pageClosings.map((closing) => (
               <tr key={closing.date} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
                 <td className="p-3">
                   <p className="text-sm font-bold text-brand-maroon">{shortDate(closing.date)}</p>
@@ -172,6 +180,7 @@ export default function AdminRiwayatKasirAkhir() {
             <p className="py-8 text-center text-sm text-gray-500">{closings.length ? 'Tidak ada rekap yang cocok dengan pencarian.' : (date ? 'Belum ada riwayat pada tanggal ini.' : 'Belum ada rekap dalam 30 hari terakhir.')}</p>
           )}
         </div>
+        <Pagination page={visiblePage} pageCount={pageCount} total={filteredClosings.length} pageSize={PAGE_SIZE} itemLabel="rekap" onPageChange={setCurrentPage} />
       </section>
     </div>
   );

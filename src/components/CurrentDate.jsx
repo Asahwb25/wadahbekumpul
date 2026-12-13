@@ -11,7 +11,7 @@ export default function CurrentDate({ className = '' }) {
 
   return (
     <span className={className}>
-      {formatDate(today, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+      {formatDate(today, { day: 'numeric', month: 'short', year: 'numeric' })}
     </span>
   );
 }
