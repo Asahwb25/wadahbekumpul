@@ -138,14 +138,14 @@ export default function AdminRiwayat() {
       )}
 
       <div className="mb-4 grid grid-cols-2 gap-3 md:mb-6 md:grid-cols-3 md:gap-4">
-        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
-          <p className="text-xs font-bold uppercase tracking-wide">Penjualan berhasil</p><p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{money(successfulTotal)}</p>
+        <div className="flex flex-col rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <p className="min-h-8 text-xs font-bold uppercase leading-tight tracking-wide">Penjualan berhasil</p><p className="mt-auto pt-1 font-display text-lg font-extrabold md:pt-0 md:text-2xl">{money(successfulTotal)}</p>
         </div>
-        <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
-          <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Transaksi berhasil</p><p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{successfulTransactions.length}</p>
+        <div className="flex flex-col rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <p className="min-h-8 text-xs font-bold uppercase leading-tight tracking-wide text-gray-500">Transaksi berhasil</p><p className="mt-auto pt-1 font-display text-lg font-extrabold md:pt-0 md:text-2xl">{successfulTransactions.length}</p>
         </div>
-        <div className="col-span-2 rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:col-span-1 md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
-          <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Dibatalkan</p><p className="mt-1 font-display text-lg font-extrabold md:text-2xl">{dateTransactions.filter((item) => item.status === 'Dibatalkan').length}</p>
+        <div className="col-span-2 flex flex-col rounded-2xl border-2 border-brand-maroon bg-white p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:col-span-1 md:p-5 md:shadow-[4px_4px_0px_#3E1A2B]">
+          <p className="min-h-8 text-xs font-bold uppercase leading-tight tracking-wide text-gray-500">Dibatalkan</p><p className="mt-auto pt-1 font-display text-lg font-extrabold md:pt-0 md:text-2xl">{dateTransactions.filter((item) => item.status === 'Dibatalkan').length}</p>
         </div>
       </div>
 

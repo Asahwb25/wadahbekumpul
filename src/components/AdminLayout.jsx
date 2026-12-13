@@ -116,15 +116,15 @@ export default function AdminLayout() {
         
         {/* HEADER KHUSUS HP (Hamburger Menu) */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-brand-maroon bg-white px-3 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] md:px-4 lg:hidden">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-brand-orange rounded-lg flex items-center justify-center text-white">
-              <Coffee size={18} />
-            </div>
-            <span className="font-display text-base font-bold text-brand-maroon">Wadah Berkumpul</span>
-          </div>
           <button type="button" onClick={() => setIsSidebarOpen(true)} aria-label="Buka navigasi" className="flex h-10 w-10 items-center justify-center text-brand-maroon active:bg-brand-maroon/10">
             <Menu size={24} />
           </button>
+          <div className="flex items-center gap-2">
+            <span className="font-display text-base font-bold text-brand-maroon">Wadah Berkumpul</span>
+            <div className="w-8 h-8 bg-brand-orange rounded-lg flex items-center justify-center text-white">
+              <Coffee size={18} />
+            </div>
+          </div>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
