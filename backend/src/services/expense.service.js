@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const { fail } = require('../utils/http');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 async function categories() {
   const { rows } = await pool.query(
@@ -13,6 +14,7 @@ async function create(user, {
   ai_log_id = null, suggested_category_id = null,
 }) {
   const client = await pool.connect();
+  let created;
   try {
     await client.query('BEGIN');
 
@@ -60,13 +62,16 @@ async function create(user, {
       );
     }
     await client.query('COMMIT');
-    return rows[0];
+    created = rows[0];
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(created?.spent_at || spent_at || null);
+  return created;
 }
 
 async function list(user, { date = null }) {
@@ -110,10 +115,12 @@ async function history(user, { from = null, to = null, category_id = null, staff
 
 async function attachPurchase(user, expenseId, purchase) {
   const client = await pool.connect();
+  let result;
+  let spentAt = null;
   try {
     await client.query('BEGIN');
     const { rows: expenseRows } = await client.query(
-      `SELECT e.id, e.staff_id, e.category_id, e.amount, e.status, c.in_hpp
+      `SELECT e.id, e.staff_id, e.spent_at, e.category_id, e.amount, e.status, c.in_hpp
        FROM expenses e
        JOIN expense_categories c ON c.id = e.category_id
        WHERE e.id = $1 FOR UPDATE`,
@@ -199,7 +206,9 @@ async function attachPurchase(user, expenseId, purchase) {
        purchase.pack_size, purchasePrice, user.id]
     );
     await client.query('COMMIT');
-    return {
+
+    spentAt = expense.spent_at || null;
+    result = {
       expense_id: expenseId,
       ingredient_id: ingredient.id,
       name: ingredient.name,
@@ -213,14 +222,19 @@ async function attachPurchase(user, expenseId, purchase) {
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(spentAt);
+  return result;
 }
 
 async function cancel(user, id, reason) {
   const client = await pool.connect();
+  let spentAt = null;
+  let expenseId;
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
-      'SELECT id, staff_id, shift_id, status FROM expenses WHERE id = $1 FOR UPDATE',
+      'SELECT id, staff_id, shift_id, spent_at, status FROM expenses WHERE id = $1 FOR UPDATE',
       [id]
     );
     const e = rows[0];
@@ -245,13 +259,17 @@ async function cancel(user, id, reason) {
       [id, reason, user.id]
     );
     await client.query('COMMIT');
-    return { id: e.id, status: 'BATAL', cancel_reason: reason };
+    spentAt = e.spent_at || null;
+    expenseId = e.id;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(spentAt);
+  return { id: expenseId, status: 'BATAL', cancel_reason: reason };
 }
 
 module.exports = { categories, create, list, history, attachPurchase, cancel };

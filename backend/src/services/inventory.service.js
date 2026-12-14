@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const { fail } = require('../utils/http');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 const EPSILON = 0.000001;
 
@@ -202,6 +203,7 @@ async function list(db = pool) {
 
 async function setOpeningStock(user, ingredientId, data) {
   const client = await pool.connect();
+  let saved;
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
@@ -233,13 +235,16 @@ async function setOpeningStock(user, ingredientId, data) {
       [ingredientId, data.full_packages, data.open_pack_remaining, data.pack_size, data.unit, user.id]
     );
     await client.query('COMMIT');
-    return updated[0];
+    saved = updated[0];
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(null);
+  return saved;
 }
 
 // Ketersediaan untuk kasir: stok terlacak + kebutuhan bahan per menu/tambahan.

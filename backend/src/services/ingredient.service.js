@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const { buildSet } = require('../utils/sql');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 const COLS = 'id, name, unit, purchase_price, pack_size, unit_price, is_active, data_status';
 
@@ -35,6 +36,7 @@ async function create({ name, unit, purchase_price = null, pack_size = null }) {
      RETURNING ${COLS}`,
     [name, unit, purchase_price, pack_size]
   );
+  await refreshAiDailySummary(null);
   return fix(rows[0]);
 }
 
@@ -45,6 +47,9 @@ async function update(id, data) {
      RETURNING ${COLS}`,
     [id, ...values]
   );
+  if (rows[0]) {
+    await refreshAiDailySummary(null);
+  }
   return rows[0] ? fix(rows[0]) : null;
 }
 

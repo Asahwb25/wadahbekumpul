@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const { fail } = require('../utils/http');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 async function getDay({ date = null }) {
   const { rows } = await pool.query(
@@ -79,6 +80,8 @@ async function close(user, { date, method, counted_amount, note = null }) {
   );
 
   const r = rows[0];
+  await refreshAiDailySummary(r?.date || date || null);
+
   return {
     ...r,
     threshold_pct: Number(r.threshold_pct),

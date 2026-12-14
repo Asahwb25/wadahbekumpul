@@ -1,10 +1,12 @@
 const pool = require('../db/pool');
 const { fail } = require('../utils/http');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 const COLS = `id, code, occurred_at, duration_hours, rate_per_hour, amount, payment_method, status`;
 
 async function create(user, { duration_hours, payment_method, occurred_at = null }) {
   const client = await pool.connect();
+  let created;
   try {
     await client.query('BEGIN');
 
@@ -33,13 +35,16 @@ async function create(user, { duration_hours, payment_method, occurred_at = null
        Number(rate.rows[0].value), payment_method]
     );
     await client.query('COMMIT');
-    return rows[0];
+    created = rows[0];
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(created?.occurred_at || occurred_at || null);
+  return created;
 }
 
 async function list(user, { date = null }) {
@@ -62,10 +67,18 @@ async function cancel(id, reason) {
   const { rows } = await pool.query(
     `UPDATE playbox_rentals SET status = 'BATAL', cancel_reason = $2
      WHERE id = $1 AND status = 'SELESAI'
-     RETURNING id, code, status, cancel_reason`,
+     RETURNING id, code, occurred_at, status, cancel_reason`,
     [id, reason]
   );
-  if (rows[0]) return rows[0];
+  if (rows[0]) {
+    await refreshAiDailySummary(rows[0].occurred_at || null);
+    return {
+      id: rows[0].id,
+      code: rows[0].code,
+      status: rows[0].status,
+      cancel_reason: rows[0].cancel_reason,
+    };
+  }
 
   const exists = await pool.query('SELECT 1 FROM playbox_rentals WHERE id = $1', [id]);
   throw exists.rows[0] ? fail(409, 'Sewa sudah dibatalkan') : fail(404, 'Sewa tidak ditemukan');

@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const inventoryService = require('./inventory.service');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 function fail(status, message) {
   const err = new Error(message);
@@ -26,6 +27,9 @@ function hideCosts(user, data) {
 async function create(user, input) {
   const { payment_method, occurred_at = null, note = null, items } = input;
   const client = await pool.connect();
+
+  let summaryDate = null;
+  let createdResult = null;
 
   try {
     await client.query('BEGIN');
@@ -115,6 +119,7 @@ async function create(user, input) {
     }
     const shortages = await inventoryService.findShortages(client, required);
     if (shortages.length) throw fail(409, stockMessage(shortages));
+
     const dayRes = await client.query(
       "SELECT to_char(now() AT TIME ZONE 'Asia/Makassar', 'YYYYMMDD') AS d"
     );
@@ -128,10 +133,11 @@ async function create(user, input) {
     const trxRes = await client.query(
       `INSERT INTO transactions (code, staff_id, shift_id, payment_method, occurred_at, note)
        VALUES ($1, $2, $3, $4, COALESCE($5, now()), $6)
-       RETURNING id`,
+       RETURNING id, occurred_at`,
       [code, user.id, shiftId, payment_method, occurred_at, note || null]
     );
     const trxId = trxRes.rows[0].id;
+    const trxOccurredAt = trxRes.rows[0].occurred_at;
 
     for (let idx = 0; idx < plans.length; idx++) {
       const { item, usages, incomplete } = plans[idx];
@@ -174,14 +180,22 @@ async function create(user, input) {
     );
     await client.query('COMMIT');
 
+    summaryDate = trxOccurredAt || occurred_at || null;
     const t = totalRes.rows[0];
-    return hideCosts(user, { ...t, hpp: Number(t.hpp), gross_profit: Number(t.gross_profit) });
+    createdResult = hideCosts(user, {
+      ...t,
+      hpp: Number(t.hpp),
+      gross_profit: Number(t.gross_profit),
+    });
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(summaryDate);
+  return createdResult;
 }
 
 async function list(user, { date = null, status = null }) {
@@ -260,11 +274,13 @@ async function detail(user, id) {
 
 async function cancel(user, id, reason) {
   const client = await pool.connect();
+  let occurredAt = null;
+
   try {
     await client.query('BEGIN');
 
     const { rows } = await client.query(
-      'SELECT id, staff_id, shift_id, status FROM transactions WHERE id = $1 FOR UPDATE',
+      'SELECT id, staff_id, shift_id, status, occurred_at FROM transactions WHERE id = $1 FOR UPDATE',
       [id]
     );
     const t = rows[0];
@@ -289,13 +305,17 @@ async function cancel(user, id, reason) {
       [id, reason, user.id]
     );
     await client.query('COMMIT');
-    return { id, status: 'BATAL', cancel_reason: reason };
+
+    occurredAt = t.occurred_at || null;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(occurredAt);
+  return { id, status: 'BATAL', cancel_reason: reason };
 }
 
 module.exports = { create, list, detail, cancel };

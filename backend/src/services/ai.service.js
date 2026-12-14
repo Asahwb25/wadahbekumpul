@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const { fail } = require('../utils/http');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 const SERVICES = {
   classifier: { url: 'CLASSIFIER_URL', key: 'CLASSIFIER_API_KEY', label: 'klasifikasi kategori' },
@@ -113,6 +114,8 @@ async function promoRecommendations(query) {
 // engine: 'gemini' (Gemini, jawaban bebas) atau 'local' (model lokal TF-IDF, tanpa Gemini)
 async function chat(user, { question, days, as_of, engine = 'gemini' }) {
   await assertRateLimit(user);
+  await refreshAiDailySummary(as_of || null);
+
   const isLocal = engine === 'local';
   const meta = {
     user, feature: 'LAINNYA', input: question,

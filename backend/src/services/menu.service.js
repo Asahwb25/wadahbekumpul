@@ -1,6 +1,7 @@
 const pool = require('../db/pool');
 const { fail } = require('../utils/http');
 const { buildSet } = require('../utils/sql');
+const { refreshAiDailySummary } = require('../utils/refreshAiSummary');
 
 const toNum = (v) => (v === null ? null : Number(v));
 
@@ -51,6 +52,7 @@ async function getOne(id) {
 
 async function create({ name, category, price, is_cup, recipe }) {
   const client = await pool.connect();
+  let menuId;
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
@@ -58,7 +60,7 @@ async function create({ name, category, price, is_cup, recipe }) {
        VALUES ($1, $2, $3, $4) RETURNING id`,
       [name, category, price, is_cup]
     );
-    const menuId = rows[0].id;
+    menuId = rows[0].id;
 
     for (const r of recipe) {
       await client.query(
@@ -68,13 +70,15 @@ async function create({ name, category, price, is_cup, recipe }) {
       );
     }
     await client.query('COMMIT');
-    return menuId;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(null);
+  return menuId;
 }
 
 async function update(id, { recipe, ...fields }) {
@@ -108,6 +112,8 @@ async function update(id, { recipe, ...fields }) {
   } finally {
     client.release();
   }
+
+  await refreshAiDailySummary(null);
 }
 
 module.exports = { list, getOne, create, update };
