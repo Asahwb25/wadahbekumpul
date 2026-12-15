@@ -42,6 +42,13 @@ _ANALYTICS_CUES = (
     "keuntungan",
     "profit",
     "laris",
+    "cangkir",
+    "hpp",
+    "pengeluaran",
+    "playbox",
+    "batal",
+    "pembelian",
+    "selisih",
 )
 _READY_CUES = ("ready", "tersedia", "ada stok", "dijual", "jual")
 _STOP_WORDS = {
@@ -231,7 +238,9 @@ def _is_generic_product_detail_question(question: str) -> bool:
 
 def _format_rupiah(value: object) -> str:
     try:
-        return f"Rp{float(value):,.0f}".replace(",", ".")
+        amount = float(value)
+        formatted = f"{abs(amount):,.0f}".replace(",", ".")
+        return f"-Rp{formatted}" if amount < 0 else f"Rp{formatted}"
     except (TypeError, ValueError):
         return "belum tersedia"
 
@@ -484,6 +493,9 @@ def _analytics_answer_for(question: str, context: dict[str, Any]) -> str | None:
     period_end = context["period"]["end"]
     start, end = _question_period(normalized, period_start, period_end)
 
+    if context.get("summary_only"):
+        return _ai_daily_summary_answer(normalized, context, start, end)
+
     if "siapa" in normalized and "transaksi" in normalized:
         return _top_staff_answer(context, start, end)
 
@@ -547,6 +559,90 @@ def _analytics_answer_for(question: str, context: dict[str, Any]) -> str | None:
             f"terjadi {transaction_count} transaksi selesai."
         )
 
+    return None
+
+
+def _ai_daily_summary_answer(
+    normalized: str,
+    context: dict[str, Any],
+    start: date,
+    end: date,
+) -> str | None:
+    rows = [
+        row
+        for row in context.get("daily_summary", [])
+        if isinstance(row, dict)
+        and start <= date.fromisoformat(str(row.get("day"))) <= end
+    ]
+    if not rows:
+        return (
+            f"Belum ada data ringkasan pada tabel ai_daily_summary untuk periode "
+            f"{start.isoformat()} sampai {end.isoformat()}."
+        )
+
+    def total(field: str) -> float:
+        return sum(float(row.get(field) or 0) for row in rows)
+
+    period = f"{start.isoformat()} sampai {end.isoformat()}"
+
+    if "laba bersih" in normalized or "penghasilan bersih" in normalized:
+        return f"Laba bersih pada periode {period} adalah {_format_rupiah(total('net_profit_loss'))}."
+    if "laba kotor" in normalized:
+        return f"Laba kotor pada periode {period} adalah {_format_rupiah(total('gross_profit'))}."
+    if "total hpp" in normalized or "hpp total" in normalized:
+        return f"Total HPP pada periode {period} adalah {_format_rupiah(total('total_hpp'))}."
+    if "hpp" in normalized and ("belum lengkap" in normalized or "lengkap" in normalized):
+        incomplete_count = int(total("menus_incomplete_recipe_count"))
+        incomplete = any(bool(row.get("hpp_incomplete")) for row in rows)
+        if incomplete or incomplete_count:
+            return (
+                f"Ya, ada {incomplete_count} menu yang HPP atau resepnya belum lengkap "
+                f"pada periode {period}."
+            )
+        return f"Tidak ada menu yang HPP atau resepnya belum lengkap pada periode {period}."
+    if "penjualan addon" in normalized or "addon" in normalized:
+        return f"Penjualan addon pada periode {period} adalah {_format_rupiah(total('addon_sales'))}."
+    if "penjualan menu" in normalized:
+        return f"Penjualan menu pada periode {period} adalah {_format_rupiah(total('menu_sales'))}."
+    if "penjualan playbox" in normalized:
+        return f"Penjualan playbox pada periode {period} adalah {_format_rupiah(total('playbox_sales'))}."
+    if "jam playbox" in normalized:
+        return f"Total jam playbox pada periode {period} adalah {int(total('playbox_hours'))} jam."
+    if "sewa playbox" in normalized or "jumlah playbox" in normalized:
+        return f"Jumlah sewa playbox pada periode {period} adalah {int(total('playbox_rentals'))}."
+    if "jumlah cangkir" in normalized or "cangkir" in normalized:
+        return f"Jumlah cangkir pada periode {period} adalah {int(total('total_cups'))}."
+    if "total transaksi" in normalized or "jumlah transaksi" in normalized:
+        return f"Total transaksi pada periode {period} adalah {int(total('total_transactions'))}."
+    if "transaksi dibatalkan" in normalized:
+        return f"Total transaksi dibatalkan pada periode {period} adalah {int(total('canceled_transactions'))}."
+    if "pengeluaran dibatalkan" in normalized:
+        return (
+            f"Pengeluaran dibatalkan pada periode {period} adalah "
+            f"{int(total('canceled_expenses'))} transaksi dengan nilai "
+            f"{_format_rupiah(total('canceled_expense_amount'))}."
+        )
+    if "pembelian bahan hpp" in normalized or "bahan hpp" in normalized:
+        return f"Pembelian bahan HPP pada periode {period} adalah {_format_rupiah(total('expenses_hpp_purchase'))}."
+    if "pengeluaran non hpp" in normalized or "non-hpp" in normalized:
+        return f"Pengeluaran non-HPP pada periode {period} adalah {_format_rupiah(total('expenses_non_hpp'))}."
+    if "pengeluaran aktif" in normalized or "total pengeluaran" in normalized:
+        return f"Total pengeluaran aktif pada periode {period} adalah {_format_rupiah(total('total_expenses_active'))}."
+    if "selisih kas" in normalized:
+        has_discrepancy = any(bool(row.get("has_cash_discrepancy")) for row in rows)
+        difference = total("cash_diff_total")
+        if not has_discrepancy and difference == 0:
+            return f"Tidak ada selisih kas pada periode {period}."
+        return f"Selisih kas pada periode {period} adalah {_format_rupiah(difference)}."
+    if "paling laris" in normalized or "menu terlaris" in normalized:
+        top = max(rows, key=lambda row: int(row.get("top_menu_qty") or 0))
+        name = top.get("top_menu_name")
+        qty = int(top.get("top_menu_qty") or 0)
+        if name and qty:
+            return f"Menu paling laris pada periode {period} adalah {name} dengan {qty} unit."
+        return f"Belum ada menu paling laris pada periode {period}."
+    if "total penjualan" in normalized or "penjualan" in normalized:
+        return f"Total penjualan pada periode {period} adalah {_format_rupiah(total('total_sales'))}."
     return None
 
 
@@ -833,6 +929,12 @@ def _retrieve_context(
 def _compact_gemini_context(
     retrieval_context: dict[str, Any],
 ) -> dict[str, Any]:
+    if retrieval_context.get("summary_only"):
+        return {
+            "period": retrieval_context.get("period"),
+            "ai_daily_summary": retrieval_context.get("daily_summary", []),
+            "source": "ai_daily_summary",
+        }
     return {
         "period": retrieval_context.get("period"),
         "menus": retrieval_context.get("menus", [])[:15],
@@ -1019,24 +1121,34 @@ class ChatService:
 
         get_range = getattr(self._cafe, "get_transactions_range", None)
         get_tables = getattr(self._cafe, "get_all_tables", None)
-        if get_range and get_tables:
+        get_ai_daily_summary = getattr(self._cafe, "get_ai_daily_summary", None)
+        if get_ai_daily_summary:
+            summary_rows = await get_ai_daily_summary(start, today)
+            menus = []
+            transactions_by_day = [[] for _ in dates]
+            database_tables = {}
+            summary_only = True
+        elif get_range and get_tables:
             menus, transactions_by_day, database_tables = await asyncio.gather(
                 self._cafe.get_menus(),
                 get_range(start, today),
                 get_tables(start, today, sanitize=True),
             )
+            summary_only = False
         elif get_range:
             menus, transactions_by_day = await asyncio.gather(
                 self._cafe.get_menus(),
                 get_range(start, today),
             )
             database_tables = {}
+            summary_only = False
         else:
             menus, transactions_by_day = await asyncio.gather(
                 self._cafe.get_menus(),
                 asyncio.gather(*(self._cafe.get_transactions(day) for day in dates)),
             )
             database_tables = {}
+            summary_only = False
 
         menu_context = _merge_menu_context(menus, database_tables)
         if len(menu_context) > 100:
@@ -1116,16 +1228,37 @@ class ChatService:
                 for tx in transactions
             )
         ]
-        database_daily = database_tables.get("v_daily_summary", [])
-        context = {
-            "period": {"start": start.isoformat(), "end": today.isoformat(), "days": days},
-            "available_data_range": {
+        database_daily = (
+            summary_rows
+            if get_ai_daily_summary
+            else database_tables.get("v_daily_summary", [])
+        )
+        if summary_only:
+            summary_days = [
+                date.fromisoformat(str(row["day"]))
+                for row in database_daily
+                if isinstance(row, dict) and row.get("day")
+            ]
+            available_data_range = {
+                "start": min(summary_days).isoformat() if summary_days else None,
+                "end": max(summary_days).isoformat() if summary_days else None,
+                "note": "Rentang hari yang tersedia pada tabel ai_daily_summary.",
+            }
+        else:
+            available_data_range = {
                 "start": min(available_days).isoformat() if available_days else None,
                 "end": max(available_days).isoformat() if available_days else None,
                 "note": "Jika kosong, tidak ada transaksi selesai pada periode tersebut.",
-            },
+            }
+        context = {
+            "period": {"start": start.isoformat(), "end": today.isoformat(), "days": days},
+            "available_data_range": available_data_range,
             "menus": menu_context,
-            "daily_summary": database_daily or list(daily_metrics.values()),
+            "daily_summary": (
+                database_daily
+                if summary_only
+                else database_daily or list(daily_metrics.values())
+            ),
             "database_tables": {
                 table: rows[
                     :5000
@@ -1159,6 +1292,7 @@ class ChatService:
                 }
                 for month, summary in sorted(monthly_sales.items())
             ],
+            "summary_only": summary_only,
         }
         return context, start, today
 

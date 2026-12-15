@@ -64,6 +64,61 @@ class FakeGemini:
         }
 
 
+class SummaryOnlyCafe:
+    def __init__(self):
+        self.summary_calls = 0
+
+    async def get_ai_daily_summary(self, start, end):
+        self.summary_calls += 1
+        return [{
+            "day": start.isoformat(),
+            "total_transactions": 3,
+            "total_sales": 90000,
+            "net_profit_loss": 25000,
+        }]
+
+    async def get_menus(self):
+        raise AssertionError("get_menus tidak boleh dipanggil untuk summary-only")
+
+    async def get_transactions_range(self, start, end):
+        raise AssertionError(
+            "get_transactions_range tidak boleh dipanggil untuk summary-only"
+        )
+
+    async def get_all_tables(self, start, end, sanitize=True):
+        raise AssertionError("get_all_tables tidak boleh dipanggil untuk summary-only")
+
+
+class SummaryFieldsCafe:
+    async def get_ai_daily_summary(self, start, end):
+        return [{
+            "day": start.isoformat(),
+            "total_transactions": 3,
+            "total_cups": 7,
+            "total_sales": 90000,
+            "menu_sales": 60000,
+            "addon_sales": 10000,
+            "playbox_rentals": 2,
+            "playbox_hours": 4,
+            "playbox_sales": 20000,
+            "total_hpp": 30000,
+            "gross_profit": 60000,
+            "hpp_incomplete": True,
+            "expenses_non_hpp": 10000,
+            "expenses_hpp_purchase": 15000,
+            "total_expenses_active": 25000,
+            "net_profit_loss": 35000,
+            "canceled_transactions": 1,
+            "canceled_expenses": 2,
+            "canceled_expense_amount": 5000,
+            "has_cash_discrepancy": True,
+            "cash_diff_total": -3000,
+            "top_menu_name": "Kopi Susu",
+            "top_menu_qty": 5,
+            "menus_incomplete_recipe_count": 4,
+        }]
+
+
 class ProductCafe:
     async def get_menus(self):
         return [
@@ -165,6 +220,80 @@ def test_assist_uses_admin_context_and_returns_answer():
         assert "database_tables" not in gemini.context
         assert gemini.context["period"]["days"] == 180
         assert result["data_period"]["days"] == 180
+
+    asyncio.run(run())
+
+
+def test_summary_only_cafe_sends_only_ai_daily_summary_to_gemini():
+    async def run():
+        cafe = SummaryOnlyCafe()
+        gemini = CapturingGemini()
+        service = ChatService(cafe, gemini, Settings(timezone="Asia/Makassar"))
+
+        result = await service.assist("Ringkas kondisi usaha.", days=1)
+
+        assert cafe.summary_calls == 1
+        assert result["source"] == "gemini"
+        assert gemini.context["period"]["days"] == 1
+        assert gemini.context["ai_daily_summary"] == [{
+            "day": gemini.context["period"]["start"],
+            "total_transactions": 3,
+            "total_sales": 90000,
+            "net_profit_loss": 25000,
+        }]
+        assert gemini.context["source"] == "ai_daily_summary"
+        assert set(gemini.context) == {
+            "period",
+            "ai_daily_summary",
+            "source",
+        }
+
+    asyncio.run(run())
+
+
+def test_summary_only_answers_use_ai_daily_summary_fields():
+    async def run():
+        gemini = CapturingGemini()
+        service = ChatService(
+            SummaryFieldsCafe(),
+            gemini,
+            Settings(timezone="Asia/Makassar"),
+        )
+        questions = [
+            "Berapa total transaksi hari ini?",
+            "Berapa total penjualan hari ini?",
+            "Apa laba bersih hari ini?",
+            "Berapa jumlah cangkir hari ini?",
+            "Menu apa yang paling laris?",
+            "Berapa penjualan menu hari ini?",
+            "Berapa penjualan addon hari ini?",
+            "Berapa jumlah sewa playbox?",
+            "Berapa jam playbox hari ini?",
+            "Berapa penjualan playbox?",
+            "Berapa total HPP hari ini?",
+            "Berapa laba kotor hari ini?",
+            "Apakah HPP belum lengkap?",
+            "Berapa pengeluaran non-HPP?",
+            "Berapa pembelian bahan HPP?",
+            "Berapa total pengeluaran aktif?",
+            "Berapa transaksi dibatalkan?",
+            "Berapa pengeluaran dibatalkan?",
+            "Apakah ada selisih kas?",
+            "Berapa selisih kas hari ini?",
+        ]
+
+        for question in questions:
+            result = await service.assist(
+                question,
+                days=1,
+                as_of=date(2026, 12, 14),
+            )
+            assert result["source"] == "local", (
+                f"{question}: {result['source']} - {result['answer']}"
+            )
+            assert result["answer"]
+
+        assert gemini.calls == 0
 
     asyncio.run(run())
 

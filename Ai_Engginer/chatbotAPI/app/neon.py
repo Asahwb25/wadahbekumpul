@@ -177,6 +177,30 @@ class NeonClient:
                     )
         return result
 
+    def _read_ai_daily_summary(
+        self,
+        start: date,
+        end: date,
+    ) -> list[dict]:
+        query = """
+            SELECT *
+            FROM public.ai_daily_summary
+            WHERE day BETWEEN %s AND %s
+            ORDER BY day
+        """
+        with psycopg.connect(self._database_url, row_factory=dict_row) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(query, (start, end))
+                rows = cursor.fetchall()
+
+        return [
+            {
+                key: self._json_value(value)
+                for key, value in row.items()
+            }
+            for row in rows
+        ]
+
     def _read_menus(self) -> list[dict]:
         query = """
             SELECT c.menu_id AS id, c.name, c.category, c.price,
@@ -276,6 +300,23 @@ class NeonClient:
                 )
         except psycopg.Error as exc:
             raise NeonApiError("Gagal membaca seluruh tabel dari Neon.") from exc
+
+    async def get_ai_daily_summary(
+        self,
+        start: date,
+        end: date,
+    ) -> list[dict]:
+        try:
+            async with self._sem:
+                return await asyncio.to_thread(
+                    self._read_ai_daily_summary,
+                    start,
+                    end,
+                )
+        except psycopg.Error as exc:
+            raise NeonApiError(
+                "Gagal membaca ringkasan harian AI dari Neon."
+            ) from exc
 
     async def get_transactions_range(
         self,
