@@ -464,7 +464,10 @@ paths:
                           type: string
                         unit:
                           type: string
-                          enum: [gram, ml, pcs]
+                          enum:
+                          - gram
+                          - ml
+                          - pcs
                         pack_size:
                           type: number
                           nullable: true
@@ -1411,7 +1414,9 @@ paths:
                           type: integer
                         status:
                           type: string
-                          enum: [AKTIF, BATAL]
+                          enum:
+                          - AKTIF
+                          - BATAL
                         category:
                           type: string
                         staff_name:
@@ -1468,7 +1473,10 @@ paths:
                   description: Wajib jika ingredient_id tidak dikirim.
                 unit:
                   type: string
-                  enum: [gram, ml, pcs]
+                  enum:
+                  - gram
+                  - ml
+                  - pcs
                 package_count:
                   type: integer
                   minimum: 1
@@ -1476,7 +1484,10 @@ paths:
                   type: number
                   exclusiveMinimum: true
                   minimum: 0
-              required: [unit, package_count, pack_size]
+              required:
+              - unit
+              - package_count
+              - pack_size
             example:
               ingredient_id: 3
               unit: ml
@@ -1595,7 +1606,9 @@ paths:
                           type: string
                         tracking_status:
                           type: string
-                          enum: [TERCATAT, SALDO_AWAL_DIBUTUHKAN]
+                          enum:
+                          - TERCATAT
+                          - SALDO_AWAL_DIBUTUHKAN
                         stock_quantity:
                           type: number
                           nullable: true
@@ -1725,8 +1738,14 @@ paths:
                   minimum: 0
                 unit:
                   type: string
-                  enum: [gram, ml, pcs]
-              required: [full_packages, pack_size, unit]
+                  enum:
+                  - gram
+                  - ml
+                  - pcs
+              required:
+              - full_packages
+              - pack_size
+              - unit
             example:
               full_packages: 4
               open_pack_remaining: 250
@@ -2632,6 +2651,182 @@ paths:
                 $ref: '#/components/schemas/Error'
         '504':
           description: Layanan AI terlalu lama merespons
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /menu-images:
+    get:
+      tags:
+      - Menu
+      summary: Daftar menu yang punya gambar beserta versinya
+      description: '**Akses:** Perlu login (staff atau admin). `version` adalah hash isi gambar; pakai sebagai `?v=` pada alamat gambar supaya cache browser diperbarui hanya ketika gambar diganti.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        menu_id:
+                          type: integer
+                        version:
+                          type: string
+                          example: f22bef26559c
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /menu-images/{menuId}:
+    get:
+      tags:
+      - Menu
+      summary: Gambar sebuah menu
+      description: '**Akses:** Publik (agar bisa dipakai langsung di `<img src>`; gambar menu bukan data sensitif). Dengan `?v=<versi>` respons di-cache setahun (immutable); mendukung `If-None-Match` (304).'
+      parameters:
+      - name: menuId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^\d+$
+        description: ID menu
+      - name: v
+        in: query
+        schema:
+          type: string
+        description: Versi gambar dari GET /menu-images
+      responses:
+        '200':
+          description: Berkas gambar
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: Tidak berubah (ETag cocok)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Menu ini belum punya gambar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Menu
+      summary: Unggah atau ganti gambar menu
+      description: '**Akses:** Khusus admin. Kirim data URL base64 (`data:image/jpeg;base64,...`). Isi file diperiksa dari magic bytes (JPG, PNG, atau WebP) dan dibatasi 600 KB setelah di-decode; front end memperkecil gambar ke lebar 800 px sebelum mengunggah.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: menuId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^\d+$
+        description: ID menu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - image
+              properties:
+                image:
+                  type: string
+                  maxLength: 850000
+                  example: data:image/jpeg;base64,/9j/4AAQ...
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      menu_id:
+                        type: integer
+                      version:
+                        type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          description: Gambar terlalu besar (maksimal 600 KB setelah diperkecil)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+      - Menu
+      summary: Hapus gambar menu
+      description: '**Akses:** Khusus admin. Hanya menghapus gambarnya, bukan menunya.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: menuId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^\d+$
+        description: ID menu
+      responses:
+        '200':
+          description: Gambar dihapus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Menu ini belum punya gambar
           content:
             application/json:
               schema:
