@@ -3,6 +3,8 @@ import { Plus, CheckCircle2, Check, Trash2, Search, CalendarDays } from 'lucide-
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../utils/api';
 import CurrentDate from '../../components/CurrentDate';
+import MenuImageField from '../../components/MenuImageField';
+import { applyImageChange } from '../../utils/menuImages';
 import MoneyInput from '../../components/MoneyInput';
 import MobileDataCard from '../../components/MobileDataCard';
 
@@ -34,6 +36,8 @@ export default function AdminTambahMenu() {
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [imageChange, setImageChange] = useState(null);
+  const [imageResetKey, setImageResetKey] = useState(0);
   const categories = useMemo(() => [...new Set(menuCategories)], [menuCategories]);
   const totalHpp = useMemo(() => resepData.reduce((total, item) => total + getCost(item), 0), [resepData]);
   const price = Number(sellingPrice) || 0;
@@ -126,6 +130,8 @@ export default function AdminTambahMenu() {
     setShowNewCategory(false);
     setResepData([]);
     setSearch('');
+    setImageChange(null);
+    setImageResetKey((key) => key + 1);
   };
 
   const saveMenu = async () => {
@@ -156,15 +162,26 @@ export default function AdminTambahMenu() {
             role: 'utama',
           })),
         };
+      let savedId = menuId;
       if (addonId) {
         await api(`/addons/${addonId}`, { method: 'PUT', body });
       } else if (menuId) {
         await api(`/menus/${menuId}`, { method: 'PATCH', body });
       } else {
-        await api(itemType === 'addon' ? '/addons' : '/menus', {
+        const created = await api(itemType === 'addon' ? '/addons' : '/menus', {
           method: 'POST',
           body,
         });
+        savedId = created?.id;
+      }
+      if (itemType === 'menu' && imageChange && savedId) {
+        try {
+          await applyImageChange(savedId, imageChange);
+        } catch (imageError) {
+          setSaveError(`Menu tersimpan, tetapi foto belum terunggah: ${imageError.message}`);
+          if (!menuId) navigate(`/admin/tambah-menu?menuId=${savedId}`, { replace: true });
+          return;
+        }
       }
       navigate('/admin/daftar-menu');
     } catch (error) {
@@ -176,14 +193,15 @@ export default function AdminTambahMenu() {
 
   return (
     <div className="mx-auto max-w-6xl p-3 md:p-8">
-      
       {/* HEADER */}
       <div className="mb-4 flex flex-col justify-between gap-3 md:mb-8 md:flex-row md:items-center md:gap-4">
         <div>
           <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">
             {menuId || addonId ? 'Lengkapi resep & HPP' : 'Tambah menu & hitung HPP'}
           </h1>
-          <p className="mt-1 text-[13px] font-sans text-gray-500 md:text-base">Pilih bahan baku, atur takarannya, lalu HPP dan margin dihitung otomatis.</p>
+          <p className="mt-1 text-[13px] font-sans text-gray-500 md:text-base">
+            Pilih bahan baku, atur takarannya, lalu HPP dan margin dihitung otomatis.
+          </p>
         </div>
         <div className="flex w-fit shrink-0 items-center gap-2 rounded-xl border-2 border-brand-maroon bg-white px-3 py-1.5 md:py-2">
           <CalendarDays size={16} className="text-brand-maroon" />
@@ -192,17 +210,19 @@ export default function AdminTambahMenu() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
-        
         {/* KOLOM KIRI (Form & Resep) */}
         <div className="space-y-3 lg:col-span-2 md:space-y-6">
-          
           {/* KARTU INFO MENU */}
           <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
-            <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-6 md:text-xl">Info {itemType === 'addon' ? 'Add-on' : 'menu'}</h2>
-            
+            <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-6 md:text-xl">
+              Info {itemType === 'addon' ? 'Add-on' : 'menu'}
+            </h2>
+
             <div className="mb-5 grid grid-cols-1 gap-3 md:mb-6 md:grid-cols-2 md:gap-5">
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">Nama {itemType === 'addon' ? 'Add-on' : 'menu'}</label>
+                <label className="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                  Nama {itemType === 'addon' ? 'Add-on' : 'menu'}
+                </label>
                 <input
                   type="text"
                   value={menuName}
@@ -211,7 +231,9 @@ export default function AdminTambahMenu() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">{itemType === 'addon' ? 'Harga Add-on (Rp)' : 'Harga jual (Rp)'}</label>
+                <label className="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                  {itemType === 'addon' ? 'Harga Add-on (Rp)' : 'Harga jual (Rp)'}
+                </label>
                 <MoneyInput
                   value={sellingPrice}
                   onChange={(value) => setSellingPrice(value === '' ? '' : String(value))}
@@ -221,8 +243,16 @@ export default function AdminTambahMenu() {
               </div>
             </div>
 
+            {itemType === 'menu' && (
+              <div className="mb-6">
+                <MenuImageField key={imageResetKey} menuId={menuId} onChange={setImageChange} />
+              </div>
+            )}
+
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">Jenis item</label>
+              <label className="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                Jenis item
+              </label>
               <div className="mb-4 flex gap-2">
                 {[
                   { value: 'menu', label: 'Menu' },
@@ -243,7 +273,9 @@ export default function AdminTambahMenu() {
               </div>
               {itemType === 'menu' ? (
                 <>
-                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500">Kategori menu</label>
+                  <label className="mb-2 block text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    Kategori menu
+                  </label>
                   <div className="flex flex-wrap gap-2">
                     {categories.map((cat) => (
                       <button
@@ -279,7 +311,9 @@ export default function AdminTambahMenu() {
                 </>
               ) : (
                 <>
-                  <label className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">Kategori menu yang memakai Add-on</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">
+                    Kategori menu yang memakai Add-on
+                  </label>
                   <select
                     value={menuCategory}
                     onChange={(event) => setMenuCategory(event.target.value)}
@@ -304,43 +338,85 @@ export default function AdminTambahMenu() {
           {/* KARTU RESEP PER CUP */}
           <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
             <div className="mb-4 flex items-center justify-between gap-2 md:mb-6">
-              <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">{itemType === 'addon' ? 'Komposisi Add-on' : 'Resep per porsi'}</h2>
-              {itemType === 'menu' && <span className="text-[10px] font-bold text-brand-maroon bg-[#EBDCA4] border border-brand-maroon px-3 py-1 rounded-full">1 MENU = 1 PORSI</span>}
+              <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">
+                {itemType === 'addon' ? 'Komposisi Add-on' : 'Resep per porsi'}
+              </h2>
+              {itemType === 'menu' && (
+                <span className="rounded-full border border-brand-maroon bg-[#EBDCA4] px-3 py-1 text-[10px] font-bold text-brand-maroon">
+                  1 MENU = 1 PORSI
+                </span>
+              )}
             </div>
 
-            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-2.5 mb-2">
-              <Search size={17} className="text-gray-400 shrink-0" />
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari bahan untuk resep..." className="w-full outline-none text-sm" />
+            <label className="mb-2 flex items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2.5">
+              <Search size={17} className="shrink-0 text-gray-400" />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari bahan untuk resep..."
+                className="w-full text-sm outline-none"
+              />
             </label>
             {search.trim() && (
               <div className="mb-4 max-h-48 overflow-y-auto rounded-xl border border-gray-200">
                 {availableIngredients.map((ingredient) => (
-                  <button type="button" key={ingredient.id} onClick={() => addRecipe(ingredient)} className="flex w-full items-center justify-between border-b border-gray-100 px-4 py-3 text-left last:border-0 hover:bg-[#FDF8E8]">
-                    <span><span className="block text-sm font-bold text-brand-maroon">{ingredient.name}</span><span className="text-xs text-gray-500">{ingredient.pack_size ? `${Number(ingredient.pack_size).toLocaleString('id-ID')} ${ingredient.unit} / kemasan` : 'Isi kemasan belum diatur'}</span></span>
-                    <span className="text-right text-xs font-mono text-brand-maroon">{ingredient.unit_price == null ? 'Harga belum lengkap' : `${formatRupiah(ingredient.unit_price)} / ${ingredient.unit}`}</span>
+                  <button
+                    type="button"
+                    key={ingredient.id}
+                    onClick={() => addRecipe(ingredient)}
+                    className="flex w-full items-center justify-between border-b border-gray-100 px-4 py-3 text-left last:border-0 hover:bg-[#FDF8E8]"
+                  >
+                    <span>
+                      <span className="block text-sm font-bold text-brand-maroon">{ingredient.name}</span>
+                      <span className="text-xs text-gray-500">
+                        {ingredient.pack_size ? `${Number(ingredient.pack_size).toLocaleString('id-ID')} ${ingredient.unit} / kemasan` : 'Isi kemasan belum diatur'}
+                      </span>
+                    </span>
+                    <span className="text-right font-mono text-xs text-brand-maroon">
+                      {ingredient.unit_price == null ? 'Harga belum lengkap' : `${formatRupiah(ingredient.unit_price)} / ${ingredient.unit}`}
+                    </span>
                   </button>
                 ))}
-                {!availableIngredients.length && <p className="px-4 py-3 text-sm text-gray-500">Bahan tidak ditemukan atau sudah ditambahkan.</p>}
+                {!availableIngredients.length && (
+                  <p className="px-4 py-3 text-sm text-gray-500">Bahan tidak ditemukan atau sudah ditambahkan.</p>
+                )}
               </div>
             )}
-            {loadError && <p role="alert" className="mb-4 text-sm text-red-700">{loadError} <Link to="/admin/daftar-bahan" className="font-bold underline">Kelola bahan</Link></p>}
-            {!loadError && ingredients.length === 0 && <p className="mb-4 rounded-xl bg-[#FDF8E8] p-3 text-sm text-gray-600">Belum ada bahan. Tambahkan di <Link to="/admin/daftar-bahan" className="font-bold text-brand-maroon underline">Daftar Bahan</Link> atau catat pembelian melalui Pengeluaran.</p>}
+            {loadError && (
+              <p role="alert" className="mb-4 text-sm text-red-700">
+                {loadError} <Link to="/admin/daftar-bahan" className="font-bold underline">Kelola bahan</Link>
+              </p>
+            )}
+            {!loadError && ingredients.length === 0 && (
+              <p className="mb-4 rounded-xl bg-[#FDF8E8] p-3 text-sm text-gray-600">
+                Belum ada bahan. Tambahkan di{' '}
+                <Link to="/admin/daftar-bahan" className="font-bold text-brand-maroon underline">Daftar Bahan</Link>{' '}
+                atau catat pembelian melalui Pengeluaran.
+              </p>
+            )}
 
             <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full text-left min-w-[500px]">
+              <table className="w-full min-w-[500px] text-left">
                 <thead>
-                  <tr className="text-[9px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-200">
-                    <th className="pb-3 w-[35%]">Bahan</th>
-                    <th className="pb-3 w-[20%]">Harga / Kemasan</th>
-                    <th className="pb-3 w-[20%]">Takaran</th>
+                  <tr className="border-b border-gray-200 text-[9px] font-bold uppercase tracking-wider text-gray-400">
+                    <th className="w-[35%] pb-3">Bahan</th>
+                    <th className="w-[20%] pb-3">Harga / Kemasan</th>
+                    <th className="w-[20%] pb-3">Takaran</th>
                     <th className="pb-3 text-right">Biaya</th>
                   </tr>
                 </thead>
                 <tbody>
                   {resepData.map((item) => (
                     <tr key={item.id} className="border-b border-gray-100 last:border-0">
-                      <td className="py-3 pr-2"><p className="text-xs font-bold text-brand-maroon">{item.ingredient.name}</p><p className="text-[10px] text-gray-500">{Number(item.ingredient.pack_size || 0).toLocaleString('id-ID')} {item.ingredient.unit} / kemasan</p></td>
-                      <td className="py-3 pr-2 text-xs font-mono text-brand-maroon">{item.ingredient.purchase_price == null ? 'Belum diisi' : formatRupiah(item.ingredient.purchase_price)}</td>
+                      <td className="py-3 pr-2">
+                        <p className="text-xs font-bold text-brand-maroon">{item.ingredient.name}</p>
+                        <p className="text-[10px] text-gray-500">
+                          {Number(item.ingredient.pack_size || 0).toLocaleString('id-ID')} {item.ingredient.unit} / kemasan
+                        </p>
+                      </td>
+                      <td className="py-3 pr-2 font-mono text-xs text-brand-maroon">
+                        {item.ingredient.purchase_price == null ? 'Belum diisi' : formatRupiah(item.ingredient.purchase_price)}
+                      </td>
                       <td className="py-3 pr-2">
                         <input
                           type="number"
@@ -349,7 +425,7 @@ export default function AdminTambahMenu() {
                           value={item.usage}
                           onChange={(event) => setResepData((items) => items.map((recipe) => recipe.id === item.id ? { ...recipe, usage: event.target.value } : recipe))}
                           placeholder={`Takaran ${item.ingredient.unit}`}
-                          className="w-full border-2 border-brand-maroon rounded-lg px-2 py-1.5 text-xs font-mono text-center bg-[#FDF8E8]"
+                          className="w-full rounded-lg border-2 border-brand-maroon bg-[#FDF8E8] px-2 py-1.5 text-center font-mono text-xs"
                         />
                         <span className="mt-1 block text-center text-[10px] text-gray-500">{item.ingredient.unit}</span>
                       </td>
@@ -360,7 +436,7 @@ export default function AdminTambahMenu() {
                             type="button"
                             onClick={() => removeRecipe(item.id)}
                             title="Hapus bahan"
-                            aria-label={`Hapus ${item.name || 'bahan'}`}
+                            aria-label={`Hapus ${item.ingredient.name}`}
                             className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
                           >
                             <Trash2 size={15} />
@@ -371,7 +447,9 @@ export default function AdminTambahMenu() {
                   ))}
                   {resepData.length === 0 && (
                     <tr>
-                      <td colSpan="4" className="py-8 text-center text-sm text-gray-400">Cari bahan di atas untuk menambahkannya ke resep.</td>
+                      <td colSpan="4" className="py-8 text-center text-sm text-gray-400">
+                        Cari bahan di atas untuk menambahkannya ke resep.
+                      </td>
                     </tr>
                   )}
                 </tbody>
@@ -383,7 +461,9 @@ export default function AdminTambahMenu() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="break-words text-[13px] font-bold text-brand-maroon">{item.ingredient.name}</p>
-                      <p className="text-[11px] text-gray-500">{Number(item.ingredient.pack_size || 0).toLocaleString('id-ID')} {item.ingredient.unit} / kemasan</p>
+                      <p className="text-[11px] text-gray-500">
+                        {Number(item.ingredient.pack_size || 0).toLocaleString('id-ID')} {item.ingredient.unit} / kemasan
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -396,8 +476,14 @@ export default function AdminTambahMenu() {
                     </button>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                    <p><span className="block text-[10px] text-gray-500">Harga / kemasan</span><strong>{item.ingredient.purchase_price == null ? 'Belum diisi' : formatRupiah(item.ingredient.purchase_price)}</strong></p>
-                    <p><span className="block text-[10px] text-gray-500">Biaya resep</span><strong className="font-mono">{formatRupiah(getCost(item))}</strong></p>
+                    <p>
+                      <span className="block text-[10px] text-gray-500">Harga / kemasan</span>
+                      <strong>{item.ingredient.purchase_price == null ? 'Belum diisi' : formatRupiah(item.ingredient.purchase_price)}</strong>
+                    </p>
+                    <p>
+                      <span className="block text-[10px] text-gray-500">Biaya resep</span>
+                      <strong className="font-mono">{formatRupiah(getCost(item))}</strong>
+                    </p>
                     <label className="col-span-2">
                       <span className="mb-1 block text-[10px] font-bold text-gray-500">Takaran ({item.ingredient.unit})</span>
                       <input
@@ -413,35 +499,48 @@ export default function AdminTambahMenu() {
                   </div>
                 </MobileDataCard>
               ))}
-              {resepData.length === 0 && <p className="rounded-xl bg-[#FDF8E8] py-6 text-center text-sm text-gray-500">Cari bahan di atas untuk menambahkannya ke resep.</p>}
+              {resepData.length === 0 && (
+                <p className="rounded-xl bg-[#FDF8E8] py-6 text-center text-sm text-gray-500">
+                  Cari bahan di atas untuk menambahkannya ke resep.
+                </p>
+              )}
             </div>
 
             <div className="mt-4 flex flex-col items-start justify-between gap-3 md:mt-6 md:flex-row md:items-center">
-              <Link to="/admin/daftar-bahan" className="flex min-h-10 items-center gap-1 text-[13px] font-bold text-brand-maroon hover:underline md:text-sm"><Plus size={16} /> Kelola daftar bahan</Link>
+              <Link
+                to="/admin/daftar-bahan"
+                className="flex min-h-10 items-center gap-1 text-[13px] font-bold text-brand-maroon hover:underline md:text-sm"
+              >
+                <Plus size={16} /> Kelola daftar bahan
+              </Link>
               <div className="text-right">
-                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wide mr-2">TOTAL HPP</span>
-                <span className="font-display text-lg font-extrabold text-brand-maroon md:text-xl">{formatRupiah(totalHpp)}</span>
+                <span className="mr-2 text-[10px] font-bold uppercase tracking-wide text-gray-500">TOTAL HPP</span>
+                <span className="font-display text-lg font-extrabold text-brand-maroon md:text-xl">
+                  {formatRupiah(totalHpp)}
+                </span>
               </div>
             </div>
           </div>
-
         </div>
 
         {/* KOLOM KANAN (Preview HPP & Simpan) */}
         <div className="space-y-3 md:space-y-6 lg:col-span-1">
-          
           {/* KARTU HPP PER CUP (Maroon) */}
           <div className="rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
-            <p className="text-[10px] font-bold tracking-wider uppercase mb-2 text-gray-300">HPP PER {itemType === 'addon' ? 'ADD-ON' : 'MENU'}</p>
-            <h2 className="mb-4 break-words font-display text-2xl font-extrabold md:mb-6 md:text-4xl">{formatRupiah(totalHpp)}</h2>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-300">
+              HPP PER {itemType === 'addon' ? 'ADD-ON' : 'MENU'}
+            </p>
+            <h2 className="mb-4 break-words font-display text-2xl font-extrabold md:mb-6 md:text-4xl">
+              {formatRupiah(totalHpp)}
+            </h2>
 
-            <div className="grid grid-cols-2 gap-3 mb-6">
-              <div className="bg-white/10 rounded-xl p-3 border border-white/20">
-                <p className="text-[10px] text-gray-300 mb-1">Harga jual</p>
+            <div className="mb-6 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-white/20 bg-white/10 p-3">
+                <p className="mb-1 text-[10px] text-gray-300">Harga jual</p>
                 <p className="font-mono text-sm">{formatRupiah(price)}</p>
               </div>
-              <div className="bg-white/10 rounded-xl p-3 border border-white/20">
-                <p className="text-[10px] text-gray-300 mb-1">Laba kotor / {itemType === 'addon' ? 'Add-on' : 'menu'}</p>
+              <div className="rounded-xl border border-white/20 bg-white/10 p-3">
+                <p className="mb-1 text-[10px] text-gray-300">Laba kotor / {itemType === 'addon' ? 'Add-on' : 'menu'}</p>
                 <p className="font-mono text-sm text-brand-orange">{formatRupiah(grossProfit)}</p>
               </div>
             </div>
@@ -450,27 +549,32 @@ export default function AdminTambahMenu() {
               <span>Margin</span>
               <span>{margin.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</span>
             </div>
-            <div className="w-full h-2 bg-gray-600 rounded-full overflow-hidden mb-4">
-              <div className="h-full bg-brand-orange" style={{ width: `${Math.min(100, Math.max(0, margin))}%` }}></div>
+            <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-gray-600">
+              <div className="h-full bg-brand-orange" style={{ width: `${Math.min(100, Math.max(0, margin))}%` }} />
             </div>
-            
-            <span className={`text-[10px] font-bold px-3 py-1 rounded-full w-fit ${completeRecipe ? 'text-brand-maroon bg-[#EBDCA4]' : 'text-brand-orange bg-white'}`}>
+
+            <span className={`w-fit rounded-full px-3 py-1 text-[10px] font-bold ${completeRecipe ? 'bg-[#EBDCA4] text-brand-maroon' : 'bg-white text-brand-orange'}`}>
               {completeRecipe ? 'RESEP LENGKAP' : 'RESEP BELUM LENGKAP'}
             </span>
           </div>
 
           {/* KARTU SEBELUM DISIMPAN */}
           <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
-            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">Sebelum disimpan</h3>
-            <div className="space-y-3 mb-6">
+            <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">
+              Sebelum disimpan
+            </h3>
+            <div className="mb-6 space-y-3">
               <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
-                <Check size={14} className={completeName && validPrice ? 'text-green-600' : 'text-gray-300'} /> Nama dan harga {itemType === 'addon' ? 'Add-on' : 'jual'} terisi
+                <Check size={14} className={completeName && validPrice ? 'text-green-600' : 'text-gray-300'} />
+                Nama dan harga {itemType === 'addon' ? 'Add-on' : 'jual'} terisi
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
-                <Check size={14} className={resepData.length > 0 ? 'text-green-600' : 'text-gray-300'} /> {resepData.length} bahan sudah masuk resep
+                <Check size={14} className={resepData.length > 0 ? 'text-green-600' : 'text-gray-300'} />
+                {resepData.length} bahan sudah masuk resep
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
-                <Check size={14} className={completeRecipe ? 'text-green-600' : 'text-gray-300'} /> Takaran dan isi kemasan terisi
+                <Check size={14} className={completeRecipe ? 'text-green-600' : 'text-gray-300'} />
+                Takaran dan isi kemasan terisi
               </div>
             </div>
           </div>
@@ -488,14 +592,19 @@ export default function AdminTambahMenu() {
               <CheckCircle2 size={20} /> {saving ? 'Menyimpan...' : `Simpan ${itemType === 'addon' ? 'Add-on' : 'menu'}`}
             </button>
             {saveError && <p role="alert" className="text-center text-sm text-red-700">{saveError}</p>}
-            <button type="button" onClick={resetForm} className="w-full text-sm font-bold text-gray-500 hover:text-brand-maroon transition-colors">
+            <button
+              type="button"
+              onClick={resetForm}
+              className="w-full text-sm font-bold text-gray-500 transition-colors hover:text-brand-maroon"
+            >
               Batal
             </button>
-            <p className="text-[10px] text-center text-gray-400">
-              {itemType === 'addon' ? 'Add-on dengan resep tercatat untuk HPP dan pemakaian bahan.' : 'Menu yang disimpan langsung muncul di Kasir.'}
+            <p className="text-center text-[10px] text-gray-400">
+              {itemType === 'addon'
+                ? 'Add-on dengan resep tercatat untuk HPP dan pemakaian bahan.'
+                : 'Menu yang disimpan langsung muncul di Kasir.'}
             </p>
           </div>
-
         </div>
       </div>
     </div>

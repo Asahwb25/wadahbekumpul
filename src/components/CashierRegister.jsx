@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PageHeader from './PageHeader';
 import BottomSheet from './BottomSheet';
-import { Banknote, CheckCircle2, Coffee, Minus, Plus, QrCode, Search, ShoppingCart, Split, X } from 'lucide-react';
+import { Banknote, CheckCircle2, Minus, Plus, QrCode, Search, ShoppingCart, Split, X } from 'lucide-react';
 import { api } from '../utils/api';
+import MenuImage from './MenuImage';
+import { useMenuImages } from '../utils/menuImages';
 import TransactionReceipt from './TransactionReceipt';
 
 const noteModifiers = [
@@ -59,6 +61,7 @@ export default function CashierRegister({ isAdmin = false }) {
   const [transactionError, setTransactionError] = useState('');
   const [cartError, setCartError] = useState('');
   const [availability, setAvailability] = useState(null);
+  const { imageUrl } = useMenuImages();
   const [availabilityLoading, setAvailabilityLoading] = useState(true);
   const [availabilityError, setAvailabilityError] = useState('');
   const [adminShift, setAdminShift] = useState(null);
@@ -704,7 +707,7 @@ export default function CashierRegister({ isAdmin = false }) {
                 <article key={item.id} className={`relative flex flex-col rounded-2xl border-2 p-3 transition-all md:p-4 ${isSelected ? 'border-brand-orange bg-[#FFF6F4] shadow-[3px_3px_0px_#EE5836]' : 'border-brand-maroon bg-white shadow-[2px_2px_0px_#3E1A2B]'}`}>
                   {quantity > 0 && <span className="absolute -left-2 -top-2 z-10 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-brand-maroon bg-brand-orange px-1 text-xs font-bold text-white">{quantity}</span>}
                   <button type="button" disabled={saving || !cashierReady || !availabilityReady || noMore} onClick={() => addMenuItem(item)} className="flex w-full flex-1 flex-col text-left disabled:opacity-60">
-                    <span className="mb-3 flex h-20 w-full items-center justify-center rounded-xl border-2 border-brand-maroon bg-[#EBDCA4] md:h-24"><Coffee size={28} className="text-brand-maroon opacity-60" /></span>
+                    <MenuImage src={imageUrl(item.id)} name={item.name} className="mb-3 w-full" />
                     <span className="flex-1 text-sm font-bold leading-tight text-brand-maroon">{item.name}</span>
                     <span className="my-2 font-mono text-xs text-gray-600">{money(item.price)}</span>
                     {stockTotal < 1 ? (

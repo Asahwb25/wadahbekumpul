@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calendar, Coffee, Pencil, Search, Trash2 } from 'lucide-react';
+import { Calendar, Pencil, Search, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Modal from '../../components/Modal';
 import CurrentDate from '../../components/CurrentDate';
 import MobileDataCard from '../../components/MobileDataCard';
 import Pagination from '../../components/Pagination';
+import MenuImage from '../../components/MenuImage';
+import MenuImageField from '../../components/MenuImageField';
 import { api } from '../../utils/api';
+import { applyImageChange, useMenuImages } from '../../utils/menuImages';
 import usePagination from '../../hooks/usePagination';
 
 const money = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
@@ -21,6 +24,8 @@ export default function AdminDaftarMenu() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [imageChange, setImageChange] = useState(null);
+  const { imageUrl, reload: reloadImages } = useMenuImages();
 
   useEffect(() => {
     Promise.all([api('/menus'), api('/addons')])
@@ -60,6 +65,7 @@ export default function AdminDaftarMenu() {
 
   const editMenu = (menu) => {
     setEditingMenu(menu);
+    setImageChange(null);
     setForm({ name: menu.name, price: String(menu.price), hpp: menu.hpp === null ? '' : String(menu.hpp), category: menu.category });
   };
 
@@ -78,6 +84,10 @@ export default function AdminDaftarMenu() {
         method: 'PATCH',
         body: { name: updatedMenu.name, price: updatedMenu.price, category: updatedMenu.category },
       });
+      if (imageChange) {
+        await applyImageChange(editingMenu.id, imageChange);
+        reloadImages();
+      }
       setMenuData((menus) => menus.map((menu) => menu.id === editingMenu.id ? updatedMenu : menu));
       setEditingMenu(null);
     } catch (err) {
@@ -157,7 +167,7 @@ export default function AdminDaftarMenu() {
                   <tr key={`${menu.itemType}-${menu.id}`} className={`border-b border-gray-100 last:border-0 ${margin === null ? 'bg-[#FDF8E8]' : 'hover:bg-gray-50'}`}>
                     <td className="p-4 pl-6">
                       <div className="flex items-center gap-4">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-maroon bg-[#EBDCA4]"><Coffee size={18} className="text-brand-maroon opacity-70" /></div>
+                        <MenuImage src={menu.itemType === 'menu' ? imageUrl(menu.id) : null} name={menu.name} className="w-[4.5rem] shrink-0" />
                         <div>
                           <p className="text-sm font-bold text-brand-maroon">{menu.name}</p>
                           <p className="text-[10px] font-medium text-gray-500">
@@ -217,7 +227,7 @@ export default function AdminDaftarMenu() {
             return (
               <MobileDataCard key={`${menu.itemType}-${menu.id}`} className={margin === null ? 'bg-[#FDF8E8]' : ''}>
                 <div className="flex items-start gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-maroon bg-[#EBDCA4]"><Coffee size={17} className="text-brand-maroon opacity-70" /></div>
+                  <MenuImage src={menu.itemType === 'menu' ? imageUrl(menu.id) : null} name={menu.name} className="w-[4.5rem] shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-[13px] font-bold text-brand-maroon">{menu.name}</p>
                     <p className="text-[11px] text-gray-500">{menu.itemType === 'addon' ? `Add-on · ${menu.menu_category || 'Kategori belum dipilih'}` : menu.category}</p>
@@ -267,6 +277,7 @@ export default function AdminDaftarMenu() {
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Kategori
               <input required maxLength={50} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
             </label>
+            <MenuImageField key={editingMenu.id} menuId={editingMenu.id} onChange={setImageChange} />
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditingMenu(null)} className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm font-bold text-brand-maroon">Batal</button>
               <button type="submit" disabled={saving} className="rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>

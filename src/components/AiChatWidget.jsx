@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Coffee, Maximize2, Minimize2, RotateCcw, Send, X } from 'lucide-react';
 import { api } from '../utils/api';
 
-// Asisten admin: tombol melayang di pojok kanan bawah, panel chat terbuka di sisi kanan.
-// Hanya untuk halaman admin (POST /ai/chat di backend wajib admin). Pasang sekali di layout admin.
+// Asisten admin: tombol melayang di salah satu dari 4 pojok layar
+// (kiri atas, kanan atas, kiri bawah, kanan bawah), otomatis snap ke pojok terdekat saat dilepas.
+// Hanya untuk halaman admin (POST /ai/chat di backend wajib admin).
 
 const ENGINES = [
   { value: 'gemini', label: 'Gemini' },
@@ -18,12 +19,44 @@ const SUGGESTIONS = [
 ];
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 500;
+const LAUNCHER_SIZE = 56; // h-14 w-14
+const SIDE_MARGIN = 20; // selaras dengan bottom-5 right-5 (1.25rem = 20px)
 
 const prettify = (text) => String(text).replace(/_/g, ' ');
 const sourceLabel = (meta) => {
   if (meta.source === 'fallback') return 'Jawaban cadangan';
   if (meta.engine === 'local' || meta.source === 'lokal') return 'Model lokal';
   return 'Gemini';
+};
+
+const getBounds = () => {
+  const isMobileHeader = window.innerWidth < 1024;
+  const minLeft = SIDE_MARGIN;
+  const maxLeft = Math.max(minLeft, window.innerWidth - LAUNCHER_SIZE - SIDE_MARGIN);
+  const minTop = isMobileHeader ? 72 : SIDE_MARGIN;
+  const maxTop = Math.max(minTop, window.innerHeight - LAUNCHER_SIZE - SIDE_MARGIN);
+  return { minLeft, maxLeft, minTop, maxTop };
+};
+
+const clampPosition = (left, top) => {
+  const { minLeft, maxLeft, minTop, maxTop } = getBounds();
+  return {
+    left: Math.max(minLeft, Math.min(left, maxLeft)),
+    top: Math.max(minTop, Math.min(top, maxTop)),
+  };
+};
+
+// Memilih salah satu dari 4 pojok layar terdekat berdasarkan titik tengah tombol:
+// - Kiri Atas / Kanan Atas / Kiri Bawah / Kanan Bawah
+const snapToNearestCorner = (left, top) => {
+  const { minLeft, maxLeft, minTop, maxTop } = getBounds();
+  const centerX = left + LAUNCHER_SIZE / 2;
+  const centerY = top + LAUNCHER_SIZE / 2;
+
+  return {
+    left: centerX < window.innerWidth / 2 ? minLeft : maxLeft,
+    top: centerY < window.innerHeight / 2 ? minTop : maxTop,
+  };
 };
 
 function BotMessage({ message }) {
@@ -62,6 +95,7 @@ export default function AiChatWidget() {
   const [days, setDays] = useState(180);
   const [sending, setSending] = useState(false);
   const [launcherPosition, setLauncherPosition] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const idRef = useRef(0);
   const inputRef = useRef(null);
@@ -80,17 +114,14 @@ export default function AiChatWidget() {
   }, [messages, sending, open]);
 
   useEffect(() => {
-    const keepLauncherVisible = () => {
+    const keepLauncherSnapped = () => {
       setLauncherPosition((position) => {
         if (!position) return position;
-        return {
-          left: Math.max(0, Math.min(position.left, window.innerWidth - 56)),
-          top: Math.max(0, Math.min(position.top, window.innerHeight - 56)),
-        };
+        return snapToNearestCorner(position.left, position.top);
       });
     };
-    window.addEventListener('resize', keepLauncherVisible);
-    return () => window.removeEventListener('resize', keepLauncherVisible);
+    window.addEventListener('resize', keepLauncherSnapped);
+    return () => window.removeEventListener('resize', keepLauncherSnapped);
   }, []);
 
   const startLauncherDrag = (event) => {
@@ -102,6 +133,8 @@ export default function AiChatWidget() {
       startY: event.clientY,
       left: bounds.left,
       top: bounds.top,
+      currentLeft: bounds.left,
+      currentTop: bounds.top,
       moved: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -115,18 +148,25 @@ export default function AiChatWidget() {
     const deltaY = event.clientY - drag.startY;
     if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return;
 
-    drag.moved = true;
-    setLauncherPosition({
-      left: Math.max(0, Math.min(drag.left + deltaX, window.innerWidth - 56)),
-      top: Math.max(0, Math.min(drag.top + deltaY, window.innerHeight - 56)),
-    });
+    if (!drag.moved) {
+      drag.moved = true;
+      setIsDragging(true);
+    }
+
+    const clamped = clampPosition(drag.left + deltaX, drag.top + deltaY);
+    drag.currentLeft = clamped.left;
+    drag.currentTop = clamped.top;
+    setLauncherPosition(clamped);
   };
 
-  const endLauncherDrag = (event) => {
+  const finishLauncherDrag = (event) => {
     const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag || (event && drag.pointerId !== event.pointerId)) return;
     dragRef.current = null;
+    setIsDragging(false);
+
     if (drag.moved) {
+      setLauncherPosition(snapToNearestCorner(drag.currentLeft, drag.currentTop));
       suppressClickRef.current = true;
       window.setTimeout(() => { suppressClickRef.current = false; }, 0);
     }
@@ -192,8 +232,8 @@ export default function AiChatWidget() {
         type="button"
         onPointerDown={startLauncherDrag}
         onPointerMove={moveLauncher}
-        onPointerUp={endLauncherDrag}
-        onPointerCancel={() => { dragRef.current = null; }}
+        onPointerUp={finishLauncherDrag}
+        onPointerCancel={finishLauncherDrag}
         onClick={() => {
           if (suppressClickRef.current) {
             suppressClickRef.current = false;
@@ -202,10 +242,10 @@ export default function AiChatWidget() {
           setOpen(true);
         }}
         aria-label="Buka asisten AI"
-        aria-description="Tahan lalu geser untuk memindahkan tombol. Ketuk untuk membuka asisten."
-        title="Geser untuk pindahkan, ketuk untuk buka asisten"
+        aria-description="Geser tombol ke salah satu dari 4 pojok layar lalu lepaskan; tombol akan menempel ke pojok terdekat. Ketuk untuk membuka asisten."
+        title="Geser lalu lepas ke pojok terdekat (kiri/kanan atas atau bawah), ketuk untuk buka asisten"
         style={launcherPosition ? { left: launcherPosition.left, top: launcherPosition.top } : undefined}
-        className={`fixed z-50 flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 border-brand-maroon bg-brand-orange text-white shadow-[3px_3px_0px_#3E1A2B] transition-colors hover:brightness-105 active:brightness-95 ${launcherPosition ? '' : 'bottom-5 right-5'} cursor-grab active:cursor-grabbing`}
+        className={`fixed z-50 flex h-14 w-14 touch-none items-center justify-center rounded-full border-2 border-brand-maroon bg-brand-orange text-white shadow-[3px_3px_0px_#3E1A2B] hover:brightness-105 active:brightness-95 ${launcherPosition ? '' : 'bottom-5 right-5'} ${isDragging ? 'cursor-grabbing transition-none' : 'cursor-grab transition-all duration-200 ease-out'}`}
       >
         <Coffee size={24} />
       </button>
