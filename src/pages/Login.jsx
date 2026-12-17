@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Coffee, KeyRound, ShieldCheck, Users, X } from 'lucide-react';
+import { ArrowRight, Check, Coffee, Eye, EyeOff, Heart, KeyRound, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import { api, setSession } from '../utils/api';
 
 export default function Login() {
@@ -11,6 +11,7 @@ export default function Login() {
   const [selectedId, setSelectedId] = useState(null);
   const [loginRole, setLoginRole] = useState(null);
   const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,10 +59,11 @@ export default function Login() {
     setLoginRole(role);
   };
 
-  const continueLogin = async (event) => {
+  const continueLogin = async (event, roleOverride) => {
     event.preventDefault();
-    if (!loginRole || submitting) return;
-    const target = loginRole === 'admin' ? admin : selectedStaff;
+    const activeRole = roleOverride ?? loginRole;
+    if (!activeRole || submitting) return;
+    const target = activeRole === 'admin' ? admin : selectedStaff;
     if (!target) return;
     if (pin.length < 4) {
       setLoginError('PIN minimal 4 angka.');
@@ -78,7 +80,7 @@ export default function Login() {
       });
       setSession(result);
 
-      if (loginRole === 'staff') {
+      if (activeRole === 'staff') {
         // Login = mulai shift. Kalau shift masih terbuka (mis. tab sempat ditutup), lanjutkan saja.
         const current = await api('/shifts/current');
         if (!current) {
@@ -90,7 +92,7 @@ export default function Login() {
         sessionStorage.setItem('wadah.staffName', target.name); // sementara, sampai halaman lain disambung
       }
       setLoginRole(null);
-      navigate(loginRole === 'admin' ? '/admin' : '/staff');
+      navigate(activeRole === 'admin' ? '/admin' : '/staff');
     } catch (err) {
       setLoginError(err.message);
     } finally {
@@ -99,128 +101,151 @@ export default function Login() {
   };
 
   return (
-    <main className="min-h-dvh w-full bg-brand-cream lg:grid lg:h-dvh lg:min-h-[600px] lg:grid-cols-[40%_60%] lg:overflow-hidden">
-      <section className="relative hidden min-h-0 flex-col justify-between overflow-hidden bg-brand-maroon p-8 text-white lg:flex xl:p-12">
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-orange">
-            <Coffee size={24} />
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#FFF8EF] px-4 py-6 sm:px-8 lg:px-10">
+      <div className="pointer-events-none absolute -left-24 top-[-10rem] h-[34rem] w-[34rem] rounded-full bg-brand-orange/10" />
+      <div className="pointer-events-none absolute -bottom-64 right-[-8rem] h-[40rem] w-[40rem] rounded-full bg-[#F6E8D5]" />
+
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] border-2 border-brand-maroon bg-brand-maroon shadow-[0_28px_80px_rgba(62,26,43,0.2)] lg:min-h-[600px] lg:grid-cols-[44%_56%]">
+        <section className="relative flex min-h-[190px] flex-col items-center justify-center overflow-hidden bg-white px-6 py-7 text-center sm:min-h-[230px] lg:min-h-0 lg:px-10 lg:py-12">
+          <div className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full bg-[#FCE9D6]" />
+          <div className="pointer-events-none absolute -bottom-40 -right-24 h-80 w-80 rounded-full border-[18px] border-[#FCE9D6]" />
+          <div className="relative flex h-28 w-40 items-center justify-center text-brand-maroon sm:h-36 sm:w-48 lg:h-52 lg:w-56">
+            <div className="absolute inset-2 rounded-full bg-[#FDF8E8]" />
+            <Sparkles className="absolute left-1 top-1/2 text-brand-maroon" size={22} />
+            <Sparkles className="absolute right-0 top-2/3 text-brand-orange" size={18} />
+            <div className="relative flex h-24 w-24 items-center justify-center rounded-[2rem] border-2 border-brand-maroon bg-[#FDF8E8] text-brand-maroon shadow-[5px_5px_0px_#EBDCA4] sm:h-28 sm:w-28 lg:h-32 lg:w-32">
+              <Coffee size={58} strokeWidth={1.5} />
+              <span className="absolute -right-3 top-2 flex h-9 w-9 items-center justify-center rounded-full border-2 border-brand-maroon bg-white text-brand-orange">
+                <Heart size={17} fill="currentColor" />
+              </span>
+            </div>
           </div>
-          <h1 className="font-display text-xl font-bold leading-tight">Wadah<br />Berkumpul</h1>
-        </div>
-
-        <div className="relative z-10 max-w-xl pb-8">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-brand-orange">Wadah Berkumpul</p>
-          <h2 className="mb-4 font-display text-4xl font-extrabold leading-tight xl:text-5xl">
-            Siapa yang jaga<br />hari ini?
-          </h2>
-          <p className="max-w-md leading-relaxed text-gray-300">
-            Pilih dulu perannya. Nama kamu bakal nempel di setiap transaksi, jadi rekap akhir hari gak bingung siapa yang pegang kasir.
-          </p>
-        </div>
-
-        <div className="absolute -bottom-32 -left-28 h-96 w-96 rounded-full bg-[#4B170F]" />
-        <div className="absolute bottom-12 right-10 z-10 flex h-32 w-40 rotate-6 items-center justify-center rounded-2xl border-2 border-brand-maroon bg-[#EBDCA4] shadow-lg xl:right-14">
-          <div className="flex flex-col items-center text-brand-maroon">
-            <Coffee size={30} />
-            <span className="mt-2 text-xs font-bold">WADAH KOPI</span>
+          <div className="relative mt-3 lg:mt-7">
+            <h1 className="font-display text-2xl font-extrabold text-brand-maroon sm:text-3xl">Wadah Berkumpul</h1>
+            <p className="mt-1.5 text-sm text-brand-maroon/70">Kopi, cerita, dan kebersamaan.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="flex min-h-dvh items-center justify-center px-3 py-5 sm:px-8 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:py-8 xl:px-12">
-        <div className="w-full max-w-4xl">
-          <header className="mb-4 text-center md:mb-6 md:text-left">
-            <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-orange md:mb-2 md:text-xs">Akses kasir</p>
-            <h2 className="font-display text-2xl font-extrabold text-brand-maroon md:text-3xl">Masuk sebagai</h2>
-            <p className="mt-1 text-[13px] text-gray-500 md:mt-2 md:text-sm">Pilih staff atau admin, lalu masukkan PIN.</p>
-          </header>
+        <section className="relative flex min-w-0 flex-col justify-center overflow-hidden bg-brand-maroon px-5 py-7 text-white sm:px-10 sm:py-9 lg:px-12 lg:py-10">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full border border-white/10" />
 
-          <div className="grid items-stretch gap-3 md:grid-cols-2 md:gap-5">
-            <article className="flex h-full min-h-0 flex-col rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] sm:p-5 md:min-h-[416px] md:shadow-[4px_4px_0px_#3E1A2B]">
-              <div className="mb-3 flex items-center gap-3 md:mb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF8E8] text-brand-maroon">
-                  <Users size={20} />
+          <div className="relative mx-auto w-full max-w-md">
+            <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange text-white shadow-[0_4px_12px_rgba(238,88,54,0.25)]">
+              <Coffee size={22} />
+            </div>
+            <header className="mb-5">
+              <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-[28px]">
+                Selamat Datang<span className="text-brand-orange">,</span>
+                <span className="font-medium text-white/60"> Silakan pilih akun staff</span>
+              </h2>
+            </header>
+
+            <div className="mb-3 max-h-52 space-y-2 overflow-y-auto pr-1">
+              {loadingStaff && <p className="rounded-xl border border-white/10 px-4 py-5 text-sm text-white/60">Memuat daftar staff…</p>}
+              {loadError && (
+                <div className="rounded-xl border border-brand-orange/50 bg-white/5 p-3 text-sm text-white">
+                  <p>{loadError}</p>
+                  <button type="button" onClick={loadStaff} className="mt-2 font-bold text-brand-orange underline">Coba lagi</button>
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Staff / Kasir</p>
-                  <h3 className="font-display text-lg font-bold text-brand-maroon">Pilih nama</h3>
+              )}
+              {!loadingStaff && !loadError && staffList.length === 0 && (
+                <div className="rounded-xl border border-dashed border-white/20 px-4 py-5 text-center">
+                  <Users size={20} className="mx-auto mb-2 text-white/50" />
+                  <p className="text-sm font-semibold">Belum ada staff</p>
+                  <p className="mt-1 text-xs text-white/60">Minta admin menambahkan akun staff untuk memulai shift.</p>
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                {loadingStaff && <p className="py-6 text-center text-sm text-gray-500">Memuat daftar staff…</p>}
-                {loadError && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                    <p>{loadError}</p>
-                    <button type="button" onClick={loadStaff} className="mt-2 font-bold underline">Coba lagi</button>
-                  </div>
-                )}
-                {staffList.map((staff) => (
+              )}
+              {staffList.map((staff) => {
+                const isSelected = selectedId === staff.id;
+                return (
                   <button
                     key={staff.id}
                     type="button"
-                    aria-pressed={selectedId === staff.id}
-                    onClick={() => setSelectedId(staff.id)}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-colors sm:p-3 ${
-                      selectedId === staff.id
-                        ? 'border-brand-orange bg-[#FFF6F4]'
-                        : 'border-gray-200 hover:border-brand-orange'
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setSelectedId(staff.id);
+                      setLoginError('');
+                    }}
+                    className={`flex min-h-[56px] w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
+                      isSelected
+                        ? 'border-brand-orange bg-white/[0.04]'
+                        : 'border-white/10 bg-white/[0.02] hover:border-white/25'
                     }`}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-maroon bg-[#FDF8E8] text-sm font-bold text-brand-maroon">
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                      isSelected ? 'bg-brand-orange text-white' : 'bg-white/10 text-white/75'
+                    }`}>
                       {staff.initial}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-bold text-brand-maroon">{staff.name}</span>
-                      <span className="block text-xs text-gray-500">{staff.shiftLabel}</span>
+                      <span className="block truncate text-[13px] font-bold">{staff.name}</span>
+                      <span className="mt-0.5 block truncate text-[11px] text-white/50">{staff.shiftLabel}</span>
                     </span>
-                    {selectedId === staff.id && <span className="h-2 w-2 rounded-full bg-brand-orange" />}
+                    {isSelected && <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-orange text-white"><Check size={13} strokeWidth={3} /></span>}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
 
+            <form onSubmit={(event) => continueLogin(event, 'staff')}>
+              <label htmlFor="staff-login-pin" className="sr-only">PIN staff</label>
+              <div className="flex h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 focus-within:border-brand-orange/70 focus-within:ring-1 focus-within:ring-brand-orange/50">
+                <KeyRound size={16} className="shrink-0 text-white/40" />
+                <input
+                  id="staff-login-pin"
+                  type={showPin ? 'text' : 'password'}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={12}
+                  disabled={!selectedId || loadingStaff || Boolean(loadError)}
+                  value={pin}
+                  onChange={(event) => {
+                    setPin(event.target.value.replace(/\D/g, '').slice(0, 12));
+                    setLoginError('');
+                  }}
+                  placeholder={`Masukkan PIN${selectedStaff ? ` ${selectedStaff.name}` : ''}`}
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40 disabled:cursor-not-allowed"
+                />
+                <button
+                  type="button"
+                  aria-label={showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+                  onClick={() => setShowPin((visible) => !visible)}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/45 transition-colors hover:text-white"
+                >
+                  {showPin ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {loginError && <p role="alert" className="mt-2 text-xs font-semibold text-[#FF9A7F]">{loginError}</p>}
+              <div className="mt-3 flex items-center justify-between text-[11px] text-white/50">
+                <span className="flex items-center gap-1.5"><ShieldCheck size={13} /> PIN staff</span>
+                <span>Shift dimulai setelah masuk</span>
+              </div>
               <button
-                type="button"
-                disabled={!selectedId}
-                onClick={() => openPinDialog('staff')}
-                className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 font-bold text-white shadow-[2px_2px_0px_#3E1A2B] transition-colors hover:bg-[#df4828] active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 md:mt-4 md:py-3"
+                type="submit"
+                disabled={!selectedId || loadingStaff || Boolean(loadError) || submitting}
+                className="mx-auto mt-4 flex min-h-11 w-32 items-center justify-center gap-2 rounded-full bg-brand-orange px-5 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-maroon active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Mulai shift <ArrowRight size={17} />
+                {submitting ? 'Memeriksa…' : 'Sign in'}
+                {!submitting && <ArrowRight size={15} />}
               </button>
-            </article>
+            </form>
 
-            <article className="flex h-full min-h-0 flex-col rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] sm:p-5 md:min-h-[416px] md:shadow-[4px_4px_0px_#3E1A2B]">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-brand-orange">
-                  <ShieldCheck size={21} />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-300">Admin / Owner</p>
-                  <h3 className="font-display text-lg font-bold">Akses admin</h3>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col items-center justify-center py-5 text-center md:py-8">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10 text-brand-orange">
-                  <Coffee size={29} />
-                </div>
-                <p className="max-w-xs text-sm leading-relaxed text-gray-200">
-                  Masuk ke pengelolaan menu, staff, laporan, dan pengaturan.
-                </p>
-              </div>
-
+            {!admin && !loadingStaff && !loadError && <p className="mt-3 text-center text-[11px] text-white/45">Akun admin belum tersedia.</p>}
+            <div className="mt-5 border-t border-white/10 pt-4">
               <button
                 type="button"
-                disabled={!admin}
+                disabled={!admin || loadingStaff || Boolean(loadError) || submitting}
                 onClick={() => openPinDialog('admin')}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-orange bg-brand-orange py-2.5 font-bold text-white transition-colors hover:bg-[#df4828] active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 md:py-3"
+                className="mx-auto flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white/80 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Masuk Admin <ArrowRight size={17} />
+                <ShieldCheck size={15} className="text-brand-orange" />
+                Login sebagai Admin
               </button>
-            </article>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {loginRole && (
         <div
