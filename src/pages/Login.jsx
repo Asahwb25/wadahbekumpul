@@ -204,8 +204,8 @@ export default function Login() {
                     setPin(event.target.value.replace(/\D/g, '').slice(0, 12));
                     setLoginError('');
                   }}
-                  placeholder={`Masukkan PIN${selectedStaff ? ` ${selectedStaff.name}` : ''}`}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40 disabled:cursor-not-allowed"
+                  placeholder="••••"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40 disabled:cursor-not-allowed [&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
                 />
                 <button
                   type="button"
@@ -219,14 +219,13 @@ export default function Login() {
               {loginError && <p role="alert" className="mt-2 text-xs font-semibold text-[#FF9A7F]">{loginError}</p>}
               <div className="mt-3 flex items-center justify-between text-[11px] text-white/50">
                 <span className="flex items-center gap-1.5"><ShieldCheck size={13} /> PIN staff</span>
-                <span>Shift dimulai setelah masuk</span>
               </div>
               <button
                 type="submit"
                 disabled={!selectedId || loadingStaff || Boolean(loadError) || submitting}
                 className="mx-auto mt-4 flex min-h-11 w-32 items-center justify-center gap-2 rounded-full bg-brand-orange px-5 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-maroon active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting ? 'Memeriksa…' : 'Sign in'}
+                {submitting ? 'Memeriksa…' : 'Lanjutkan'}
                 {!submitting && <ArrowRight size={15} />}
               </button>
             </form>
