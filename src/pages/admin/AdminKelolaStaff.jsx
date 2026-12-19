@@ -4,12 +4,18 @@ import Modal from '../../components/Modal';
 import CurrentDate from '../../components/CurrentDate';
 import MobileDataCard from '../../components/MobileDataCard';
 import { api } from '../../utils/api';
+import { checkText, stripEmoji } from '../../utils/validation';
 
 const shifts = ['Pagi', 'Sore', 'Cadangan'];
 const shiftTimes = { Pagi: '09.00–16.00', Sore: '15.00–22.00', Cadangan: 'bila dibutuhkan' };
 const filters = ['Semua', 'Aktif', 'Nonaktif'];
+const STATUSES = ['AKTIF', 'NONAKTIF'];
 const PIN_PATTERN = /^\d{4,12}$/;
+const NAME_MAX = 50;
 const onlyDigits = (value) => value.replace(/\D/g, '').slice(0, 12);
+// Rapikan spasi ganda/berlebih sebelum divalidasi dan dikirim
+const normalizeName = (value) => value.replace(/\s+/g, ' ').trim();
+const checkStaffName = (name) => checkText(name, { label: 'Nama staff', min: 2, max: NAME_MAX, requireAlnum: true });
 
 // Bentuk data API (shift_label, is_active, tx_count) -> bentuk yang dipakai tampilan
 const toView = (row) => ({
@@ -85,27 +91,27 @@ export default function AdminKelolaStaff() {
     return merged;
   };
 
-  const isNameTaken = (name, ignoreId = null) => staffData.some((staff) =>
-    staff.id !== ignoreId
-    && staff.status === 'AKTIF'
-    && staff.name.toLowerCase() === name.toLowerCase()
-  );
+  // Nama dibandingkan tanpa peduli huruf besar/kecil dan spasi ganda
+  const isNameTaken = (name, ignoreId = null) => {
+    const target = normalizeName(name).toLowerCase();
+    return staffData.some((staff) =>
+      staff.id !== ignoreId
+      && staff.status === 'AKTIF'
+      && normalizeName(staff.name).toLowerCase() === target
+    );
+  };
 
   // ---------- Tambah ----------
   const addStaff = async (event) => {
     event.preventDefault();
     if (adding) return;
-    const name = newStaffName.trim();
-    if (name.length < 2) {
-      setAddError('Nama staff minimal 2 huruf.');
-      return;
-    }
-    if (!PIN_PATTERN.test(newPin)) {
-      setAddError('PIN harus 4 sampai 12 angka.');
-      return;
-    }
-    if (isNameTaken(name)) {
-      setAddError('Nama staff sudah terdaftar.');
+    const name = normalizeName(newStaffName);
+    const problem = checkStaffName(name)
+      || (!PIN_PATTERN.test(newPin) ? 'PIN harus 4 sampai 12 angka.' : '')
+      || (!shifts.includes(activeShift) ? 'Pilih shift yang tersedia.' : '')
+      || (isNameTaken(name) ? 'Nama staff sudah terdaftar.' : '');
+    if (problem) {
+      setAddError(problem);
       return;
     }
     setAdding(true);
@@ -140,17 +146,14 @@ export default function AdminKelolaStaff() {
   const saveEdit = async (event) => {
     event.preventDefault();
     if (saving || !editingStaff) return;
-    const name = form.name.trim();
-    if (name.length < 2) {
-      setEditError('Nama staff minimal 2 huruf.');
-      return;
-    }
-    if (form.pin && !PIN_PATTERN.test(form.pin)) {
-      setEditError('PIN baru harus 4 sampai 12 angka.');
-      return;
-    }
-    if (form.status === 'AKTIF' && isNameTaken(name, editingStaff.id)) {
-      setEditError('Nama staff sudah terdaftar.');
+    const name = normalizeName(form.name);
+    const problem = checkStaffName(name)
+      || (form.pin && !PIN_PATTERN.test(form.pin) ? 'PIN baru harus 4 sampai 12 angka.' : '')
+      || (!shifts.includes(form.shift) ? 'Pilih shift yang tersedia.' : '')
+      || (!STATUSES.includes(form.status) ? 'Status tidak valid.' : '')
+      || (form.status === 'AKTIF' && isNameTaken(name, editingStaff.id) ? 'Nama staff sudah terdaftar.' : '');
+    if (problem) {
+      setEditError(problem);
       return;
     }
 
@@ -180,6 +183,11 @@ export default function AdminKelolaStaff() {
 
   // ---------- Aktif / nonaktif (tidak ada hapus permanen) ----------
   const changeActive = async (staff, active) => {
+    // Staff nonaktif tidak boleh diaktifkan kembali kalau namanya sudah dipakai staff aktif lain
+    if (active && isNameTaken(staff.name, staff.id)) {
+      setActionError(`Sudah ada staff aktif bernama ${staff.name}. Ubah salah satu namanya dulu.`);
+      return;
+    }
     setBusyId(staff.id);
     setActionError('');
     try {
@@ -304,7 +312,7 @@ export default function AdminKelolaStaff() {
           <form onSubmit={addStaff} className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <h3 className="mb-4 font-display text-lg font-bold text-brand-maroon">Tambah staff</h3>
             <label className="mb-4 block text-[10px] font-bold uppercase tracking-wide text-gray-500">Nama staff
-              <input required value={newStaffName} onChange={(event) => { setNewStaffName(event.target.value); setAddError(''); }} placeholder="Contoh: Salsa" className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-4 py-2.5 text-sm font-normal normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+              <input required maxLength={NAME_MAX} value={newStaffName} onChange={(event) => { setNewStaffName(stripEmoji(event.target.value)); setAddError(''); }} placeholder="Contoh: Salsa" className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-4 py-2.5 text-sm font-normal normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
             </label>
             <label className="mb-4 block text-[10px] font-bold uppercase tracking-wide text-gray-500">PIN login (4–12 angka)
               <input required type="password" inputMode="numeric" autoComplete="new-password" maxLength={12} value={newPin} onChange={(event) => { setNewPin(onlyDigits(event.target.value)); setAddError(''); }} placeholder="Contoh: 1234" className="mt-2 w-full rounded-xl border-2 border-brand-maroon px-4 py-2.5 text-sm font-normal normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
@@ -335,7 +343,7 @@ export default function AdminKelolaStaff() {
         <Modal title="Edit staff" description="Perubahan langsung tersimpan ke server." onClose={closeEdit}>
           <form onSubmit={saveEdit} className="space-y-4">
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Nama staff
-              <input required value={form.name} onChange={(event) => { setForm({ ...form, name: event.target.value }); setEditError(''); }} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm font-medium normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+              <input required maxLength={NAME_MAX} value={form.name} onChange={(event) => { setForm({ ...form, name: stripEmoji(event.target.value) }); setEditError(''); }} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm font-medium normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
             </label>
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Shift
               <select value={form.shift} onChange={(event) => setForm({ ...form, shift: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange">

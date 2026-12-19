@@ -8,9 +8,24 @@ import ExpenseAiSuggest from '../../components/ExpenseAiSuggest';
 import { toBaseUnit } from '../../utils/expenseAi';
 import { api } from '../../utils/api';
 import { formatDate } from '../../utils/dates';
+import { checkPrice, checkText, stripEmoji } from '../../utils/validation';
 
 const todayWita = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Makassar' });
 const rupiah = (value) => `Rp${Math.round(Number(value) || 0).toLocaleString('id-ID')}`;
+
+const MIN_AMOUNT = 500;
+const MAX_AMOUNT = 999_999_999;
+const MIN_DATE = '2020-01-01';
+const MAX_PACKAGE_COUNT = 999;
+const MAX_PACK_SIZE = 10_000_000;
+
+// Tanggal harus berbentuk YYYY-MM-DD, tidak di masa depan, dan tidak terlalu lampau
+const checkDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return 'Tanggal tidak valid.';
+  if (value > todayWita()) return 'Tanggal pengeluaran tidak boleh di masa depan.';
+  if (value < MIN_DATE) return 'Tanggal pengeluaran terlalu lampau.';
+  return '';
+};
 
 const METHODS = [
   { value: 'Tunai', label: 'Tunai', icon: <Banknote size={14} /> },
@@ -93,26 +108,55 @@ export default function AdminPengeluaran() {
     setAmountText(digits ? `Rp${Number(digits).toLocaleString('id-ID')}` : '');
   };
 
+  const handleDateChange = (event) => {
+    const next = event.target.value;
+    // Tanggal dikosongkan atau belum lengkap: pertahankan tanggal sebelumnya
+    if (!next) return;
+    setDate(next);
+    setSaveError('');
+    pagination.reset();
+  };
+
+  // Mengembalikan pesan masalah pertama, atau '' kalau semua isian valid
+  const validateExpense = (cleanDescription, amountDigits) => {
+    const problem = checkText(cleanDescription, { label: 'Deskripsi', min: 3, max: 200, requireAlnum: true })
+      || checkPrice(amountDigits, { label: 'Nominal', min: MIN_AMOUNT })
+      || (Number(amountDigits) > MAX_AMOUNT ? 'Nominal terlalu besar.' : '')
+      || (!categories.some((category) => category.id === categoryId) ? 'Pilih kategori dulu.' : '')
+      || checkDate(date);
+    if (problem) return problem;
+
+    if (activeCategory?.in_hpp) {
+      const nameProblem = checkText(purchaseName.trim(), { label: 'Nama bahan', min: 2, max: 100, requireAlnum: true });
+      if (nameProblem) return nameProblem;
+      const count = Number(packageCount);
+      if (!Number.isInteger(count) || count < 1 || count > MAX_PACKAGE_COUNT) {
+        return `Jumlah kemasan harus bilangan bulat 1 sampai ${MAX_PACKAGE_COUNT}.`;
+      }
+      const size = Number(packSize);
+      if (packSize === '' || !Number.isFinite(size) || size <= 0) return 'Isi per kemasan harus lebih dari 0.';
+      if (size > MAX_PACK_SIZE) return `Isi per kemasan maksimal ${MAX_PACK_SIZE.toLocaleString('id-ID')}.`;
+      if (unit === 'pcs' && !Number.isInteger(size)) return 'Satuan pcs harus berupa bilangan bulat.';
+    }
+    return '';
+  };
+
   const saveExpense = async () => {
     if (saving || pendingPurchase) return;
-    const amount = Number(amountText.replace(/\D/g, ''));
+    const cleanDescription = description.trim();
+    const amountDigits = amountText.replace(/\D/g, '');
+    const amount = Number(amountDigits);
     setSaved(false);
     setSaveError('');
-    if (description.trim().length < 3) return setSaveError('Deskripsi minimal 3 huruf.');
-    if (!amount) return setSaveError('Isi nominal pengeluaran.');
-    if (!categoryId) return setSaveError('Pilih kategori dulu.');
-    if (activeCategory?.in_hpp && purchaseName.trim().length < 2) {
-      return setSaveError('Nama bahan minimal 2 huruf.');
-    }
-    if (activeCategory?.in_hpp && (!Number.isInteger(Number(packageCount)) || Number(packageCount) < 1 || Number(packSize) <= 0)) {
-      return setSaveError('Isi jumlah kemasan dan isi per kemasan yang valid.');
-    }
+
+    const problem = validateExpense(cleanDescription, amountDigits);
+    if (problem) return setSaveError(problem);
 
     setSaving(true);
     let expenseSaved = false;
     try {
       const body = {
-        description: description.trim(),
+        description: cleanDescription,
         amount,
         category_id: categoryId,
         payment_method: method,
@@ -187,27 +231,33 @@ export default function AdminPengeluaran() {
   };
 
   // Menerapkan saran AI ke form. Kategori selalu diisi; isian lain hanya bila masih kosong.
+  // Nilai dari AI tetap diperiksa dulu supaya tidak mengisi form dengan data yang mustahil.
   const applyAiSuggestion = (suggestion) => {
     setAiLogId(suggestion.ai_log_id ?? null);
     setSuggestedCategoryId(suggestion.category_id ?? null);
     if (suggestion.category_id) setCategoryId(suggestion.category_id);
-    if (suggestion.amount && !amountText) setAmountText(`Rp${Number(suggestion.amount).toLocaleString('id-ID')}`);
+    if (suggestion.amount && !amountText) {
+      const suggested = Math.round(Number(suggestion.amount));
+      if (suggested >= MIN_AMOUNT && suggested <= MAX_AMOUNT) setAmountText(`Rp${suggested.toLocaleString('id-ID')}`);
+    }
     if (suggestion.payment_method && method === null) setMethod(suggestion.payment_method);
-    if (suggestion.date && suggestion.date <= todayWita()) setDate(suggestion.date);
+    if (suggestion.date && !checkDate(suggestion.date)) setDate(suggestion.date);
     if (suggestion.material_name && !purchaseName) {
-      setPurchaseName(suggestion.material_name);
+      setPurchaseName(stripEmoji(String(suggestion.material_name)).slice(0, 100));
       setSelectedIngredient(null);
       const base = toBaseUnit(suggestion.unit, suggestion.content_per_package);
       if (base) {
         setUnit(base.unit);
         setPackSize(String(base.packSize));
       }
-      if (suggestion.package_count > 0) setPackageCount(String(Math.round(suggestion.package_count)));
+      if (suggestion.package_count > 0) {
+        setPackageCount(String(Math.min(MAX_PACKAGE_COUNT, Math.max(1, Math.round(suggestion.package_count)))));
+      }
     }
   };
 
   const changePurchaseName = (value) => {
-    setPurchaseName(value);
+    setPurchaseName(stripEmoji(value));
     setSelectedIngredient(null);
   };
 
@@ -246,7 +296,7 @@ export default function AdminPengeluaran() {
                 rows={2}
                 maxLength={200}
                 value={description}
-                onChange={(event) => setDescription(event.target.value)}
+                onChange={(event) => { setDescription(stripEmoji(event.target.value)); setSaveError(''); }}
                 placeholder="Beli susu UHT 12 liter"
                 className="block min-h-[3.25rem] w-full max-h-48 resize-y rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-sans text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
               />
@@ -262,7 +312,7 @@ export default function AdminPengeluaran() {
                   type="text"
                   inputMode="numeric"
                   value={amountText}
-                  onChange={handleAmountChange}
+                  onChange={(event) => { handleAmountChange(event); setSaveError(''); }}
                   placeholder="Rp216.000"
                   className="w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
@@ -273,8 +323,9 @@ export default function AdminPengeluaran() {
                   id="admin-exp-date"
                   type="date"
                   value={date}
+                  min={MIN_DATE}
                   max={todayWita()}
-                  onChange={(event) => { setDate(event.target.value); pagination.reset(); }}
+                  onChange={handleDateChange}
                   className="w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
               </div>
@@ -295,7 +346,7 @@ export default function AdminPengeluaran() {
                   <button
                     key={category.id}
                     type="button"
-                    onClick={() => setCategoryId(category.id)}
+                    onClick={() => { setCategoryId(category.id); setSaveError(''); }}
                     className={`min-h-10 rounded-full border-2 border-brand-maroon px-3 py-1.5 text-xs font-bold transition-colors active:scale-[0.98] md:px-4 md:py-2 md:text-sm ${
                       categoryId === category.id ? 'bg-brand-maroon text-white' : 'bg-white text-brand-maroon hover:bg-gray-50'
                     }`}

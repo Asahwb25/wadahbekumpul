@@ -3,8 +3,11 @@ import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import MobileDataCard from '../../components/MobileDataCard';
 import PageHeader from '../../components/PageHeader';
 import Pagination from '../../components/Pagination';
+import MoneyInput from '../../components/MoneyInput';
+import NumberInput from '../../components/NumberInput';
 import { api } from '../../utils/api';
 import usePagination from '../../hooks/usePagination';
+import { checkPrice, checkText, stripEmoji } from '../../utils/validation';
 
 const units = [
   { value: 'gram', label: 'gram (g)' },
@@ -12,7 +15,12 @@ const units = [
   { value: 'pcs', label: 'pcs' },
 ];
 const emptyForm = { name: '', unit: 'gram', purchase_price: '', pack_size: '' };
+const PRICE_MIN = 100;
+const PACK_MAX = 10_000_000;
+const SEARCH_MAX = 100;
 const money = (value) => `Rp${Math.round(Number(value) || 0).toLocaleString('id-ID')}`;
+// Rapikan spasi ganda/berlebih sebelum divalidasi dan dikirim
+const normalizeName = (value) => value.replace(/\s+/g, ' ').trim();
 
 export default function AdminDaftarBahan() {
   const [ingredients, setIngredients] = useState([]);
@@ -21,6 +29,7 @@ export default function AdminDaftarBahan() {
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -49,33 +58,70 @@ export default function AdminDaftarBahan() {
   const pagination = usePagination(visibleIngredients);
   const pageIngredients = pagination.items;
 
+  const updateField = (field, value) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    setFormError('');
+  };
+
   const startEdit = (item) => {
     setEditing(item.id);
     setForm({
       name: item.name,
       unit: item.unit,
-      purchase_price: item.purchase_price == null ? '' : String(item.purchase_price),
-      pack_size: item.pack_size == null ? '' : String(item.pack_size),
+      purchase_price: item.purchase_price == null ? '' : String(Number(item.purchase_price)),
+      pack_size: item.pack_size == null ? '' : String(Number(item.pack_size)),
     });
     setMessage('');
+    setError('');
+    setFormError('');
   };
 
   const resetForm = () => {
     setEditing(null);
     setForm(emptyForm);
+    setFormError('');
+  };
+
+  // Mengembalikan pesan masalah pertama, atau '' kalau semua isian valid
+  const validateForm = () => {
+    const name = normalizeName(form.name);
+    const nameProblem = checkText(name, { label: 'Nama bahan', min: 2, max: 100, requireAlnum: true });
+    if (nameProblem) return nameProblem;
+
+    const duplicate = ingredients.some((item) =>
+      item.id !== editing && normalizeName(item.name).toLowerCase() === name.toLowerCase());
+    if (duplicate) return 'Nama bahan sudah terdaftar.';
+
+    if (!units.some((unit) => unit.value === form.unit)) return 'Pilih satuan yang tersedia.';
+
+    const priceProblem = checkPrice(form.purchase_price, { label: 'Harga per kemasan', min: PRICE_MIN });
+    if (priceProblem) return priceProblem;
+
+    const pack = Number(form.pack_size);
+    if (form.pack_size === '' || !Number.isFinite(pack) || pack <= 0) return 'Total isi per kemasan harus lebih dari 0.';
+    if (pack > PACK_MAX) return `Total isi per kemasan maksimal ${PACK_MAX.toLocaleString('id-ID')}.`;
+    if (form.unit === 'pcs' && !Number.isInteger(pack)) return 'Satuan pcs harus berupa bilangan bulat.';
+    return '';
   };
 
   const saveIngredient = async (event) => {
     event.preventDefault();
+    if (saving) return;
+    setError('');
+    setMessage('');
+    const problem = validateForm();
+    if (problem) {
+      setFormError(problem);
+      return;
+    }
+    setFormError('');
     const body = {
-      name: form.name.trim(),
-      purchase_price: form.purchase_price === '' ? null : Number(form.purchase_price),
-      pack_size: form.pack_size === '' ? null : Number(form.pack_size),
+      name: normalizeName(form.name),
+      purchase_price: Number(form.purchase_price),
+      pack_size: Number(form.pack_size),
     };
     if (!editing) body.unit = form.unit;
     setSaving(true);
-    setError('');
-    setMessage('');
     try {
       await api(editing ? `/ingredients/${editing}` : '/ingredients', {
         method: editing ? 'PATCH' : 'POST',
@@ -113,19 +159,20 @@ export default function AdminDaftarBahan() {
         <form onSubmit={saveIngredient} className="h-fit rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-1">
           <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-5 md:text-xl">{editing ? 'Edit bahan' : 'Tambah bahan'}</h2>
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Nama bahan</label>
-          <input required minLength="2" maxLength="100" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Contoh: Susu UHT" className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4 md:py-3" />
+          <input required minLength="2" maxLength="100" value={form.name} onChange={(event) => updateField('name', stripEmoji(event.target.value))} placeholder="Contoh: Susu UHT" className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4 md:py-3" />
 
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Satuan isi kemasan</label>
-          <select required disabled={Boolean(editing)} value={form.unit} onChange={(event) => setForm({ ...form, unit: event.target.value })} className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm disabled:bg-gray-100 md:px-4 md:py-3">
+          <select required disabled={Boolean(editing)} value={form.unit} onChange={(event) => updateField('unit', event.target.value)} className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm disabled:bg-gray-100 md:px-4 md:py-3">
             {units.map((unit) => <option key={unit.value} value={unit.value}>{unit.label}</option>)}
           </select>
 
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Harga per kemasan (Rp)</label>
-          <input required type="number" min="0" step="1" value={form.purchase_price} onChange={(event) => setForm({ ...form, purchase_price: event.target.value })} placeholder="Contoh: 19000" className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm md:px-4 md:py-3" />
+          <MoneyInput required maxDigits={9} value={form.purchase_price} onChange={(value) => updateField('purchase_price', value === '' ? '' : String(value))} placeholder="Contoh: 19.000" className="mb-4 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm md:px-4 md:py-3" />
 
           <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Total isi per kemasan</label>
-          <input required type="number" min="0.001" step="any" value={form.pack_size} onChange={(event) => setForm({ ...form, pack_size: event.target.value })} placeholder="Contoh: 1000" className="mb-5 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm md:px-4 md:py-3" />
+          <NumberInput required decimals={form.unit === 'pcs' ? 0 : 3} maxIntDigits={8} value={form.pack_size} onChange={(value) => updateField('pack_size', value)} placeholder="Contoh: 1.000" className="mb-5 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-mono text-sm md:px-4 md:py-3" />
 
+          {formError && <p role="alert" className="mb-3 text-sm font-bold text-red-700">{formError}</p>}
           {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
           {message && <p role="status" className="mb-3 text-sm text-green-700">{message}</p>}
           <div className="flex gap-2">
@@ -143,7 +190,7 @@ export default function AdminDaftarBahan() {
         <section className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-2">
           <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div><h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">Bahan terdaftar</h2><p className="mt-1 text-xs text-gray-500">{ingredients.length} bahan aktif</p></div>
-            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-1.5"><Search size={16} className="text-gray-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); pagination.reset(); }} placeholder="Cari bahan..." className="w-full text-sm outline-none sm:w-44" /></label>
+            <label className="flex items-center gap-2 border-2 border-brand-maroon rounded-xl px-3 py-1.5"><Search size={16} className="text-gray-400" /><input maxLength={SEARCH_MAX} value={search} onChange={(event) => { setSearch(stripEmoji(event.target.value)); pagination.reset(); }} placeholder="Cari bahan..." className="w-full text-sm outline-none sm:w-44" /></label>
           </div>
             <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[650px] text-left">

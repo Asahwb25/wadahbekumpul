@@ -10,8 +10,13 @@ import { formatDate, getTodayDate } from '../../utils/dates';
 import { api } from '../../utils/api';
 import { mapTransactionReceipt } from '../../utils/transactionReceipt';
 import usePagination from '../../hooks/usePagination';
+import { checkText, stripEmoji } from '../../utils/validation';
 
 const money = (value) => `Rp${value.toLocaleString('id-ID')}`;
+const SEARCH_MAX = 100;
+
+// Tanggal dari navigator harus berbentuk YYYY-MM-DD dan bukan di masa depan
+const isValidHistoryDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '') && value <= getTodayDate();
 
 const mapTransaction = (transaction) => ({
   id: transaction.id,
@@ -72,6 +77,8 @@ export default function AdminRiwayat() {
   };
 
   const changeDate = (value) => {
+    // Abaikan tanggal kosong, rusak, atau di masa depan
+    if (!isValidHistoryDate(value)) return;
     setLoading(true);
     setLoadError('');
     setDate(value);
@@ -104,12 +111,22 @@ export default function AdminRiwayat() {
 
   const cancelTransaction = async (reason) => {
     if (!pendingAction?.transaction || savingCancellation) return;
+    if (pendingAction.transaction.status === 'Dibatalkan') {
+      setCancelError('Transaksi ini sudah dibatalkan.');
+      return;
+    }
+    const cleanReason = stripEmoji(String(reason ?? '')).replace(/\s+/g, ' ').trim();
+    const problem = checkText(cleanReason, { label: 'Alasan pembatalan', min: 3, max: 200, requireAlnum: true });
+    if (problem) {
+      setCancelError(problem);
+      return;
+    }
     setSavingCancellation(true);
     setCancelError('');
     try {
       await api(`/transactions/${pendingAction.transaction.id}/cancel`, {
         method: 'POST',
-        body: { reason },
+        body: { reason: cleanReason },
       });
       setPendingAction(null);
       setLoading(true);
@@ -160,7 +177,7 @@ export default function AdminRiwayat() {
           </div>
           <label className="flex items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 md:max-w-sm">
             <Search size={16} className="text-gray-400" />
-            <input value={search} onChange={(event) => { setSearch(event.target.value); pagination.reset(); }} placeholder="Cari ID, staff, menu..." className="w-full outline-none text-sm" />
+            <input maxLength={SEARCH_MAX} value={search} onChange={(event) => { setSearch(stripEmoji(event.target.value)); pagination.reset(); }} placeholder="Cari ID, staff, menu..." className="w-full outline-none text-sm" />
           </label>
         </div>
 

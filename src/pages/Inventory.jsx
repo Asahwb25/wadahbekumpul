@@ -1,10 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Search } from 'lucide-react';
 import Modal from '../components/Modal';
+import MoneyInput from '../components/MoneyInput';
+import NumberInput from '../components/NumberInput';
 import Pagination from '../components/Pagination';
 import PageHeader from '../components/PageHeader';
 import { api, getUser } from '../utils/api';
+import { stripEmoji } from '../utils/validation';
 import usePagination from '../hooks/usePagination';
+
+const SEARCH_MAX = 100;
+const MAX_PACKAGES = 100000;
+const MAX_QUANTITY = 10_000_000;
 
 const quantity = (value) => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 });
 const trackedDate = (value) => new Date(value).toLocaleString('id-ID', {
@@ -12,6 +19,25 @@ const trackedDate = (value) => new Date(value).toLocaleString('id-ID', {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
+
+// Angka dari server (bisa berbentuk "1000.000") dirapikan jadi teks angka bersih untuk input
+const numText = (value) => (value === null || value === undefined || value === '' ? '' : String(Number(value)));
+
+// Mengembalikan pesan masalah pertama, atau '' kalau saldo awal valid
+const validateOpening = ({ fullPackages, openPackRemaining, packSize, unit }) => {
+  const full = Number(fullPackages);
+  const remaining = Number(openPackRemaining);
+  const size = Number(packSize);
+
+  if (fullPackages === '' || !Number.isInteger(full) || full < 0) return 'Kemasan utuh harus bilangan bulat, minimal 0.';
+  if (full > MAX_PACKAGES) return `Kemasan utuh maksimal ${MAX_PACKAGES.toLocaleString('id-ID')}.`;
+  if (packSize === '' || !Number.isFinite(size) || size <= 0) return 'Isi per kemasan harus lebih dari 0.';
+  if (size > MAX_QUANTITY) return `Isi per kemasan maksimal ${MAX_QUANTITY.toLocaleString('id-ID')}.`;
+  if (openPackRemaining === '' || !Number.isFinite(remaining) || remaining < 0) return 'Isi sisa kemasan terbuka (boleh 0), tidak boleh negatif.';
+  if (remaining >= size) return 'Sisa kemasan terbuka harus kurang dari isi satu kemasan.';
+  if (unit === 'pcs' && (!Number.isInteger(size) || !Number.isInteger(remaining))) return 'Satuan pcs harus berupa bilangan bulat.';
+  return '';
+};
 
 export default function Inventory() {
   const isAdmin = getUser()?.role === 'admin';
@@ -23,11 +49,14 @@ export default function Inventory() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [message, setMessage] = useState('');
   const [resetError, setResetError] = useState('');
   const [pendingReset, setPendingReset] = useState(null);
   const [search, setSearch] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [ingredientSearch, setIngredientSearch] = useState('');
+  const [ingredientOpen, setIngredientOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -67,14 +96,29 @@ export default function Inventory() {
   }, [items, search]);
   const pagination = usePagination(filteredItems);
   const pageItems = pagination.items;
+  const filteredIngredientOptions = useMemo(() => {
+    const query = ingredientSearch.trim().toLowerCase();
+    return query ? items.filter((item) => item.name.toLowerCase().includes(query)) : items;
+  }, [items, ingredientSearch]);
+  // pcs tidak boleh berdesimal; gram dan ml boleh
+  const quantityDecimals = selectedItem?.unit === 'pcs' ? 0 : 3;
+
+  const changeField = (setter, value) => {
+    setter(value);
+    setFormError('');
+    setMessage('');
+  };
 
   const selectIngredient = (id) => {
     setSelectedId(id);
+    setIngredientSearch('');
+    setIngredientOpen(false);
     const item = items.find((row) => String(row.ingredient_id) === id);
     if (!item) return;
-    setFullPackages(String(item.opening_stock?.full_packages ?? 0));
-    setOpenPackRemaining(String(item.opening_stock?.open_pack_remaining ?? 0));
-    setPackSize(String(item.opening_stock?.pack_size ?? item.current_pack_size ?? ''));
+    setFullPackages(numText(item.opening_stock?.full_packages ?? 0));
+    setOpenPackRemaining(numText(item.opening_stock?.open_pack_remaining ?? 0));
+    setPackSize(numText(item.opening_stock?.pack_size ?? item.current_pack_size ?? ''));
+    setFormError('');
     setMessage('');
   };
 
@@ -100,6 +144,16 @@ export default function Inventory() {
   const saveOpeningStock = async (event) => {
     event.preventDefault();
     if (!selectedItem || saving) return;
+    const problem = validateOpening({
+      fullPackages,
+      openPackRemaining,
+      packSize,
+      unit: selectedItem.unit,
+    });
+    if (problem) {
+      setFormError(problem);
+      return;
+    }
     const reset = {
       ingredientId: selectedItem.ingredient_id,
       name: selectedItem.name,
@@ -110,13 +164,7 @@ export default function Inventory() {
         unit: selectedItem.unit,
       },
     };
-    if (!Number.isInteger(reset.body.full_packages) || reset.body.full_packages < 0
-      || !Number.isFinite(reset.body.open_pack_remaining) || reset.body.open_pack_remaining < 0
-      || !Number.isFinite(reset.body.pack_size) || reset.body.pack_size <= 0
-      || reset.body.open_pack_remaining >= reset.body.pack_size) {
-      setError('Masukkan saldo awal yang valid. Sisa kemasan terbuka harus kurang dari isi satu kemasan.');
-      return;
-    }
+    setFormError('');
     setError('');
     setMessage('');
     if (selectedItem.tracked_from) {
@@ -152,57 +200,101 @@ export default function Inventory() {
           <h2 className="mb-1 font-display text-base font-bold text-brand-maroon md:text-lg">Saldo awal fisik</h2>
           <p className="mb-3 text-[13px] leading-relaxed text-gray-600 md:mb-4 md:text-sm">Masukkan jumlah kemasan utuh dan sisa isi dari satu kemasan yang sedang terbuka. Ini menjadi dasar tracking untuk stok yang sudah tersedia.</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="text-xs font-bold uppercase tracking-wide text-gray-500 md:col-span-1">
-              Bahan
-              <select
-                required
-                value={selectedId}
-                onChange={(event) => selectIngredient(event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-gray-900"
-              >
-                <option value="" disabled>Pilih bahan</option>
-                {items.map((item) => (
-                  <option key={item.ingredient_id} value={item.ingredient_id}>{item.name}</option>
-                ))}
-              </select>
-            </label>
+            <div className="relative md:col-span-1">
+              <label htmlFor="inventory-ingredient" className="block text-xs font-bold uppercase tracking-wide text-gray-500">
+                Bahan
+              </label>
+              <input
+                id="inventory-ingredient"
+                type="text"
+                role="combobox"
+                aria-expanded={ingredientOpen}
+                aria-controls="inventory-ingredient-list"
+                autoComplete="off"
+                maxLength={SEARCH_MAX}
+                value={ingredientOpen ? ingredientSearch : selectedItem?.name || ''}
+                placeholder="Cari & pilih bahan..."
+                onFocus={() => { setIngredientSearch(''); setIngredientOpen(true); }}
+                onBlur={() => setIngredientOpen(false)}
+                onChange={(event) => { setIngredientSearch(stripEmoji(event.target.value)); setIngredientOpen(true); }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') setIngredientOpen(false);
+                  if (event.key === 'Enter' && ingredientOpen) {
+                    // Enter memilih hasil pertama dan tidak ikut mengirim form
+                    event.preventDefault();
+                    if (filteredIngredientOptions[0]) selectIngredient(String(filteredIngredientOptions[0].ingredient_id));
+                  }
+                }}
+                className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-brand-orange"
+              />
+              {ingredientOpen && (
+                <div
+                  id="inventory-ingredient-list"
+                  role="listbox"
+                  className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border-2 border-brand-maroon bg-white shadow-[3px_3px_0px_#3E1A2B]"
+                >
+                  {filteredIngredientOptions.length > 0 ? (
+                    filteredIngredientOptions.map((item) => {
+                      const selected = String(item.ingredient_id) === selectedId;
+                      return (
+                        <button
+                          key={item.ingredient_id}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onMouseDown={(event) => {
+                            event.preventDefault();
+                            selectIngredient(String(item.ingredient_id));
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm normal-case text-brand-maroon hover:bg-[#FDF8E8] ${selected ? 'bg-[#EBDCA4]/60 font-bold' : ''}`}
+                        >
+                          <span className="min-w-0 break-words">{item.name}</span>
+                          <span className="shrink-0 text-[11px] font-medium text-gray-400">{item.unit}</span>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <p className="px-3 py-2.5 text-xs normal-case text-gray-500">
+                      {items.length ? 'Bahan tidak ditemukan.' : 'Belum ada bahan aktif.'}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500">
               Kemasan utuh
-              <input
+              <MoneyInput
                 required
-                type="number"
-                min="0"
-                step="1"
+                maxDigits={6}
                 value={fullPackages}
-                onChange={(event) => setFullPackages(event.target.value)}
+                onChange={(value) => changeField(setFullPackages, value === '' ? '' : String(value))}
                 className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
               />
             </label>
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500">
               Sisa isi kemasan terbuka
-              <input
+              <NumberInput
                 required
-                type="number"
-                min="0"
-                step="any"
+                decimals={quantityDecimals}
+                maxIntDigits={8}
                 value={openPackRemaining}
-                onChange={(event) => setOpenPackRemaining(event.target.value)}
+                onChange={(value) => changeField(setOpenPackRemaining, value)}
                 className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
               />
             </label>
             <label className="text-xs font-bold uppercase tracking-wide text-gray-500">
               Isi per kemasan ({selectedItem?.unit || 'satuan'})
-              <input
+              <NumberInput
                 required
-                type="number"
-                min="0.001"
-                step="any"
+                decimals={quantityDecimals}
+                maxIntDigits={8}
                 value={packSize}
-                onChange={(event) => setPackSize(event.target.value)}
+                onChange={(value) => changeField(setPackSize, value)}
                 className="mt-2 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm text-gray-900"
               />
             </label>
           </div>
+          {formError && <p role="alert" className="mt-3 text-sm font-bold text-red-700">{formError}</p>}
           <button
             type="submit"
             disabled={saving || loading || !selectedItem}
@@ -219,9 +311,10 @@ export default function Inventory() {
           <label className="flex w-full items-center gap-2 rounded-xl border-2 border-brand-maroon px-3 py-2 sm:max-w-xs">
             <Search size={16} className="shrink-0 text-gray-400" />
             <input
+              maxLength={SEARCH_MAX}
               value={search}
               onChange={(event) => {
-                setSearch(event.target.value);
+                setSearch(stripEmoji(event.target.value));
                 pagination.reset();
               }}
               placeholder="Cari nama bahan..."

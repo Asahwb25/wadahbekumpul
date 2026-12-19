@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Modal from './Modal';
+import { stripEmoji } from '../utils/validation';
+
 
 const money = (value) => `Rp${value.toLocaleString('id-ID')}`;
 
@@ -41,7 +43,7 @@ export default function CancellationDialog({
           disabled={saving}
           rows="3"
           value={reason}
-          onChange={(event) => setReason(event.target.value)}
+          onChange={(event) => setReason(stripEmoji(event.target.value))}
           placeholder="Contoh: pelanggan salah pesan, minta ganti menu"
           className="w-full resize-y rounded-xl border-2 border-brand-maroon bg-white px-4 py-3 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange"
         />

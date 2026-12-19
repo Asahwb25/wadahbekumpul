@@ -7,6 +7,7 @@ import MobileDataCard from '../../components/MobileDataCard';
 import Pagination from '../../components/Pagination';
 import MenuImage from '../../components/MenuImage';
 import MenuImageField from '../../components/MenuImageField';
+import MoneyInput from '../../components/MoneyInput';
 import { api } from '../../utils/api';
 import { applyImageChange, useMenuImages } from '../../utils/menuImages';
 import usePagination from '../../hooks/usePagination';
@@ -86,7 +87,7 @@ export default function AdminDaftarMenu() {
     setImageChange(null);
     setCategorySearch('');
     setCategoryOpen(false);
-    setForm({ name: menu.name, price: String(menu.price), hpp: menu.hpp === null ? '' : String(menu.hpp), category: menu.category });
+    setForm({ name: menu.name, price: String(Number(menu.price)), hpp: menu.hpp === null ? '' : String(menu.hpp), category: menu.category });
   };
 
   const closeEdit = () => {
@@ -303,7 +304,7 @@ export default function AdminDaftarMenu() {
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Harga jual
-                <input required type="number" min="500" step="100" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+                <MoneyInput required maxDigits={9} value={form.price} onChange={(value) => setForm({ ...form, price: value === '' ? '' : String(value) })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
               </label>
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">HPP otomatis
                 <input readOnly value={form.hpp} placeholder="Belum ada" className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-gray-100 px-3 py-2.5 font-mono text-sm text-brand-maroon" />
