@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
+import { FileSpreadsheet, RefreshCw } from 'lucide-react';
 import BusyHoursForecast from '../../components/BusyHoursForecast';
 import DateNavigator from '../../components/DateNavigator';
 import PromoRecommendations from '../../components/PromoRecommendations';
@@ -34,28 +34,261 @@ function getDateRange(date, period) {
   };
 }
 
-function downloadReport(report, period) {
-  const rows = [
-    ['Jenis', 'Tanggal/Menu', 'Transaksi/Porsi', 'Penjualan/Omzet (Rp)', 'HPP (Rp)', 'Laba (Rp)', 'Margin (%)'],
-    ...report.days.map((day) => [
-      'Harian', day.day, day.transactions, day.sales, day.hpp, day.gross_profit,
-      day.sales ? ((day.gross_profit / day.sales) * 100).toFixed(1) : '',
-    ]),
-    ...report.menu_margins.map((menu) => [
-      'Menu', menu.name, menu.quantity, menu.sales,
-      menu.hpp === null ? '' : menu.hpp * menu.quantity,
-      menu.margin_rp === null ? '' : menu.margin_rp * menu.quantity,
-      menu.margin_pct === null ? '' : menu.margin_pct.toFixed(1),
-    ]),
+/* ---------- Export Excel (.xlsx) ---------- */
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const COLOR_MAROON = 'FF3E1A2B';
+const COLOR_AMBER = 'FFFFF4D6';
+const FMT_RP = '"Rp"#,##0';
+const FMT_PCT = '0.0%';
+const FMT_INT = '#,##0';
+
+// Hari tanpa HPP lengkap: margin 100% itu menyesatkan, jadi ditandai dan margin dikosongkan
+const isHppIncomplete = (day) => Boolean(day.hpp_incomplete) || (Number(day.sales) > 0 && !Number(day.hpp));
+
+// Pakai UTC supaya tanggal tidak mundur sehari saat dibuka di Excel
+const toExcelDate = (isoDay) => {
+  const [year, month, day] = isoDay.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+};
+
+function styleHeader(row) {
+  row.height = 24;
+  row.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR_MAROON } };
+    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+  });
+}
+
+function buildTable(sheet, columns, rows) {
+  sheet.columns = columns.map(({ key, header, width }) => ({ key, header, width }));
+  styleHeader(sheet.getRow(1));
+  sheet.views = [{ state: 'frozen', ySplit: 1 }];
+  return rows.map((data) => {
+    const row = sheet.addRow(data);
+    columns.forEach((column) => {
+      const cell = row.getCell(column.key);
+      if (column.fmt) cell.numFmt = column.fmt;
+      if (column.align) cell.alignment = { horizontal: column.align };
+    });
+    return row;
+  });
+}
+
+async function downloadReport(report, { period, from, to }) {
+  // Dimuat hanya saat tombol diklik, supaya halaman tidak berat di awal
+  const ExcelJS = (await import('exceljs')).default;
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Wadah Berkumpul';
+  workbook.created = new Date();
+
+  const days = [...(report.days || [])].sort((a, b) => a.day.localeCompare(b.day));
+  const totals = report.totals || {};
+  const incompleteDays = days.filter(isHppIncomplete).length;
+  const totalSales = Number(totals.sales) || 0;
+  const totalGross = Number(totals.gross_profit) || 0;
+  const totalHpp = totals.hpp ?? days.reduce((sum, day) => sum + (Number(day.hpp) || 0), 0);
+
+  /* --- Sheet 1: Ringkasan --- */
+  const summary = workbook.addWorksheet('Ringkasan');
+  summary.columns = [{ width: 26 }, { width: 22 }, { width: 58 }];
+  summary.mergeCells('A1:C1');
+  summary.getCell('A1').value = 'Laporan Analitik · Wadah Berkumpul';
+  summary.getCell('A1').font = { bold: true, size: 16, color: { argb: COLOR_MAROON } };
+  summary.getRow(1).height = 28;
+  summary.getCell('A2').value = 'Periode';
+  summary.getCell('B2').value = from === to ? formatDate(from) : `${formatDate(from)} s/d ${formatDate(to)}`;
+  summary.getCell('A3').value = 'Jenis laporan';
+  summary.getCell('B3').value = period;
+  summary.getCell('A4').value = 'Dibuat pada';
+  summary.getCell('B4').value = `${new Date().toLocaleString('id-ID')} (waktu perangkat)`;
+  ['A2', 'A3', 'A4'].forEach((ref) => { summary.getCell(ref).font = { bold: true }; });
+
+  const summaryHeader = summary.getRow(6);
+  summaryHeader.values = ['Ukuran', 'Nilai', 'Keterangan'];
+  styleHeader(summaryHeader);
+  const metrics = [
+    ['Penjualan bersih', totalSales, FMT_RP, 'Hanya transaksi selesai'],
+    ['HPP', Number(totalHpp) || 0, FMT_RP, incompleteDays ? `Belum lengkap pada ${incompleteDays} hari, jadi laba terlihat lebih besar dari aslinya` : 'Dari resep menu terjual'],
+    ['Laba kotor', totalGross, FMT_RP, 'Penjualan dikurangi HPP'],
+    ['Margin kotor', totalSales ? totalGross / totalSales : null, FMT_PCT, incompleteDays ? 'Kurang akurat karena HPP belum lengkap' : 'Laba kotor dibagi penjualan'],
+    ['PlayBox', Number(totals.playbox) || 0, FMT_RP, `${days.reduce((sum, day) => sum + (Number(day.playbox_hours) || 0), 0)} jam sewa`],
+    ['Pengeluaran', Number(totals.expenses_deducted) || 0, FMT_RP, 'Pengeluaran di luar biaya HPP'],
+    ['Laba rugi', Number(totals.profit_loss) || 0, FMT_RP, 'Laba kotor + PlayBox - pengeluaran'],
+    ['Jumlah transaksi', Number(totals.transactions) || 0, FMT_INT, ''],
+    ['Cup terjual', Number(totals.cups) || 0, FMT_INT, ''],
   ];
-  const csv = rows.map((row) => row.map((value) => {
-    const text = value === null || value === undefined ? '' : String(value);
-    return `"${text.replaceAll('"', '""')}"`;
-  }).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  metrics.forEach(([label, value, fmt, note]) => {
+    const row = summary.addRow([label, value, note]);
+    row.getCell(1).font = { bold: true };
+    row.getCell(2).numFmt = fmt;
+    row.getCell(2).alignment = { horizontal: 'right' };
+    row.getCell(3).font = { color: { argb: 'FF6B7280' } };
+  });
+
+  /* --- Sheet 2: Harian --- */
+  const daily = workbook.addWorksheet('Harian');
+  const has = (key) => days.some((day) => day[key] !== undefined && day[key] !== null);
+  const dayColumns = [
+    { key: 'date', header: 'Tanggal', width: 14, fmt: 'dd/mm/yyyy', align: 'left' },
+    { key: 'transactions', header: 'Transaksi', width: 12, fmt: FMT_INT, sum: true },
+    ...(has('cups') ? [{ key: 'cups', header: 'Cup', width: 10, fmt: FMT_INT, sum: true }] : []),
+    { key: 'sales', header: 'Penjualan', width: 16, fmt: FMT_RP, sum: true },
+    { key: 'hpp', header: 'HPP', width: 16, fmt: FMT_RP, sum: true },
+    { key: 'gross_profit', header: 'Laba kotor', width: 16, fmt: FMT_RP, sum: true },
+    { key: 'margin', header: 'Margin kotor', width: 14, fmt: FMT_PCT },
+    ...(has('playbox') ? [{ key: 'playbox', header: 'PlayBox', width: 16, fmt: FMT_RP, sum: true }] : []),
+    ...(has('playbox_hours') ? [{ key: 'playbox_hours', header: 'Jam sewa', width: 11, fmt: FMT_INT, sum: true }] : []),
+    ...(has('expenses_deducted') ? [{ key: 'expenses_deducted', header: 'Pengeluaran', width: 16, fmt: FMT_RP, sum: true }] : []),
+    ...(has('profit_loss') ? [{ key: 'profit_loss', header: 'Laba rugi', width: 16, fmt: FMT_RP, sum: true }] : []),
+    { key: 'status', header: 'Status HPP', width: 16, align: 'center' },
+  ];
+  const dayData = days.map((day) => {
+    const incomplete = isHppIncomplete(day);
+    const sales = Number(day.sales) || 0;
+    const gross = Number(day.gross_profit) || 0;
+    return {
+      date: toExcelDate(day.day),
+      transactions: Number(day.transactions) || 0,
+      cups: day.cups,
+      sales,
+      hpp: Number(day.hpp) || 0,
+      gross_profit: gross,
+      margin: incomplete || !sales ? null : gross / sales,
+      playbox: day.playbox,
+      playbox_hours: day.playbox_hours,
+      expenses_deducted: day.expenses_deducted,
+      profit_loss: day.profit_loss,
+      status: incomplete ? 'Belum lengkap' : 'Lengkap',
+      _incomplete: incomplete,
+    };
+  });
+  const dayRows = buildTable(daily, dayColumns, dayData);
+  dayRows.forEach((row, index) => {
+    if (!dayData[index]._incomplete) return;
+    row.eachCell({ includeEmpty: true }, (cell) => {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR_AMBER } };
+    });
+  });
+  if (dayData.length) {
+    const lastDataRow = daily.rowCount;
+    const totalRow = daily.addRow({});
+    totalRow.getCell('date').value = 'Total';
+    const sums = {};
+    dayColumns.filter((column) => column.sum).forEach((column) => {
+      const letter = daily.getColumn(column.key).letter;
+      const result = dayData.reduce((sum, row) => sum + (Number(row[column.key]) || 0), 0);
+      sums[column.key] = result;
+      totalRow.getCell(column.key).value = { formula: `SUM(${letter}2:${letter}${lastDataRow})`, result };
+      totalRow.getCell(column.key).numFmt = column.fmt;
+    });
+    const salesLetter = daily.getColumn('sales').letter;
+    const grossLetter = daily.getColumn('gross_profit').letter;
+    totalRow.getCell('margin').value = {
+      formula: `IF(${salesLetter}${totalRow.number}=0,"",${grossLetter}${totalRow.number}/${salesLetter}${totalRow.number})`,
+      result: sums.sales ? sums.gross_profit / sums.sales : '',
+    };
+    totalRow.getCell('margin').numFmt = FMT_PCT;
+    totalRow.eachCell({ includeEmpty: true }, (cell) => {
+      cell.font = { bold: true };
+      cell.border = { top: { style: 'medium', color: { argb: COLOR_MAROON } } };
+    });
+  }
+  if (incompleteDays) {
+    daily.addRow({});
+    const note = daily.addRow({ date: `Baris kuning: HPP belum lengkap, margin sengaja dikosongkan (${incompleteDays} hari).` });
+    note.getCell('date').font = { italic: true, color: { argb: 'FF92400E' } };
+  }
+
+  /* --- Sheet 3: Margin Menu --- */
+  const menuSheet = workbook.addWorksheet('Margin Menu');
+  const menuColumns = [
+    { key: 'name', header: 'Menu', width: 28 },
+    { key: 'quantity', header: 'Terjual (porsi)', width: 15, fmt: FMT_INT },
+    { key: 'sales', header: 'Penjualan', width: 16, fmt: FMT_RP },
+    { key: 'hpp', header: 'HPP / porsi', width: 15, fmt: FMT_RP },
+    { key: 'margin_rp', header: 'Laba / porsi', width: 15, fmt: FMT_RP },
+    { key: 'margin_pct', header: 'Margin', width: 11, fmt: FMT_PCT },
+    { key: 'total_hpp', header: 'Total HPP', width: 16, fmt: FMT_RP },
+    { key: 'total_profit', header: 'Total laba', width: 16, fmt: FMT_RP },
+    { key: 'status', header: 'Status resep', width: 16, align: 'center' },
+  ];
+  const menuData = [...(report.menu_margins || [])]
+    .sort((a, b) => (Number(b.sales) || 0) - (Number(a.sales) || 0))
+    .map((menu) => {
+      const complete = menu.hpp !== null && menu.hpp !== undefined;
+      const quantity = Number(menu.quantity) || 0;
+      return {
+        name: menu.name,
+        quantity,
+        sales: Number(menu.sales) || 0,
+        hpp: complete ? Number(menu.hpp) : null,
+        margin_rp: complete ? Number(menu.margin_rp) : null,
+        // margin_pct di layar sudah berbentuk persen (85,6); Excel butuh pecahan (0,856)
+        margin_pct: complete && menu.margin_pct !== null ? menu.margin_pct / 100 : null,
+        total_hpp: complete ? Number(menu.hpp) * quantity : null,
+        total_profit: complete ? Number(menu.margin_rp) * quantity : null,
+        status: complete ? 'Lengkap' : 'Belum lengkap',
+        _incomplete: !complete,
+      };
+    });
+  const menuRows = buildTable(menuSheet, menuColumns, menuData);
+  if (!menuData.length) {
+    menuSheet.addRow({ name: 'Belum ada data margin menu pada periode ini. Biasanya karena resep/HPP menu belum lengkap.' })
+      .getCell('name').font = { italic: true, color: { argb: 'FF6B7280' } };
+  }
+  menuRows.forEach((row, index) => {
+    if (!menuData[index]._incomplete) return;
+    row.eachCell({ includeEmpty: true }, (cell) => {
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR_AMBER } };
+    });
+  });
+  if (menuData.length) {
+    menuSheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: menuColumns.length } };
+  }
+
+  /* --- Sheet 4: Jam Ramai --- */
+  const busy = workbook.addWorksheet('Jam Ramai');
+  busy.columns = [{ width: 10 }, ...HOURS.map(() => ({ width: 7.5 }))];
+  const busyHeader = busy.getRow(1);
+  busyHeader.values = ['Hari', ...HOURS.map(hourLabel)];
+  styleHeader(busyHeader);
+  busy.views = [{ state: 'frozen', xSplit: 1, ySplit: 1 }];
+  DAYS.forEach((day, dayIndex) => {
+    const row = busy.addRow([
+      day,
+      ...HOURS.map((hour) => {
+        const cell = (report.hourly || []).find((value) => value.weekday === dayIndex + 1 && value.hour === hour);
+        return cell ? Number(Number(cell.average_transactions).toFixed(2)) : 0;
+      }),
+    ]);
+    row.getCell(1).font = { bold: true };
+    row.eachCell((cell, column) => {
+      if (column > 1) {
+        cell.numFmt = '0.0';
+        cell.alignment = { horizontal: 'center' };
+      }
+    });
+  });
+  const lastColumnLetter = busy.getColumn(HOURS.length + 1).letter;
+  busy.addConditionalFormatting({
+    ref: `B2:${lastColumnLetter}${DAYS.length + 1}`,
+    rules: [{
+      type: 'colorScale',
+      cfvo: [{ type: 'min' }, { type: 'max' }],
+      color: [{ argb: 'FFFDF8E8' }, { argb: 'FF6B263F' }],
+    }],
+  });
+  busy.addRow([]);
+  busy.addRow(['Angka = rata-rata transaksi per hari beroperasi. Makin gelap makin ramai.']).getCell(1).font = { italic: true, color: { argb: 'FF6B7280' } };
+
+  /* --- Simpan --- */
+  const buffer = await workbook.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([buffer], { type: XLSX_MIME }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `laporan-analitik-${period.toLowerCase()}.csv`;
+  link.download = `laporan-${period.toLowerCase()}-${period === 'Bulanan' ? from.slice(0, 7) : from}.xlsx`;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -183,6 +416,7 @@ export default function AdminLaporan() {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastDataDate, setLastDataDate] = useState(null);
+  const [exporting, setExporting] = useState(false);
   const { from: rangeFrom, to: rangeTo } = getDateRange(reportDate, period);
 
   // Tanggal terakhir yang punya transaksi, supaya halaman kosong bisa diarahkan ke data yang ada
@@ -280,6 +514,18 @@ export default function AdminLaporan() {
     setRefreshKey((value) => value + 1);
   };
 
+  const exportExcel = async () => {
+    if (!report || exporting) return;
+    setExporting(true);
+    try {
+      await downloadReport(report, { period, from: rangeFrom, to: rangeTo });
+    } catch (err) {
+      setError(`Gagal membuat file Excel: ${err.message}`);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl p-3 md:p-8">
       <div className="mb-4 flex flex-col justify-between gap-3 md:mb-6 md:gap-4 xl:flex-row xl:items-center">
@@ -309,11 +555,11 @@ export default function AdminLaporan() {
             </span>
             <button
               type="button"
-              onClick={() => report && downloadReport(report, period)}
-              disabled={!report}
-              className="flex min-h-10 items-center gap-1 px-2 text-sm font-bold text-brand-maroon hover:underline active:opacity-70 disabled:opacity-40"
+              onClick={exportExcel}
+              disabled={!report || exporting}
+              className="flex min-h-10 items-center gap-1.5 px-2 text-sm font-bold text-brand-maroon hover:underline active:opacity-70 disabled:opacity-40"
             >
-              <Download size={16} /> CSV
+              <FileSpreadsheet size={16} /> {exporting ? 'Membuat...' : 'Excel'}
             </button>
             <button
               type="button"
