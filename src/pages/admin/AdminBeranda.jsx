@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader';
-import { AlertTriangle, ArrowUpRight } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../../utils/api';
 
 const money = (value) => `Rp${Math.round(Number(value) || 0).toLocaleString('id-ID')}`;
+const MAX_INCOMPLETE_SHOWN = 5;
 
 export default function AdminBeranda() {
   const [today, setToday] = useState(null);
@@ -34,7 +35,7 @@ export default function AdminBeranda() {
         setHourly(hourlyData.hours);
         setReport(reportData.days?.find((day) => day.day === todayData.date) || null);
         setIngredientUsage(usageData);
-        setIncompleteMenus(menus.filter((menu) => menu.recipe_status === 'BELUM_LENGKAP'));
+        setIncompleteMenus(menus.filter((menu) => menu.hpp === null));
         setExpenseRows(expenses);
       })
       .catch((err) => {
@@ -73,6 +74,8 @@ export default function AdminBeranda() {
     !peak || item.sales > peak.sales ? item : peak
   ), null);
   const maxUsage = Math.max(...ingredientUsage.map((item) => Number(item.qty_used)), 1);
+  const shownIncomplete = incompleteMenus.slice(0, MAX_INCOMPLETE_SHOWN);
+  const hiddenIncompleteCount = incompleteMenus.length - shownIncomplete.length;
 
   return (
     <div className="mx-auto max-w-7xl p-3 md:p-8">
@@ -141,27 +144,49 @@ export default function AdminBeranda() {
           </div>
         </div>
 
-        <div className="rounded-2xl border-2 border-brand-maroon bg-brand-orange p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-1">
-          <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle size={20} />
-            <h3 className="text-lg font-bold font-display">Data Tidak Lengkap</h3>
+        <div className="flex flex-col rounded-2xl border-2 border-brand-maroon bg-[#FBE5A6] p-3 text-brand-maroon shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B] lg:col-span-1">
+          <div className="mb-3 flex items-center gap-2">
+            {!loading && incompleteMenus.length === 0
+              ? <CheckCircle2 size={20} className="shrink-0" />
+              : <AlertTriangle size={20} className="shrink-0" />}
+            <h3 className="font-display text-lg font-bold md:text-xl">
+              {!loading && incompleteMenus.length === 0 ? 'Data Sudah Lengkap' : 'Data Tidak Lengkap'}
+            </h3>
           </div>
-          <p className="text-xs font-medium mb-4 leading-relaxed">
-            {incompleteMenus.length
-              ? `${incompleteMenus.length} menu belum punya resep lengkap, jadi HPP-nya belum terhitung dengan penuh.`
-              : 'Tidak ada menu dengan resep yang belum lengkap.'}
+
+          <p className="mb-4 text-xs font-medium leading-relaxed md:text-sm">
+            {loading
+              ? 'Memuat data...'
+              : incompleteMenus.length
+                ? `${incompleteMenus.length} menu belum punya resep, jadi HPP-nya belum terhitung. Laba kotor bisa terlihat lebih besar dari aslinya.`
+                : 'Semua menu sudah punya resep lengkap, jadi HPP dan laba kotor sudah akurat.'}
           </p>
-          <div className="space-y-2 mb-4">
-            {incompleteMenus.slice(0, 6).map((menu) => (
-              <div key={menu.id} className="flex items-center justify-between bg-white border-2 border-brand-maroon rounded-xl p-2 px-3">
-                <span className="text-xs font-bold">{menu.name}</span>
-                <span className="text-[9px] font-bold border border-brand-maroon px-2 py-0.5 rounded-full">BELUM LENGKAP</span>
-              </div>
-            ))}
-          </div>
-          <Link to="/admin/daftar-menu" className="w-full bg-brand-orange text-brand-maroon font-bold text-sm py-2 rounded-xl border-2 border-brand-maroon shadow-[2px_2px_0px_#3E1A2B] flex items-center justify-center gap-2">
-            <ArrowUpRight size={16} /> Lengkapi resep
-          </Link>
+
+          {shownIncomplete.length > 0 && (
+            <div className="mb-4 space-y-2">
+              {shownIncomplete.map((menu) => (
+                <div key={menu.id} className="flex items-center justify-between gap-2 rounded-xl border-2 border-brand-maroon bg-[#FDF8E8] px-3 py-2">
+                  <span className="min-w-0 truncate text-xs font-bold md:text-sm">{menu.name}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-brand-maroon bg-[#FBE5A6] px-2.5 py-0.5 text-[9px] font-bold tracking-wide">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
+                    BELUM LENGKAP
+                  </span>
+                </div>
+              ))}
+              {hiddenIncompleteCount > 0 && (
+                <p className="pt-1 text-center text-[11px] font-bold">+{hiddenIncompleteCount} menu lainnya</p>
+              )}
+            </div>
+          )}
+
+          {incompleteMenus.length > 0 && (
+            <Link
+              to="/admin/daftar-menu"
+              className="mt-auto flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-maroon bg-brand-orange py-2.5 text-sm font-bold text-brand-maroon shadow-[2px_2px_0px_#3E1A2B] transition-transform active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            >
+              <ArrowUpRight size={16} /> Lengkapi resep
+            </Link>
+          )}
         </div>
       </div>
 
