@@ -10,6 +10,7 @@ import MenuImageField from '../../components/MenuImageField';
 import { api } from '../../utils/api';
 import { applyImageChange, useMenuImages } from '../../utils/menuImages';
 import usePagination from '../../hooks/usePagination';
+import { checkPrice, checkText, stripEmoji } from '../../utils/validation';
 
 const money = (value) => `Rp${Number(value).toLocaleString('id-ID')}`;
 
@@ -24,6 +25,7 @@ export default function AdminDaftarMenu() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [modalError, setModalError] = useState('');
   const [imageChange, setImageChange] = useState(null);
   const { imageUrl, reload: reloadImages } = useMenuImages();
 
@@ -46,6 +48,7 @@ export default function AdminDaftarMenu() {
     ...new Set(menuData.map((menu) => menu.category).filter(Boolean)),
     'Add-on',
     'Belum lengkap',
+    'Rugi',
   ], [menuData]);
   const filteredMenu = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -56,6 +59,7 @@ export default function AdminDaftarMenu() {
       if (!matchesSearch) return false;
       if (activeFilter === 'Semua menu') return true;
       if (activeFilter === 'Belum lengkap') return item.hpp === null;
+      if (activeFilter === 'Rugi') return item.hpp !== null && item.hpp > item.price;
       if (activeFilter === 'Add-on') return item.itemType === 'addon';
       return item.itemType === 'menu' && item.category === activeFilter;
     });
@@ -65,20 +69,25 @@ export default function AdminDaftarMenu() {
 
   const editMenu = (menu) => {
     setEditingMenu(menu);
+    setModalError('');
     setImageChange(null);
     setForm({ name: menu.name, price: String(menu.price), hpp: menu.hpp === null ? '' : String(menu.hpp), category: menu.category });
   };
 
   const saveEdit = async (event) => {
     event.preventDefault();
-    const updatedMenu = {
-      ...editingMenu,
-      name: form.name.trim(),
-      price: Number(form.price),
-      category: form.category,
-    };
+    const name = form.name.trim();
+    const category = form.category.trim();
+    const problem = checkText(name, { label: 'Nama menu', min: 2, max: 100 })
+      || checkPrice(form.price, { label: 'Harga jual', min: 500 })
+      || checkText(category, { label: 'Kategori', min: 2, max: 50,requireAlnum: true });
+    if (problem) {
+      setModalError(problem);
+      return;
+    }
+    const updatedMenu = { ...editingMenu, name, price: Number(form.price), category };
     setSaving(true);
-    setError('');
+    setModalError('');
     try {
       await api(`/menus/${editingMenu.id}`, {
         method: 'PATCH',
@@ -91,7 +100,7 @@ export default function AdminDaftarMenu() {
       setMenuData((menus) => menus.map((menu) => menu.id === editingMenu.id ? updatedMenu : menu));
       setEditingMenu(null);
     } catch (err) {
-      setError(err.message);
+      setModalError(err.message);
     } finally {
       setSaving(false);
     }
@@ -99,13 +108,13 @@ export default function AdminDaftarMenu() {
 
   const deleteMenu = async () => {
     setSaving(true);
-    setError('');
+    setModalError('');
     try {
       await api(`/menus/${deletingMenu.id}`, { method: 'PATCH', body: { is_active: false } });
       setMenuData((menus) => menus.filter((menu) => menu.id !== deletingMenu.id));
       setDeletingMenu(null);
     } catch (err) {
-      setError(err.message);
+      setModalError(err.message);
     } finally {
       setSaving(false);
     }
@@ -184,7 +193,8 @@ export default function AdminDaftarMenu() {
                           <div className="relative h-2 w-24 overflow-hidden rounded-full border border-brand-maroon bg-[#EBDCA4]">
                             <div className={`h-full ${margin < 60 ? 'bg-brand-orange' : 'bg-brand-maroon'}`} style={{ width: `${Math.min(100, Math.max(0, margin))}%` }} />
                           </div>
-                          <span className="w-12 font-mono text-[11px] font-medium text-brand-maroon">{margin.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</span>
+                          <span className={`w-12 font-mono text-[11px] font-medium ${margin < 0 ? 'text-red-600' : 'text-brand-maroon'}`}>{margin.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</span>
+                          {margin < 0 && <span className="rounded-full bg-red-600 px-2 py-0.5 text-[9px] font-bold text-white">RUGI</span>}
                         </div>
                       )}
                     </td>
@@ -205,7 +215,7 @@ export default function AdminDaftarMenu() {
                         ) : (
                           <>
                             <button type="button" onClick={() => editMenu(menu)} aria-label={`Edit ${menu.name}`} title="Edit menu" className="rounded-lg p-2 text-gray-500 hover:bg-[#FCEAE8] hover:text-brand-orange"><Pencil size={16} /></button>
-                            <button type="button" onClick={() => setDeletingMenu(menu)} aria-label={`Hapus ${menu.name}`} title="Hapus menu" className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
+                            <button type="button" onClick={() => { setModalError(''); setDeletingMenu(menu); }} aria-label={`Hapus ${menu.name}`} title="Hapus menu" className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
                           </>
                         )}
                       </div>
@@ -238,7 +248,7 @@ export default function AdminDaftarMenu() {
                     ) : (
                       <>
                         <button type="button" onClick={() => editMenu(menu)} aria-label={`Edit ${menu.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-[#FCEAE8]"><Pencil size={16} /></button>
-                        <button type="button" onClick={() => setDeletingMenu(menu)} aria-label={`Hapus ${menu.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50"><Trash2 size={16} /></button>
+                        <button type="button" onClick={() => { setModalError(''); setDeletingMenu(menu); }} aria-label={`Hapus ${menu.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50"><Trash2 size={16} /></button>
                       </>
                     )}
                   </div>
@@ -264,20 +274,21 @@ export default function AdminDaftarMenu() {
         <Modal title="Edit menu" description="Perubahan harga dan nama juga dipakai di kasir." onClose={() => setEditingMenu(null)}>
           <form onSubmit={saveEdit} className="space-y-4">
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Nama menu
-              <input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm font-medium normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+              <input required value={form.name} maxLength={100} onChange={(event) => setForm({ ...form, name: stripEmoji(event.target.value) })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm font-medium normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Harga jual
-                <input required type="number" min="1" step="1" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+                <input required type="number" min="500" step="100" value= {form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
               </label>
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">HPP otomatis
                 <input readOnly value={form.hpp} placeholder="Belum ada" className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-gray-100 px-3 py-2.5 font-mono text-sm text-brand-maroon" />
               </label>
             </div>
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Kategori
-              <input required maxLength={50} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+              <input required maxLength={50} value={form.category} onChange={(event) => setForm({ ...form, category: stripEmoji(event.target.value) })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
             </label>
             <MenuImageField key={editingMenu.id} menuId={editingMenu.id} onChange={setImageChange} />
+            {modalError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditingMenu(null)} className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm font-bold text-brand-maroon">Batal</button>
               <button type="submit" disabled={saving} className="rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>
@@ -288,6 +299,7 @@ export default function AdminDaftarMenu() {
 
       {deletingMenu && (
         <Modal title="Hapus menu?" description={`${deletingMenu.name} akan dihapus dari daftar dan kasir.`} onClose={() => setDeletingMenu(null)}>
+          {modalError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
           <div className="flex justify-end gap-3">
             <button type="button" onClick={() => setDeletingMenu(null)} className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm font-bold text-brand-maroon">Batal</button>
             <button type="button" disabled={saving} onClick={deleteMenu} className="rounded-xl border-2 border-red-700 bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">Hapus menu</button>

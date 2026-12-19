@@ -7,6 +7,7 @@ import MenuImageField from '../../components/MenuImageField';
 import { applyImageChange } from '../../utils/menuImages';
 import MoneyInput from '../../components/MoneyInput';
 import MobileDataCard from '../../components/MobileDataCard';
+import { checkPrice, checkText, stripEmoji } from '../../utils/validation';
 
 const formatRupiah = (value) => `Rp${Math.round(value || 0).toLocaleString('id-ID')}`;
 
@@ -36,6 +37,7 @@ export default function AdminTambahMenu() {
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirmLoss, setConfirmLoss] = useState(false);
   const [imageChange, setImageChange] = useState(null);
   const [imageResetKey, setImageResetKey] = useState(0);
   const categories = useMemo(() => [...new Set(menuCategories)], [menuCategories]);
@@ -45,6 +47,8 @@ export default function AdminTambahMenu() {
     && (itemType === 'addon' ? price >= 0 : price > 0);
   const grossProfit = price - totalHpp;
   const margin = price > 0 ? (grossProfit / price) * 100 : 0;
+  const isLoss = price > 0 && totalHpp > price;
+  const isThin = !isLoss && price > 0 && totalHpp > 0 && margin < 30;
   const completeName = menuName.trim().length >= 2;
   const selectedMenuCategory = newCategory.trim() || activeCategory;
   const completeRecipe = resepData.length > 0 && resepData.every((item) =>
@@ -138,6 +142,21 @@ export default function AdminTambahMenu() {
     if (!completeName || !validPrice || !completeRecipe || saving) return;
     if (itemType === 'menu' && !selectedMenuCategory.trim()) return;
     if (itemType === 'addon' && !menuCategory) return;
+    const problem = checkText(menuName, { label: 'Nama', min: 2, max: 100 })
+      || checkPrice(sellingPrice, {
+        label: itemType === 'addon' ? 'Harga add-on' : 'Harga jual',
+        min: itemType === 'addon' ? 0 : 500,
+      })
+      || (itemType === 'menu' ? checkText(selectedMenuCategory, { label: 'Kategori', min: 2, max: 50 }) : '');
+    if (problem) {
+      setSaveError(problem);
+      return;
+    }
+    if (isLoss && !confirmLoss) {
+      setConfirmLoss(true);
+      return;
+    }
+    setConfirmLoss(false);
     setSaving(true);
     setSaveError('');
     try {
@@ -193,7 +212,6 @@ export default function AdminTambahMenu() {
 
   return (
     <div className="mx-auto max-w-6xl p-3 md:p-8">
-      {/* HEADER */}
       <div className="mb-4 flex flex-col justify-between gap-3 md:mb-8 md:flex-row md:items-center md:gap-4">
         <div>
           <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">
@@ -210,9 +228,7 @@ export default function AdminTambahMenu() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:gap-6 lg:grid-cols-3">
-        {/* KOLOM KIRI (Form & Resep) */}
         <div className="space-y-3 lg:col-span-2 md:space-y-6">
-          {/* KARTU INFO MENU */}
           <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
             <h2 className="mb-4 font-display text-base font-bold text-brand-maroon md:mb-6 md:text-xl">
               Info {itemType === 'addon' ? 'Add-on' : 'menu'}
@@ -225,8 +241,9 @@ export default function AdminTambahMenu() {
                 </label>
                 <input
                   type="text"
+                  maxLength={100}
                   value={menuName}
-                  onChange={(event) => setMenuName(event.target.value)}
+                  onChange={(event) => setMenuName(stripEmoji(event.target.value))}
                   className="w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                 />
               </div>
@@ -303,7 +320,7 @@ export default function AdminTambahMenu() {
                     <input
                       value={newCategory}
                       maxLength={50}
-                      onChange={(event) => setNewCategory(event.target.value)}
+                      onChange={(event) => setNewCategory(stripEmoji(event.target.value))}
                       placeholder="Nama kategori baru"
                       className="mt-3 min-h-11 w-full rounded-xl border-2 border-brand-maroon px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange md:px-4"
                     />
@@ -335,7 +352,6 @@ export default function AdminTambahMenu() {
             </div>
           </div>
 
-          {/* KARTU RESEP PER CUP */}
           <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-8 md:shadow-[4px_4px_0px_#3E1A2B]">
             <div className="mb-4 flex items-center justify-between gap-2 md:mb-6">
               <h2 className="font-display text-base font-bold text-brand-maroon md:text-xl">
@@ -523,9 +539,7 @@ export default function AdminTambahMenu() {
           </div>
         </div>
 
-        {/* KOLOM KANAN (Preview HPP & Simpan) */}
         <div className="space-y-3 md:space-y-6 lg:col-span-1">
-          {/* KARTU HPP PER CUP (Maroon) */}
           <div className="rounded-2xl bg-brand-maroon p-3 text-white shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gray-300">
               HPP PER {itemType === 'addon' ? 'ADD-ON' : 'MENU'}
@@ -553,12 +567,22 @@ export default function AdminTambahMenu() {
               <div className="h-full bg-brand-orange" style={{ width: `${Math.min(100, Math.max(0, margin))}%` }} />
             </div>
 
+            {isLoss && (
+              <p role="alert" className="mb-3 rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white">
+                Harga jual lebih rendah dari HPP: rugi {formatRupiah(totalHpp - price)} tiap porsi.
+              </p>
+            )}
+            {isThin && (
+              <p className="mb-3 rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-800">
+                Margin tipis (di bawah 30%). Periksa lagi harga jual atau takaran.
+              </p>
+            )}
+
             <span className={`w-fit rounded-full px-3 py-1 text-[10px] font-bold ${completeRecipe ? 'bg-[#EBDCA4] text-brand-maroon' : 'bg-white text-brand-orange'}`}>
               {completeRecipe ? 'RESEP LENGKAP' : 'RESEP BELUM LENGKAP'}
             </span>
           </div>
 
-          {/* KARTU SEBELUM DISIMPAN */}
           <div className="rounded-2xl border-2 border-brand-maroon bg-white p-3 shadow-[3px_3px_0px_#3E1A2B] md:rounded-3xl md:p-6 md:shadow-[4px_4px_0px_#3E1A2B]">
             <h3 className="mb-3 font-display text-base font-bold text-brand-maroon md:mb-4 md:text-lg">
               Sebelum disimpan
@@ -579,8 +603,17 @@ export default function AdminTambahMenu() {
             </div>
           </div>
 
-          {/* TOMBOL AKSI */}
           <div className="space-y-3">
+            {confirmLoss && (
+              <div role="alertdialog" className="rounded-xl border-2 border-red-600 bg-red-50 p-3 text-sm text-red-800">
+                <p className="font-bold">Harga jual {formatRupiah(price)} lebih rendah dari HPP {formatRupiah(totalHpp)}.</p>
+                <p className="mt-1 text-xs">Setiap porsi terjual rugi {formatRupiah(totalHpp - price)}. Tetap simpan?</p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setConfirmLoss(false)} className="rounded-lg border-2 border-brand-maroon bg-white px-3 py-1.5 text-xs font-bold text-brand-maroon">Perbaiki harga</button>
+                  <button type="button" onClick={saveMenu} className="rounded-lg border-2 border-red-700 bg-red-600 px-3 py-1.5 text-xs font-bold text-white">Tetap simpan</button>
+                </div>
+              </div>
+            )}
             <button
               type="button"
               onClick={saveMenu}
