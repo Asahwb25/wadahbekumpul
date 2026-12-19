@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { FileSpreadsheet, RefreshCw } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight, Download, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import BusyHoursForecast from '../../components/BusyHoursForecast';
-import DateNavigator from '../../components/DateNavigator';
 import PromoRecommendations from '../../components/PromoRecommendations';
-import { formatDate, getTodayDate } from '../../utils/dates';
+import { addDays, formatDate, getTodayDate } from '../../utils/dates';
 import { api } from '../../utils/api';
 
 const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -409,6 +408,7 @@ function WeeklyForecast({ refreshKey }) {
 
 export default function AdminLaporan() {
   const [reportDate, setReportDate] = useState(getTodayDate);
+  const datePickerRef = useRef(null);
   const [period, setPeriod] = useState('Bulanan');
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -506,12 +506,18 @@ export default function AdminLaporan() {
   const grossMargin = totals?.sales ? ((totals.gross_profit / totals.sales) * 100).toFixed(1) : '0.0';
   const incompleteDays = dailyRows.filter((day) => day.hpp_incomplete).length;
   const periodIsEmpty = !loading && report && (totals?.transactions || 0) === 0;
-  const titleRange = period === 'Bulanan'
-    ? formatDate(reportDate, { month: 'long', year: 'numeric' })
-    : formatDate(reportDate, { day: 'numeric', month: 'short', year: 'numeric' });
-
   const retryLoad = () => {
     setRefreshKey((value) => value + 1);
+  };
+
+  const openDatePicker = () => {
+    const datePicker = datePickerRef.current;
+    if (!datePicker) return;
+    if (typeof datePicker.showPicker === 'function') {
+      datePicker.showPicker();
+    } else {
+      datePicker.click();
+    }
   };
 
   const exportExcel = async () => {
@@ -528,58 +534,101 @@ export default function AdminLaporan() {
 
   return (
     <div className="mx-auto max-w-7xl p-3 md:p-8">
-      <div className="mb-4 flex flex-col justify-between gap-3 md:mb-6 md:gap-4 xl:flex-row xl:items-center">
+      <header className="mb-4 md:mb-6">
         <div>
           <h1 className="font-display text-xl font-extrabold text-brand-maroon md:text-3xl">Laporan & analitik</h1>
           <p className="mt-1 text-[13px] font-sans text-gray-500 md:text-base">Penjualan, margin menu, dan pola transaksi dari data operasional.</p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center md:gap-3">
-          <div className="w-full sm:w-[360px]">
-            <DateNavigator value={reportDate} onChange={setReportDate} />
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex min-h-10 overflow-hidden rounded-full border-2 border-brand-maroon bg-white">
-              {['Bulanan', 'Harian'].map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setPeriod(option)}
-                  className={`min-h-10 px-4 text-[13px] font-bold active:opacity-80 md:text-sm ${period === option ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-            <span className="rounded-full border-2 border-brand-maroon bg-white px-3 py-2 text-[13px] font-bold text-brand-maroon md:px-4 md:text-sm">
-              {titleRange}
-            </span>
-            <button
-              type="button"
-              onClick={exportExcel}
-              disabled={!report || exporting}
-              className="flex min-h-10 items-center gap-1.5 px-2 text-sm font-bold text-brand-maroon hover:underline active:opacity-70 disabled:opacity-40"
-            >
-              <FileSpreadsheet size={16} /> {exporting ? 'Membuat...' : 'Excel'}
-            </button>
-            <button
-              type="button"
-              onClick={retryLoad}
-              aria-label="Muat ulang laporan"
-              className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon bg-white px-3 py-2 text-sm font-bold text-brand-maroon hover:bg-gray-50 active:bg-gray-50"
-            >
-              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Perbarui
-            </button>
+      </header>
+
+      <section
+        aria-label="Filter laporan"
+        className="mb-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 md:mb-4 md:flex md:gap-3"
+      >
+        <div className="col-span-2 row-start-1 flex h-[52px] w-full items-center gap-1 rounded-2xl border-2 border-brand-maroon bg-white p-1 md:order-2 md:col-span-1 md:row-auto md:flex-1">
+          <button
+            type="button"
+            aria-label="Tanggal sebelumnya"
+            onClick={() => setReportDate(addDays(reportDate, -1))}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand-maroon transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <button
+            type="button"
+            onClick={openDatePicker}
+            aria-label={`Pilih tanggal laporan: ${formatDate(reportDate, { day: 'numeric', month: 'long', year: 'numeric' })}`}
+            className="flex h-full min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-1 text-sm font-bold text-brand-maroon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50"
+          >
+            <CalendarDays size={17} className="shrink-0" />
+            <span className="truncate">{formatDate(reportDate, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          </button>
+          <input
+            ref={datePickerRef}
+            type="date"
+            aria-label="Pilih tanggal laporan"
+            value={reportDate}
+            onChange={(event) => event.target.value && setReportDate(event.target.value)}
+            className="sr-only"
+          />
+          <button
+            type="button"
+            aria-label="Tanggal berikutnya"
+            onClick={() => setReportDate(addDays(reportDate, 1))}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand-maroon transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+          >
+            <ChevronRight size={19} />
+          </button>
+        </div>
+
+        <div className="col-start-1 row-start-2 w-fit md:order-1 md:col-auto md:row-auto">
+          <div className="flex min-h-10 overflow-hidden rounded-full border-2 border-brand-maroon bg-white">
+            {['Bulanan', 'Harian'].map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setPeriod(option)}
+                className={`min-h-9 px-3 text-xs font-bold active:opacity-80 sm:px-4 sm:text-[13px] ${period === option ? 'bg-brand-maroon text-white' : 'text-brand-maroon hover:bg-gray-50'}`}
+              >
+                {option}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500 md:mb-4 md:text-xs">
-        <span>
+        <div className="col-start-2 row-start-2 ml-auto flex items-center gap-2 md:order-3 md:col-auto md:row-auto md:ml-auto">
+          <button
+            type="button"
+            onClick={retryLoad}
+            aria-label="Muat ulang laporan"
+            title="Perbarui laporan"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-brand-maroon bg-white text-brand-maroon hover:bg-gray-50 active:bg-gray-50"
+          >
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+          </button>
+          <button
+            type="button"
+            onClick={exportExcel}
+            aria-label={exporting ? 'Membuat file Excel' : 'Unduh laporan Excel'}
+            title={exporting ? 'Membuat file Excel' : 'Unduh laporan Excel'}
+            disabled={!report || exporting}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-brand-maroon bg-white text-brand-maroon hover:bg-gray-50 active:bg-gray-50 disabled:opacity-40"
+          >
+            {exporting ? <FileSpreadsheet size={16} /> : <Download size={16} />}
+          </button>
+        </div>
+      </section>
+
+      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500 md:mb-4 md:text-xs">
+        <span title="Data diperbarui otomatis tiap 15 detik">
           {lastUpdated
-            ? `Data diperbarui ${lastUpdated.toLocaleTimeString('id-ID')} · otomatis setiap 15 detik`
+            ? `Diperbarui ${lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
             : 'Mengambil data analitik...'}
         </span>
-        <span>Hanya transaksi selesai · zona waktu WITA</span>
+        <span aria-hidden="true">·</span>
+        <span>Transaksi selesai</span>
+        <span aria-hidden="true">·</span>
+        <span>WITA</span>
       </div>
 
       {error && (
