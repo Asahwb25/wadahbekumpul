@@ -27,7 +27,20 @@ export default function AdminDaftarMenu() {
   const [error, setError] = useState('');
   const [modalError, setModalError] = useState('');
   const [imageChange, setImageChange] = useState(null);
+  const [categorySearch, setCategorySearch] = useState('');
+  const [categoryOpen, setCategoryOpen] = useState(false);
   const { imageUrl, reload: reloadImages } = useMenuImages();
+
+  const categoryOptions = useMemo(
+    () => [...new Set(menuData.map((menu) => menu.category).filter(Boolean))],
+    [menuData]
+  );
+
+  const filteredCategoryOptions = useMemo(() => {
+    const query = categorySearch.trim().toLowerCase();
+    if (!query) return categoryOptions;
+    return categoryOptions.filter((cat) => cat.toLowerCase().includes(query));
+  }, [categoryOptions, categorySearch]);
 
   useEffect(() => {
     Promise.all([api('/menus'), api('/addons')])
@@ -71,16 +84,28 @@ export default function AdminDaftarMenu() {
     setEditingMenu(menu);
     setModalError('');
     setImageChange(null);
+    setCategorySearch('');
+    setCategoryOpen(false);
     setForm({ name: menu.name, price: String(menu.price), hpp: menu.hpp === null ? '' : String(menu.hpp), category: menu.category });
+  };
+
+  const closeEdit = () => {
+    setEditingMenu(null);
+    setCategorySearch('');
+    setCategoryOpen(false);
   };
 
   const saveEdit = async (event) => {
     event.preventDefault();
     const name = form.name.trim();
     const category = form.category.trim();
+    if (!categoryOptions.includes(category)) {
+      setModalError('Pilih kategori yang tersedia dari daftar.');
+      return;
+    }
     const problem = checkText(name, { label: 'Nama menu', min: 2, max: 100 })
       || checkPrice(form.price, { label: 'Harga jual', min: 500 })
-      || checkText(category, { label: 'Kategori', min: 2, max: 50,requireAlnum: true });
+      || checkText(category, { label: 'Kategori', min: 2, max: 50, requireAlnum: true });
     if (problem) {
       setModalError(problem);
       return;
@@ -98,7 +123,7 @@ export default function AdminDaftarMenu() {
         reloadImages();
       }
       setMenuData((menus) => menus.map((menu) => menu.id === editingMenu.id ? updatedMenu : menu));
-      setEditingMenu(null);
+      closeEdit();
     } catch (err) {
       setModalError(err.message);
     } finally {
@@ -271,26 +296,76 @@ export default function AdminDaftarMenu() {
       </section>
 
       {editingMenu && (
-        <Modal title="Edit menu" description="Perubahan harga dan nama juga dipakai di kasir." onClose={() => setEditingMenu(null)}>
+        <Modal title="Edit menu" description="Perubahan harga dan nama juga dipakai di kasir." onClose={closeEdit}>
           <form onSubmit={saveEdit} className="space-y-4">
             <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Nama menu
               <input required value={form.name} maxLength={100} onChange={(event) => setForm({ ...form, name: stripEmoji(event.target.value) })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm font-medium normal-case text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Harga jual
-                <input required type="number" min="500" step="100" value= {form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
+                <input required type="number" min="500" step="100" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 font-mono text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
               </label>
               <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">HPP otomatis
                 <input readOnly value={form.hpp} placeholder="Belum ada" className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-gray-100 px-3 py-2.5 font-mono text-sm text-brand-maroon" />
               </label>
             </div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Kategori
-              <input required maxLength={50} value={form.category} onChange={(event) => setForm({ ...form, category: stripEmoji(event.target.value) })} className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange" />
-            </label>
+
+            <div className="relative">
+              <label htmlFor="edit-menu-category" className="block text-xs font-bold uppercase tracking-wide text-gray-500">
+                Kategori
+              </label>
+              <input
+                id="edit-menu-category"
+                type="text"
+                role="combobox"
+                aria-expanded={categoryOpen}
+                aria-controls="edit-menu-category-list"
+                autoComplete="off"
+                value={categoryOpen ? categorySearch : form.category}
+                placeholder={form.category || 'Cari & pilih kategori...'}
+                onFocus={() => { setCategorySearch(''); setCategoryOpen(true); }}
+                onBlur={() => setCategoryOpen(false)}
+                onChange={(event) => { setCategorySearch(stripEmoji(event.target.value)); setCategoryOpen(true); }}
+                className="mt-2 w-full rounded-xl border-2 border-brand-maroon bg-white px-3 py-2.5 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange"
+              />
+              {categoryOpen && (
+                <div
+                  id="edit-menu-category-list"
+                  role="listbox"
+                  className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border-2 border-brand-maroon bg-white shadow-[3px_3px_0px_#3E1A2B]"
+                >
+                  {filteredCategoryOptions.length > 0 ? (
+                    filteredCategoryOptions.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        role="option"
+                        aria-selected={form.category === cat}
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          setForm((prev) => ({ ...prev, category: cat }));
+                          setCategorySearch('');
+                          setCategoryOpen(false);
+                          setModalError('');
+                        }}
+                        className={`flex w-full items-center px-3 py-2 text-left text-sm hover:bg-[#FDF8E8] ${
+                          form.category === cat ? 'bg-[#EBDCA4]/60 font-bold' : ''
+                        } text-brand-maroon`}
+                      >
+                        {cat}
+                      </button>
+                    ))
+                  ) : (
+                    <p className="px-3 py-2.5 text-xs text-gray-500">Kategori tidak ditemukan.</p>
+                  )}
+                </div>
+              )}
+            </div>
+
             <MenuImageField key={editingMenu.id} menuId={editingMenu.id} onChange={setImageChange} />
             {modalError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
             <div className="flex justify-end gap-3 pt-2">
-              <button type="button" onClick={() => setEditingMenu(null)} className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm font-bold text-brand-maroon">Batal</button>
+              <button type="button" onClick={closeEdit} className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm font-bold text-brand-maroon">Batal</button>
               <button type="submit" disabled={saving} className="rounded-xl border-2 border-brand-maroon bg-brand-orange px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving ? 'Menyimpan...' : 'Simpan perubahan'}</button>
             </div>
           </form>
