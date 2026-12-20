@@ -4,6 +4,40 @@ Monorepo aplikasi UMKM **Wadah Berkumpul** yang mengelola operasional kafe,
 serta beberapa layanan AI untuk prediksi jam ramai, rekomendasi promo,
 klasifikasi pengeluaran, dan chatbot admin.
 
+## Masalah dan Tujuan
+
+Wadah Berkumpul membutuhkan pencatatan penjualan per transaksi, rekonsiliasi
+kas, pemantauan HPP dan stok, prediksi jam ramai, serta rekomendasi promo.
+Masalah utama yang ditangani adalah pencatatan yang tidak konsisten,
+ketidakteraturan shift dan pembatalan, kesulitan menghitung HPP, serta
+perlunya prediksi operasional berdasarkan data historis.
+
+## Sumber Data
+
+- Data POS: workbook struk dan detail menu.
+- Catatan owner: workbook HPP, harga bahan, resep, dan pengeluaran.
+- Dataset Data Science: `Data_Science/data/dataset_wadah_berkumpul.xlsx` dan
+  `kerjaan-DS/update_wadah_berkumpul/data/record_wadah_berkumpul.xlsx`.
+- PostgreSQL/Neon: transaksi, shift, staff, stok, pengeluaran, dan kas.
+- Dataset sintetis: pengujian intent dan klasifikasi pengeluaran chatbot.
+
+## Evaluasi Singkat Model
+
+Model Jam Ramai:
+- Ridge MAE uji: 0,9693
+- Baseline historis MAE uji: 0,9666
+- Model belum mengungguli baseline secara konsisten.
+
+Model gelas harian:
+- Random Forest MAE uji: 14,6998
+- Baseline tujuh hari MAE uji: 10,7738
+- Model belum mengungguli baseline.
+
+Chatbot:
+- Intent lokal Macro-F1: 0,9819
+- Pengeluaran test A: 0,8741
+- Pengeluaran test B: 0,9500
+
 ## Arsitektur
 
 ```text
@@ -230,14 +264,33 @@ Ulangi untuk layanan lain yang memiliki folder `tests/`.
 
 `Data_Science/`, `Ai_Engginer/busy-hours/`, dan
 `Ai_Engginer/promo-recommender/` adalah service FastAPI terpisah. Prediksi pada
-halaman Laporan memakai model Data Science dari `Data_Science/`. Branch deployment yang disiapkan adalah
-`deploy/railway-free-apis`.
+halaman Laporan memakai model Data Science dari `Data_Science/`.
+
+URL backend publik yang sedang digunakan:
+
+```text
+https://wadahbakintul-production.up.railway.app
+```
+
+URL AI berikut telah memberikan respons `status: ok` pada endpoint `/health`:
+
+| Layanan | URL publik |
+|---|---|
+| Expense Classifier | `https://expense-classifier-api-production.up.railway.app` |
+| Busy Hours | `https://busy-hours-api-production.up.railway.app` |
+| Promo Recommender | `https://promo-recommender-api-production.up.railway.app` |
+| Chatbot Gemini | `https://chatbot-api-production-f06a9f96.up.railway.app` |
+| Chatbot Lokal | `https://chatbot-local-production.up.railway.app` |
+
+API Data Science belum memiliki URL publik pada dokumentasi proses ini.
+Health check membuktikan layanan aktif, sedangkan pengujian endpoint bisnis
+tetap memerlukan API key yang valid.
 
 1. Buat project di Railway dan pilih plan **Free**. Jangan pilih/aktifkan plan
    berbayar.
-2. Buat tiga service dari repository `Aotow6/wadahbekumpul`, branch
-   `deploy/railway-free-apis`. Untuk masing-masing service, atur **Root Directory**
-   sesuai tabel berikut; Railway akan memakai `Dockerfile` yang ada di folder itu.
+2. Buat tiga service dari repository ini. Untuk masing-masing service, atur
+   **Root Directory** sesuai tabel berikut; Railway akan memakai `Dockerfile`
+   yang ada di folder itu.
 
    | Service | Root Directory |
    |---|---|
@@ -269,6 +322,13 @@ service. Service dapat tidur setelah beberapa menit tanpa aktivitas dan request
 pertama setelah tidur bisa lebih lambat. Pantau pemakaian di dashboard dan jangan
 menambahkan metode pembayaran atau upgrade jika ingin tetap tanpa biaya. Periksa
 detail plan terbaru di [halaman harga Railway](https://railway.com/pricing).
+
+Dokumentasi pengujian dan kontrak tambahan:
+
+- [Catatan pengujian](TESTING.md)
+- [Evaluasi model Data Science](Data_Science/EVALUASI_MODEL.md)
+- [API Data Science](Data_Science/api_ds/README.md)
+- [Dokumentasi OpenAPI backend](backend/docs/openapi.yaml)
 
 ## Dokumentasi Hasil WEB
 
