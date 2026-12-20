@@ -69,7 +69,7 @@ Halaman ini merupakan ringkasan utama untuk admin yang menampilkan gambaran penj
 Halaman ini digunakan untuk menelusuri dan memantau seluruh transaksi penjualan yang telah tercatat di sistem. Pengguna dapat melihat ringkasan penjualan berhasil maupun yang dibatalkan, menyaring data berdasarkan tanggal, status, atau kata kunci, serta membuka nota atau menghapus catatan transaksi sesuai kebutuhan.
 
 6. **Halaman Sewa Playbox**
-<img width="950" height="435" alt="image" src="https://github.com/user-attachments/assets/55870978-7689-4186-8564-9e93496eb8db" />
+![Halaman riwayattransaksi](images/sewaplaybox.png)
 
 
 7. **Halaman Riwayat Playbox**
@@ -93,7 +93,11 @@ Halaman ini digunakan oleh admin untuk melihat dan mengelola seluruh katalog men
 Halaman ini digunakan untuk mengelola data master bahan baku beserta kemasan dan harganya. Admin dapat menambahkan bahan baru, mencari bahan yang sudah ada, mengubah atau menghapus data, serta memanfaatkan perhitungan otomatis biaya per satuan sebagai dasar penyusunan resep dan HPP.
 
 12. **Halaman Stok Bahan**
+![Halaman riwayattransaksi](images/stokbahan.png)
+
 13. **Halaman Tambah Menu & HPP**
+![Halaman riwayattransaksi](images/tambahmenudanhpp.png)
+
 14. **Halaman Kasir Akhir Hari**
 Halaman ini berfungsi sebagai arsip rekapitulasi penutupan kas harian untuk mengevaluasi kecocokan pencatatan sistem dengan hasil perhitungan fisik maupun QRIS. Melalui ringkasan rekap, akumulasi selisih, dan tabel perbandingan per tanggal, admin dapat dengan cepat mendeteksi adanya selisih yang ditandai sistem.
 
@@ -114,6 +118,7 @@ Bagian bawah halaman laporan ini menampilkan grafik tren omzet harian agar admin
 Halaman ini digunakan oleh admin untuk mengelola data akun staf yang terdaftar di sistem, mulai dari menambah staf baru, mengubah informasi, hingga mengaktifkan atau menonaktifkan akses. Admin dapat mengatur nama, PIN login, serta pembagian shift, sementara staf yang berstatus aktif akan otomatis muncul di layar pemilihan peran saat aplikasi dibuka.
 
 19. **Halaman Tarif Playbox**
+![Halaman riwayattransaksi](images/tarifplaybox.png)
 
 20. **Halaman Panduan**
 ![Halaman Beranda](images/panduanadmin.png)
@@ -134,6 +139,7 @@ Halaman ini merupakan dashboard awal untuk staf kasir yang merangkum performa ke
 ![Halaman Beranda](images/riwayattransaksikasir.png)
 
 4. **Sewa Playbox**
+![Halaman riwayattransaksi](images/sewaplayboxkasir.png)
 
 5. **Pengeluaran**
 ![Halaman Beranda](images/pengeluarankasir.png)
@@ -144,6 +150,7 @@ Halaman ini merupakan tampilan pencatatan pengeluaran yang disesuaikan untuk sta
 Halaman ini menampilkan daftar historis pengeluaran yang dicatat secara pribadi oleh staf yang sedang login. Pengguna dapat menyaring catatan berdasarkan rentang tanggal, kategori, atau kata kunci, memeriksa rincian bahan maupun alasan pembatalan, serta membatalkan entri tertentu sesuai kebutuhan.
 
 7. **Stok Bahan**
+![Halaman riwayattransaksi](images/stokbahankasir.png)
 
 8. **Panduan Staff**
 ![Halaman Beranda](images/panduankasir.png)
