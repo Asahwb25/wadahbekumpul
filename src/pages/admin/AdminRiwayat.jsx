@@ -228,6 +228,11 @@ export default function AdminRiwayat() {
                 </div>
                 <span className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold ${item.status === 'Berhasil' ? 'border-brand-maroon text-brand-maroon' : 'border-brand-orange bg-[#FCEAE8] text-brand-orange'}`}>{item.status}</span>
               </div>
+              {item.isBackdated && (
+                <p className="mt-2 inline-flex rounded-full border border-brand-orange bg-[#FFF3E8] px-2 py-1 text-[10px] font-bold text-brand-orange">
+                  INPUT SUSULAN
+                </p>
+              )}
               <p className="mt-2 text-[13px] leading-snug text-brand-maroon">{item.items}</p>
               <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                 <p><span className="block text-[10px] text-gray-500">Pembayaran</span><strong>{item.method}</strong></p>
