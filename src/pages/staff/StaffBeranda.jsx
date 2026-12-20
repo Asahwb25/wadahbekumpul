@@ -169,13 +169,6 @@ export default function StaffBeranda() {
           {!loading && !error && !recentTransactions.length && <p className="py-6 text-center text-sm text-gray-500">Belum ada transaksi hari ini.</p>}
         </div>
       </div>
-
-      {/* FOOTER INFO (HPP DISEMBUNYIKAN) */}
-      <div className="flex w-full items-center gap-2 rounded-2xl border-2 border-brand-maroon bg-[#EBDCA4] p-3 text-brand-maroon md:gap-3 md:p-4">
-        <Lock size={18} />
-        <p className="text-[13px] font-medium md:text-sm">HPP, margin, dan laba cuma keliatan di akun Admin.</p>
-      </div>
-
     </div>
   );
 }
