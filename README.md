@@ -56,13 +56,13 @@ Halaman ini merupakan lapisan verifikasi keamanan yang muncul saat pengguna memi
 
 **Role Admin**
 
-1.**Beranda/Dashboard**
+1. **Beranda/Dashboard**
 ![Halaman Beranda](images/Dashboard.png)
-
 Halaman ini merupakan ringkasan utama untuk admin yang menampilkan gambaran penjualan, HPP, laba kotor, jumlah cup terjual, serta laba rugi harian secara terpadu. Di dalamnya juga terdapat grafik penjualan per jam, peringatan data resep yang belum lengkap, catatan pemakaian bahan teoretis, serta ringkasan pendapatan PlayBox dan pengeluaran
 
 2. **Halaman Kasir Admin**
 ![Halaman kasiradmin](images/Kasiradmin.png)
+Halaman ini digunakan oleh admin untuk mencatat transaksi penjualan secara langsung saat shift admin sedang aktif. Admin dapat mencari atau menyaring menu berdasarkan kategori, menambahkan item ke daftar pesanan baru, mengatur modifier seperti less ice atau more sugar, memilih metode pembayaran QRIS maupun tunai, lalu menyimpan transaksi atau mengakhiri shift admin.
 
 4. **Halaman Riwayat Transaksi**
 ![Halaman riwayattransaksi](images/riwayattransaksi.png)
@@ -70,7 +70,7 @@ Halaman ini digunakan untuk menelusuri dan memantau seluruh transaksi penjualan 
 
 6. **Halaman Sewa Playbox**
 ![Halaman riwayattransaksi](images/sewaplaybox.png)
-
+Halaman ini digunakan oleh admin untuk mencatat sesi penyewaan PlayBox baru beserta durasi dan metode pembayarannya. Selain menghitung total biaya secara otomatis berdasarkan tarif per jam, panel di sisi kanan menampilkan pendapatan sewa hari ini serta daftar sesi terbaru yang sudah tercatat.
 
 7. **Halaman Riwayat Playbox**
 ![Halaman riwayatplaybox](images/riwayatplaybox.png)
@@ -94,15 +94,19 @@ Halaman ini digunakan untuk mengelola data master bahan baku beserta kemasan dan
 
 12. **Halaman Stok Bahan**
 ![Halaman riwayattransaksi](images/stokbahan.png)
+Halaman ini digunakan oleh admin untuk memantau ketersediaan bahan baku sekaligus menetapkan saldo awal fisik dari kemasan utuh maupun sisa kemasan terbuka. Di bagian bawah ditampilkan ringkasan stok per bahan lengkap dengan kolom pencarian untuk membantu pelacakan pemakaian secara otomatis.
 
 13. **Halaman Tambah Menu & HPP**
 ![Halaman riwayattransaksi](images/tambahmenudanhpp.png)
+Halaman ini digunakan oleh admin untuk menambahkan menu atau add-on baru sekaligus menyusun resep per porsi. Pengguna dapat mengisi informasi dasar, mengunggah foto, memilih kategori, dan menentukan takaran bahan agar sistem menghitung HPP, laba kotor, serta persentase margin secara otomatis.
 
 14. **Halaman Kasir Akhir Hari**
-Halaman ini berfungsi sebagai arsip rekapitulasi penutupan kas harian untuk mengevaluasi kecocokan pencatatan sistem dengan hasil perhitungan fisik maupun QRIS. Melalui ringkasan rekap, akumulasi selisih, dan tabel perbandingan per tanggal, admin dapat dengan cepat mendeteksi adanya selisih yang ditandai sistem.
+![Halaman riwayattransaksi](images/kasirakhirhari.png)
+Halaman ini digunakan oleh admin untuk melakukan rekonsiliasi penutupan kas harian dengan mencocokkan uang tunai fisik dan penerimaan QRIS yang benar-benar diterima terhadap catatan sistem. Pengguna dapat memilih tanggal, mengisi nominal hitungan tunai serta QRIS untuk melihat selisih otomatis (dengan penanda jika melebihi batas 2%), memeriksa checklist kesiapan sebelum tutup termasuk peringatan kelengkapan resep, lalu menyimpan rekap kas hari ini atau langsung membuka riwayat kas akhir.
 
 15. **Halaman Riwayat Kasir Akhir**
 ![Halaman Beranda](images/riwayatkasirakhirhari.png)
+Halaman ini berfungsi sebagai arsip rekapitulasi penutupan kas untuk meninjau kembali kecocokan pencatatan sistem dengan perhitungan fisik maupun QRIS berdasarkan tanggal, lengkap dengan ringkasan rekap, akumulasi selisih, serta penanda khusus jika ditemukan selisih.
 
 16. **Halaman Laporan**
 ![Halaman Beranda](images/laporan1.png)
@@ -119,6 +123,7 @@ Halaman ini digunakan oleh admin untuk mengelola data akun staf yang terdaftar d
 
 19. **Halaman Tarif Playbox**
 ![Halaman riwayattransaksi](images/tarifplaybox.png)
+Halaman ini digunakan oleh admin untuk mengatur dan memperbarui harga sewa PlayBox per jam. Perubahan tarif yang disimpan akan berlaku untuk sesi penyewaan baru tanpa mengubah catatan sewa yang sudah terinput sebelumnya
 
 20. **Halaman Panduan**
 ![Halaman Beranda](images/panduanadmin.png)
@@ -134,12 +139,15 @@ Halaman ini merupakan dashboard awal untuk staf kasir yang merangkum performa ke
 
 2. **Kasir**
 ![Halaman Beranda](images/kasirstaff.png)
+Halaman ini digunakan oleh staf kasir untuk mencatat transaksi penjualan harian sesuai shift yang sedang aktif. Pengguna dapat mencari atau menyaring menu berdasarkan kategori, menambahkan item ke daftar pesanan baru, mengatur modifier seperti less ice atau more sugar, memilih metode pembayaran QRIS maupun tunai, lalu menyimpan transaksi agar tercatat atas nama staf yang bertugas.
 
 3. **Riwayat Saya**
 ![Halaman Beranda](images/riwayattransaksikasir.png)
+Halaman ini merupakan tampilan riwayat penjualan yang difokuskan pada transaksi milik staf yang bersangkutan. Pengguna dapat memantau ringkasan penjualan berhasil, jumlah transaksi sukses maupun dibatalkan, menyaring data berdasarkan tanggal atau kata kunci, serta meninjau detail transaksi yang tercatat.
 
 4. **Sewa Playbox**
 ![Halaman riwayattransaksi](images/sewaplayboxkasir.png)
+Halaman ini merupakan tampilan pencatatan sewa PlayBox untuk staf kasir dengan alur perhitungan tarif otomatis yang terpisah dari pendapatan menu. Perbedaannya terletak pada pengaturan durasi yang dilengkapi tombol tambah-kurang serta ringkasan di sisi kanan yang berfokus pada catatan sewa milik staf pada hari tersebut.
 
 5. **Pengeluaran**
 ![Halaman Beranda](images/pengeluarankasir.png)
@@ -151,6 +159,7 @@ Halaman ini menampilkan daftar historis pengeluaran yang dicatat secara pribadi 
 
 7. **Stok Bahan**
 ![Halaman riwayattransaksi](images/stokbahankasir.png)
+Halaman ini merupakan tampilan pemantauan stok bahan baku khusus staf kasir yang bersifat informatif. Staf dapat mencari dan melihat sisa bahan, jumlah kemasan utuh, maupun status kemasan terbuka tanpa memiliki akses untuk mengubah atau menyimpan saldo awal fisik.
 
 8. **Panduan Staff**
 ![Halaman Beranda](images/panduankasir.png)
