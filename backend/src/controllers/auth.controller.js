@@ -1,5 +1,6 @@
 const authService = require('../services/auth.service');
-const { adminLoginSchema, loginSchema } = require('../validators/auth.validator');
+const { adminLoginSchema, loginSchema, changePinSchema } = require('../validators/auth.validator');
+const { validate, handleError } = require('../utils/http');
 
 async function adminLogin(req, res, next) {
   try {
@@ -32,4 +33,15 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { adminLogin, login };
+async function changePin(req, res, next) {
+  try {
+    const value = validate(changePinSchema, req.body, res);
+    if (!value) return;
+    await authService.changePin(req.user.id, value.old_pin, value.new_pin);
+    res.json({ status: 'success', message: 'PIN berhasil diperbarui' });
+  } catch (err) {
+    handleError(err, res, next);
+  }
+}
+
+module.exports = { adminLogin, login, changePin };

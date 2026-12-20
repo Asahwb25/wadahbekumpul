@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db/pool');
+const { fail } = require('../utils/http');
 
 async function adminLogin(staffId, pin) {
   const { rows } = await pool.query(
@@ -38,4 +39,19 @@ async function login(staffId, pin) {
   return { token, staff: { id: user.id, name: user.name, role: user.role } };
 }
 
-module.exports = { adminLogin, login };
+async function changePin(staffId, oldPin, newPin) {
+  const { rows } = await pool.query(
+    `SELECT pin_hash FROM staff WHERE id = $1 AND is_active = TRUE`,
+    [staffId]
+  );
+  const user = rows[0];
+  if (!user) throw fail(404, 'Akun tidak ditemukan');
+
+  const valid = user.pin_hash && await bcrypt.compare(oldPin, user.pin_hash);
+  if (!valid) throw fail(400, 'PIN lama salah');
+
+  const hash = await bcrypt.hash(newPin, 10);
+  await pool.query('UPDATE staff SET pin_hash = $1 WHERE id = $2', [hash, staffId]);
+}
+
+module.exports = { adminLogin, login, changePin };

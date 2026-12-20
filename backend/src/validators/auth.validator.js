@@ -10,4 +10,10 @@ const loginSchema = Joi.object({
   pin: Joi.string().min(4).max(12).required(),
 }).required();
 
-module.exports = { adminLoginSchema, loginSchema };
+const changePinSchema = Joi.object({
+  old_pin: Joi.string().pattern(/^\d{4,12}$/).required(),
+  new_pin: Joi.string().pattern(/^\d{4,12}$/).required(),
+  confirm_pin: Joi.string().valid(Joi.ref('new_pin')).required(),
+}).required();
+
+module.exports = { adminLoginSchema, loginSchema, changePinSchema };
