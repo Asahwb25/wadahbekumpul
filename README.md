@@ -126,8 +126,11 @@ Halaman ini merupakan pusat panduan operasional yang disusun khusus untuk memban
 Halaman ini merupakan dashboard awal untuk staf kasir yang merangkum performa kerja pribadi pada hari tersebut. Di dalamnya ditampilkan penjualan harian, jumlah cup terjual, informasi shift aktif, tombol pintasan ke fitur utama seperti kasir, sewa PlayBox, dan pengeluaran, serta daftar transaksi terakhir staf
 2. **Kasir**
 ![Halaman Beranda](images/kasirstaff.png)
+
 3. **Riwayat Saya**
+
 4. **Sewa Playbox**
+
 5. **Pengeluaran**
 Halaman ini merupakan tampilan pencatatan pengeluaran yang disesuaikan untuk staf kasir dengan formulir input yang sama seperti versi admin. Perbedaannya terletak pada pembatasan ringkasan di sisi kanan, yang hanya menampilkan pengeluaran pribadi staf yang sedang login tanpa memperlihatkan akumulasi pengeluaran keseluruhan toko.
 6. **Riwayat Pengeluaran**
