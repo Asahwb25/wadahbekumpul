@@ -24,6 +24,8 @@ export function mapTransactionReceipt(transaction) {
   return {
     code: transaction.code,
     occurredAt: transaction.occurred_at,
+    isBackdated: transaction.is_backdated,
+    recordedAt: transaction.recorded_at,
     staff: transaction.staff_name,
     paymentMethod: transaction.payment_method,
     status: transaction.status === 'BATAL' ? 'Dibatalkan' : 'Berhasil',

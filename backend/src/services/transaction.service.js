@@ -25,7 +25,8 @@ function hideCosts(user, data) {
 }
 
 async function create(user, input) {
-  const { payment_method, occurred_at = null, note = null, items } = input;
+  const { payment_method, occurred_at = null, is_backdated = false, note = null, items } = input;
+  if (is_backdated && !occurred_at) throw fail(400, 'Waktu transaksi susulan wajib diisi');
   const client = await pool.connect();
 
   let summaryDate = null;
@@ -131,10 +132,11 @@ async function create(user, input) {
     const code = `WB-${day}-${String(cntRes.rows[0].n + 1).padStart(3, '0')}`;
 
     const trxRes = await client.query(
-      `INSERT INTO transactions (code, staff_id, shift_id, payment_method, occurred_at, note)
-       VALUES ($1, $2, $3, $4, COALESCE($5, now()), $6)
-       RETURNING id, occurred_at`,
-      [code, user.id, shiftId, payment_method, occurred_at, note || null]
+      `INSERT INTO transactions
+         (code, staff_id, shift_id, payment_method, occurred_at, is_backdated, recorded_at, note)
+       VALUES ($1, $2, $3, $4, COALESCE($5, now()), $6, now(), $7)
+       RETURNING id, occurred_at, is_backdated, recorded_at`,
+      [code, user.id, shiftId, payment_method, occurred_at, is_backdated, note || null]
     );
     const trxId = trxRes.rows[0].id;
     const trxOccurredAt = trxRes.rows[0].occurred_at;
@@ -184,6 +186,8 @@ async function create(user, input) {
     const t = totalRes.rows[0];
     createdResult = hideCosts(user, {
       ...t,
+      is_backdated: trxRes.rows[0].is_backdated,
+      recorded_at: trxRes.rows[0].recorded_at,
       hpp: Number(t.hpp),
       gross_profit: Number(t.gross_profit),
     });
@@ -203,7 +207,8 @@ async function list(user, { date = null, status = null }) {
   const { rows } = await pool.query(
     `SELECT v.transaction_id AS id, v.code, v.occurred_at, v.status, v.payment_method,
             v.total_amount, v.cups, v.staff_id, s.name AS staff_name,
-            t.cancel_reason, t.canceled_at, cb.name AS canceled_by_name,
+            t.cancel_reason, t.canceled_at, t.is_backdated, t.recorded_at,
+            cb.name AS canceled_by_name,
             (SELECT string_agg(
                       ti.qty::text || '× ' || m.name || COALESCE(' (' || ad.txt || ')', ''),
                       ', ' ORDER BY ti.line_no)
@@ -236,7 +241,8 @@ async function detail(user, id) {
     `SELECT v.transaction_id AS id, v.code, v.occurred_at, v.status, v.payment_method,
             v.total_amount, v.cups, v.hpp, v.gross_profit, v.hpp_incomplete,
             v.staff_id, s.name AS staff_name,
-            t.cancel_reason, t.canceled_at, cb.name AS canceled_by_name, t.note
+            t.cancel_reason, t.canceled_at, t.is_backdated, t.recorded_at,
+            cb.name AS canceled_by_name, t.note
      FROM v_transaction_totals v
      JOIN transactions t ON t.id = v.transaction_id
      JOIN staff s ON s.id = v.staff_id

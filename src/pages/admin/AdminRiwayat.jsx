@@ -35,6 +35,7 @@ const mapTransaction = (transaction) => ({
   cancelReason: transaction.cancel_reason,
   cancelledBy: transaction.canceled_by_name,
   cancelledAt: transaction.canceled_at,
+  isBackdated: transaction.is_backdated,
 });
 
 export default function AdminRiwayat() {
@@ -201,6 +202,7 @@ export default function AdminRiwayat() {
                 <td className="p-3 text-right font-mono text-sm text-brand-maroon">{money(item.total)}</td>
                 <td className="p-3 text-center">
                   <span className={`whitespace-nowrap rounded-full border px-3 py-1 text-[10px] font-bold ${item.status === 'Berhasil' ? 'border-brand-maroon text-brand-maroon' : 'border-brand-orange bg-[#FCEAE8] text-brand-orange'}`}>{item.status}</span>
+                  {item.isBackdated && <p className="mt-1 text-[10px] font-bold text-brand-orange">INPUT SUSULAN</p>}
                   {item.cancelReason && <p title={item.cancelReason} className="mt-1 max-w-40 text-[10px] text-gray-500">{item.cancelledBy} · {item.cancelReason}</p>}
                   {item.cancelledAt && <p className="mt-1 text-[10px] text-gray-400">{new Date(item.cancelledAt).toLocaleString('id-ID')}</p>}
                 </td>

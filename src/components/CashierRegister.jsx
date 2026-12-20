@@ -54,6 +54,8 @@ export default function CashierRegister({ isAdmin = false }) {
   const [splitQuantity, setSplitQuantity] = useState(1);
   const [nextLineId, setNextLineId] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState('QRIS');
+  const [isBackdated, setIsBackdated] = useState(false);
+  const [backdatedAt, setBackdatedAt] = useState('');
   const [savedId, setSavedId] = useState('');
   const [receipt, setReceipt] = useState(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
@@ -456,6 +458,17 @@ export default function CashierRegister({ isAdmin = false }) {
 
   const saveTransaction = async () => {
     if (!cart.length || saving) return;
+    if (isBackdated && !backdatedAt) {
+      setTransactionError('Pilih waktu kejadian untuk transaksi susulan.');
+      return;
+    }
+    if (isBackdated) {
+      const selectedTime = new Date(backdatedAt);
+      if (Number.isNaN(selectedTime.getTime()) || selectedTime.getTime() > Date.now()) {
+        setTransactionError('Waktu transaksi susulan tidak boleh di masa depan.');
+        return;
+      }
+    }
     setSaving(true);
     setSavedId('');
     setTransactionError('');
@@ -464,6 +477,7 @@ export default function CashierRegister({ isAdmin = false }) {
         method: 'POST',
         body: {
           payment_method: paymentMethod,
+          ...(isBackdated ? { is_backdated: true, occurred_at: new Date(backdatedAt).toISOString() } : { is_backdated: false }),
           items: cart.map(toApiTransactionItem),
         },
       });
@@ -471,6 +485,7 @@ export default function CashierRegister({ isAdmin = false }) {
       setReceipt({
         code: transaction.code || transaction.id,
         occurredAt: transaction.occurred_at || new Date().toISOString(),
+        isBackdated: isBackdated,
         staff: staffName,
         paymentMethod,
         status: 'Berhasil',
@@ -495,6 +510,8 @@ export default function CashierRegister({ isAdmin = false }) {
       setSelectedLineId(null);
       setSplittingLineId(null);
       setSplitQuantity(1);
+      setIsBackdated(false);
+      setBackdatedAt('');
     } catch (err) {
       setTransactionError(err.message);
       setAvailabilityLoading(true);
@@ -575,6 +592,47 @@ export default function CashierRegister({ isAdmin = false }) {
 
       {cartError && <p role="alert" className="mb-4 text-sm font-bold text-red-700">{cartError}</p>}
       {overStock.length > 0 && <p role="alert" className="mb-4 text-sm font-bold text-red-700">Stok tidak cukup untuk: {overStock.join(', ')}. Kurangi pesanan sebelum menyimpan.</p>}
+
+      <div className="mb-4 rounded-xl border-2 border-brand-maroon bg-white p-3">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-brand-maroon">
+          <input
+            type="checkbox"
+            checked={isBackdated}
+            disabled={saving}
+            onChange={(event) => {
+              setIsBackdated(event.target.checked);
+              setTransactionError('');
+              if (event.target.checked && !backdatedAt) {
+                const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+                const offset = oneHourAgo.getTimezoneOffset() * 60000;
+                setBackdatedAt(new Date(oneHourAgo.getTime() - offset).toISOString().slice(0, 16));
+              }
+            }}
+            className="h-5 w-5 accent-brand-orange"
+          />
+          Input susulan
+        </label>
+        {isBackdated && (
+          <div className="mt-3">
+            <label htmlFor="backdated-at" className="mb-2 block text-xs font-bold uppercase tracking-wide text-gray-500">
+              Waktu kejadian transaksi
+            </label>
+            <input
+              id="backdated-at"
+              type="datetime-local"
+              max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+              value={backdatedAt}
+              disabled={saving}
+              onChange={(event) => {
+                setBackdatedAt(event.target.value);
+                setTransactionError('');
+              }}
+              className="min-h-11 w-full rounded-xl border-2 border-brand-maroon bg-[#FDF8E8] px-3 text-sm text-brand-maroon outline-none focus:ring-2 focus:ring-brand-orange"
+            />
+            <p className="mt-2 text-xs text-gray-500">Waktu ini boleh dipilih sebelum pencatatan sekarang, tetapi tidak boleh di masa depan.</p>
+          </div>
+        )}
+      </div>
 
       <div className="mb-4 rounded-xl bg-[#FDF8E8] p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

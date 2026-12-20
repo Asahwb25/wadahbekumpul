@@ -41,6 +41,9 @@ export default function TransactionReceipt({ receipt, onClose }) {
         <dl className="space-y-1 border-b border-dashed border-gray-400 py-3 text-xs">
           <div className="flex justify-between gap-3"><dt>No. transaksi</dt><dd className="text-right font-bold">{receipt.code}</dd></div>
           <div className="flex justify-between gap-3"><dt>Tanggal</dt><dd className="text-right">{new Date(receipt.occurredAt).toLocaleString('id-ID')}</dd></div>
+          {receipt.isBackdated && (
+            <div className="flex justify-between gap-3"><dt>Jenis</dt><dd className="text-right font-bold text-brand-orange">INPUT SUSULAN</dd></div>
+          )}
           <div className="flex justify-between gap-3"><dt>Kasir</dt><dd className="text-right">{receipt.staff}</dd></div>
           <div className="flex justify-between gap-3"><dt>Pembayaran</dt><dd className="text-right">{receipt.paymentMethod}</dd></div>
         </dl>

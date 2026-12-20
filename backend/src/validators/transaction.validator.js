@@ -3,6 +3,7 @@ const Joi = require('joi');
 const createTransactionSchema = Joi.object({
   payment_method: Joi.string().valid('QRIS', 'Tunai').required(),
   occurred_at: Joi.date().iso().max('now'),
+  is_backdated: Joi.boolean().default(false),
   note: Joi.string().trim().max(200).allow('', null),
   items: Joi.array().min(1).max(50).items(
     Joi.object({
