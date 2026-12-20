@@ -50,8 +50,46 @@ Halaman ini merupakan halaman awal aplikasi yang digunakan untuk proses autentik
 Selain akses staff, tersedia juga pilihan **Login sebagai Admin** yang memungkinkan admin masuk menggunakan hak akses khusus untuk mengelola aplikasi.
 
 **Halaman Input Password**
-![Halaman Input](main/images/masuk%20admin.png)
+
+![Halaman Input](images/masukadmin.png)
 Halaman ini merupakan lapisan verifikasi keamanan yang muncul saat pengguna memilih akses khusus Admin atau Owner. Pengguna diminta memasukkan PIN admin untuk memastikan hanya pihak berwenang yang dapat membuka fitur pengelolaan sistem. Jika batal atau tidak memiliki akses, pengguna dapat menutup modal ini dan kembali ke alur pemilihan akun awal.
 
 **Role Admin**
 1.**Beranda/Dashboard**
+![Halaman Beranda](images/Dashboard.png)
+
+Halaman ini merupakan ringkasan utama untuk admin yang menampilkan gambaran penjualan, HPP, laba kotor, jumlah cup terjual, serta laba rugi harian secara terpadu. Di dalamnya juga terdapat grafik penjualan per jam, peringatan data resep yang belum lengkap, catatan pemakaian bahan teoretis, serta ringkasan pendapatan PlayBox dan pengeluaran
+
+2. **Halaman Kasir Admin**
+![Halaman Beranda](images/Kasiradmin.png)
+4. **Halaman Riwayat Transaksi**
+Halaman ini digunakan untuk menelusuri dan memantau seluruh transaksi penjualan yang telah tercatat di sistem. Pengguna dapat melihat ringkasan penjualan berhasil maupun yang dibatalkan, menyaring data berdasarkan tanggal, status, atau kata kunci, serta membuka nota atau menghapus catatan transaksi sesuai kebutuhan.
+
+6. **Halaman Sewa Playbox**
+7. **Halaman Riwayat Playbox**
+Halaman ini digunakan untuk menelusuri sesi penyewaan PlayBox berdasarkan tanggal beserta total pendapatan, jumlah sesi, dan akumulasi waktu sewanya. Pengguna dapat mencari sesi tertentu, memfilter berdasarkan status selesai atau dibatalkan, serta melihat durasi, tarif per jam, staf bertugas, dan metode pembayaran.
+8. **Halaman Pengeluaran**
+Halaman ini digunakan admin untuk mencatat belanja dan biaya harian sekaligus memantau total pengeluaran seluruh staf pada hari berjalan. Selain mengisi nominal, tanggal, kategori, dan metode pembayaran, pengguna juga dapat memanfaatkan saran kategori AI serta melengkapi detail kemasan agar pembelian bahan baku ikut memperbarui data bahan.
+9. **Halaman Riwayat Pengeluaran**
+Halaman ini menampilkan daftar historis seluruh pengeluaran yang pernah diinput oleh admin maupun staf. Pengguna dapat menyaring catatan berdasarkan rentang tanggal, kategori, atau pencarian teks, melihat identitas penginput serta rincian bahan, dan membatalkan catatan tertentu bila diperlukan.
+
+10. **Halaman Daftar Menu**
+Halaman ini digunakan oleh admin untuk melihat dan mengelola seluruh katalog menu yang dijual beserta harga jual, HPP, dan margin keuntungannya. Admin dapat mencari atau menyaring menu berdasarkan kategori maupun kondisi resep, serta memantau status kelengkapan resep dan melakukan pengeditan atau penghapusan data.
+
+11. **Halaman Daftar Bahan**
+Halaman ini digunakan untuk mengelola data master bahan baku beserta kemasan dan harganya. Admin dapat menambahkan bahan baru, mencari bahan yang sudah ada, mengubah atau menghapus data, serta memanfaatkan perhitungan otomatis biaya per satuan sebagai dasar penyusunan resep dan HPP.
+12. **Halaman Stok Bahan**
+13. **Halaman Tambah Menu & HPP**
+14. **Halaman Kasir Akhir Hari**
+Halaman ini berfungsi sebagai arsip rekapitulasi penutupan kas harian untuk mengevaluasi kecocokan pencatatan sistem dengan hasil perhitungan fisik maupun QRIS. Melalui ringkasan rekap, akumulasi selisih, dan tabel perbandingan per tanggal, admin dapat dengan cepat mendeteksi adanya selisih yang ditandai sistem.
+15. **Halaman Riwayat Kasir Akhir**
+16. **Halaman Laporan**
+Halaman ini merupakan pusat analitik keuangan dan operasional yang membantu admin memantau performa Wadah Berkumpul secara bulanan maupun harian. Di bagian atas ditampilkan ringkasan penjualan bersih, laba kotor, pengeluaran di luar HPP, dan laba rugi, diikuti visualisasi margin per menu serta peta pola jam ramai transaksi
+Bagian lanjutan dari halaman laporan ini menyajikan proyeksi jumlah gelas dan transaksi untuk 7 hari ke depan berdasarkan model analitik historis. Selain itu, tersedia fitur prediksi jam ramai dengan opsi peralihan antara layanan AI dan model data science untuk membantu perencanaan shift serta stok.
+Bagian bawah halaman laporan ini menampilkan grafik tren omzet harian agar admin dapat membaca fluktuasi pendapatan dari waktu ke waktu. Di bawahnya terdapat rekomendasi promo berbasis AI yang mengidentifikasi menu paling lambat laku dalam rentang waktu tertentu sebagai bahan pertimbangan diskon tanpa menerapkannya secara otomatis.
+
+17. **Halaman Kelola Staff**
+Halaman ini digunakan oleh admin untuk mengelola data akun staf yang terdaftar di sistem, mulai dari menambah staf baru, mengubah informasi, hingga mengaktifkan atau menonaktifkan akses. Admin dapat mengatur nama, PIN login, serta pembagian shift, sementara staf yang berstatus aktif akan otomatis muncul di layar pemilihan peran saat aplikasi dibuka.
+18. **Halaman Tarif Playbox**
+19. **Halaman Panduan**
+Halaman ini merupakan pusat panduan operasional yang disusun khusus untuk membantu admin memahami alur kerja Wadah Berkumpul dari buka hingga tutup. Di dalamnya terdapat rincian langkah per tahap yang dapat dibuka sesuai kebutuhan, dilengkapi ringkasan urutan operasional harian serta pintasan ke halaman yang paling sering digunakan.
