@@ -44,4 +44,5 @@ detail plan terbaru di [halaman harga Railway](https://railway.com/pricing).
 
 Dokumentasi Hasil WEB 
 1. Halaman Login
-gambar/login.jpeg
+![Halaman Login](images/login.jpeg)
+
