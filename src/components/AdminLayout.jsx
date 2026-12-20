@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { 
   Home, ShoppingCart, History, Gamepad2, Wallet, 
-  BookOpen, PlusSquare, Moon, BarChart2, Users, LogOut, Coffee, Menu, X, Settings, Package
+  BookOpen, PlusSquare, Moon, BarChart2, Users, LogOut, Coffee, Menu, X, Settings, Package, KeyRound
 } from 'lucide-react';
 import { getUser, logout } from '../utils/api';
 import AiChatWidget from './AiChatWidget';
@@ -36,6 +36,7 @@ export default function AdminLayout() {
     { section: 'PENGATURAN', items: [
       { to: '/admin/kelola-staff', icon: <Users size={18}/>, label: 'Kelola Staff' },
       { to: '/admin/tarif-playbox', icon: <Settings size={18}/>, label: 'Tarif PlayBox' },
+      { to: '/admin/ganti-pin', icon: <KeyRound size={18}/>, label: 'Ganti PIN' },
       { to: '/admin/panduan', icon: <BookOpen size={18}/>, label: 'Panduan' },
     ]}
   ];

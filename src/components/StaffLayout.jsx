@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { 
   Home, ShoppingCart, History, Gamepad2, Wallet, 
-  BookOpen, Coffee, LogOut, Menu, X, Package
+  BookOpen, Coffee, LogOut, Menu, X, Package, KeyRound
 } from 'lucide-react';
 import { getUser, logout } from '../utils/api';
 
@@ -22,6 +22,7 @@ export default function StaffLayout() {
       { to: '/staff/stok-bahan', icon: <Package size={18}/>, label: 'Stok Bahan' },
     ]},
     { section: 'BANTUAN', items: [
+      { to: '/staff/ganti-pin', icon: <KeyRound size={18}/>, label: 'Ganti PIN' },
       { to: '/staff/panduan', icon: <BookOpen size={18}/>, label: 'Panduan' },
     ]}
   ];

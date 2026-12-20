@@ -17,6 +17,7 @@ import StaffPengeluaran from './pages/staff/StaffPengeluaran';
 import StaffPanduan from './pages/staff/StaffPanduan';
 import ExpenseHistory from './pages/ExpenseHistory';
 import Inventory from './pages/Inventory';
+import ChangePin from './pages/ChangePin';
 
 // --- HALAMAN ADMIN ---
 import AdminBeranda from './pages/admin/AdminBeranda';
@@ -71,6 +72,7 @@ export default function App() {
         <Route path="kelola-staff" element={<AdminKelolaStaff />} />
         
         <Route path="panduan" element={<AdminPanduan />} />
+        <Route path="ganti-pin" element={<ChangePin />} />
       </Route>
 
       {/* 3. RUTE STAFF */}
@@ -83,6 +85,7 @@ export default function App() {
         <Route path="riwayat-pengeluaran" element={<ExpenseHistory />} />
         <Route path="stok-bahan" element={<Inventory />} />
         <Route path="panduan" element={<StaffPanduan />} />
+        <Route path="ganti-pin" element={<ChangePin />} />
       </Route>
       
       {/* 4. Redirect jika URL tidak ditemukan */}
