@@ -210,7 +210,6 @@ export default function AdminRiwayat() {
                   <div className="flex justify-center gap-2">
                     <button type="button" disabled={receiptLoadingId !== null} onClick={() => showReceipt(item)} aria-label={`Lihat nota ${item.code}`} title={receiptLoadingId === item.id ? 'Memuat nota...' : 'Lihat nota'} className="flex items-center gap-1 rounded-lg border border-brand-maroon px-2 py-2 text-brand-maroon hover:bg-gray-100 disabled:opacity-50"><FileText size={15} /><span className="text-xs font-bold">Nota</span></button>
                     <button type="button" disabled={item.status === 'Dibatalkan'} onClick={() => { setCancelError(''); setPendingAction({ type: 'cancel', transaction: item }); }} aria-label={`Batalkan ${item.code}`} title="Batalkan transaksi" className="rounded-lg border border-brand-maroon p-2 text-brand-maroon hover:bg-[#FCEAE8] disabled:cursor-not-allowed disabled:opacity-40"><Ban size={15} /></button>
-                    <button type="button" disabled={item.status === 'Dibatalkan'} onClick={() => { setCancelError(''); setPendingAction({ type: 'delete', transaction: item }); }} aria-label={`Hapus ${item.code}`} title="Hapus transaksi" className="rounded-lg border border-red-300 p-2 text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={15} /></button>
                   </div>
                 </td>
               </tr>
