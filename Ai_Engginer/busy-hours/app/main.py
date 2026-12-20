@@ -24,7 +24,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .client import CafeApiError, CafeClient
 from .config import Settings, get_settings
 from .forecast import InsufficientDataError, InvalidRequestError
-from .gemini import GeminiApiError, GeminiClient
 from .models import DayForecast, WeekForecast
 from .service import ForecastService
 
@@ -48,16 +47,14 @@ def _fail(code: int, message: str, status: str = "fail") -> JSONResponse:
 def create_app(
     client: CafeClient | None = None,
     settings: Settings | None = None,
-    gemini_client: GeminiClient | None = None,
 ) -> FastAPI:
     cfg = settings or get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         cafe = client or CafeClient(cfg)
-        gemini = gemini_client or GeminiClient(cfg)
         app.state.settings = cfg
-        app.state.service = ForecastService(cafe, cfg, gemini)
+        app.state.service = ForecastService(cafe, cfg)
         if not cfg.promo_api_key:
             log.warning("PROMO_API_KEY kosong: API terbuka tanpa autentikasi.")
         try:
@@ -65,8 +62,6 @@ def create_app(
         finally:
             if client is None:
                 await cafe.aclose()
-            if gemini_client is None:
-                await gemini.aclose()
 
     app = FastAPI(
         title="API Prediksi Jam Ramai - Wadah Berkumpul",
@@ -104,10 +99,6 @@ def create_app(
     async def _cafe(_: Request, exc: CafeApiError):
         return _fail(exc.status_code, exc.message, "error")
 
-    @app.exception_handler(GeminiApiError)
-    async def _gemini(_: Request, exc: GeminiApiError):
-        return _fail(exc.status_code, exc.message, "error")
-
     @app.exception_handler(Exception)
     async def _unexpected(_: Request, exc: Exception):
         log.exception("Kesalahan tak terduga", exc_info=exc)
@@ -122,6 +113,11 @@ def create_app(
     def service(request: Request) -> ForecastService:
         return request.app.state.service
 
+    def validate_history_days(days: int) -> int:
+        if days not in (14, 60, 180):
+            raise HTTPException(status_code=400, detail="days harus bernilai 14, 60, atau 180.")
+        return days
+
     # ---------- rute ----------
     @app.get("/health", tags=["Sistem"])
     async def health():
@@ -133,29 +129,31 @@ def create_app(
     async def busy_hours(
         svc: ForecastService = Depends(service),
         target: date | None = Query(None, alias="date", description="Tanggal prediksi (YYYY-MM-DD, WITA). Bawaan: hari ini"),
-        weeks: int = Query(8, ge=1, le=26, description="Berapa minggu ke belakang yang dipakai"),
+        as_of: date | None = Query(None, description="Tanggal acuan untuk menentukan histori yang sudah tersedia"),
+        days: int = Query(14, description="Horizon histori (14, 60, atau 180 hari)"),
         metric: Literal["transactions", "cups", "sales"] = Query("transactions", description="Ukuran 'ramai'"),
         source: Literal["hourly", "transactions"] = Query("hourly", description="hourly = /dashboard/hourly (cepat); transactions = hitung dari daftar transaksi"),
         smooth: bool = Query(True, description="Ratakan antar-jam bertetangga"),
-        ai: bool = Query(False, description="Tambahkan insight opsional dari Gemini"),
     ):
-        data = await svc.forecast(target=target, weeks=weeks, metric=metric, source=source,
-                                  smooth=smooth, ai=ai)
+        days = validate_history_days(days)
+        weeks = max(1, days // 7)
+        data = await svc.forecast(target=target, as_of=as_of, weeks=weeks, metric=metric, source=source,
+                                  smooth=smooth)
         return {"status": "success", "data": data}
 
     @router.get("/week", response_model=WeekResponse, summary="Prediksi jam ramai beberapa hari berurutan")
     async def week(
         svc: ForecastService = Depends(service),
         start: date | None = Query(None, description="Tanggal mulai (YYYY-MM-DD, WITA). Bawaan: hari ini"),
+        as_of: date | None = Query(None, description="Tanggal acuan untuk menentukan histori yang sudah tersedia"),
         days: int = Query(7, ge=1, le=30),
         weeks: int = Query(8, ge=1, le=26),
         metric: Literal["transactions", "cups", "sales"] = Query("transactions"),
         source: Literal["hourly", "transactions"] = Query("hourly"),
         smooth: bool = Query(True),
-        ai: bool = Query(False, description="Tambahkan ringkasan opsional dari Gemini"),
     ):
-        data = await svc.forecast_week(start=start, days=days, weeks=weeks, metric=metric,
-                                       source=source, smooth=smooth, ai=ai)
+        data = await svc.forecast_week(start=start, as_of=as_of, days=days, weeks=weeks, metric=metric,
+                                       source=source, smooth=smooth)
         return {"status": "success", "data": data}
 
     app.include_router(router)

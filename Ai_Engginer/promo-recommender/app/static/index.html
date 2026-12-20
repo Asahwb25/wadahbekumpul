@@ -181,7 +181,7 @@
         <div class="split">
           <div class="field">
             <label for="days">Rentang hari</label>
-            <input id="days" type="number" min="1" max="60" value="14">
+            <select id="days"><option value="14" selected>14 hari terakhir</option><option value="60">2 bulan terakhir (60 hari)</option><option value="180">6 bulan terakhir (180 hari)</option></select>
           </div>
           <div class="field" id="top-field">
             <label for="top-n">Jumlah menu</label>
@@ -201,10 +201,16 @@
         <div class="field">
           <label for="source">Sumber data</label>
           <select id="source">
+            <option value="summary" selected>Ringkasan · Lebih cepat</option>
             <option value="detail">Detail transaksi · Akurat</option>
-            <option value="summary">Ringkasan · Lebih cepat</option>
           </select>
           <span class="field-hint">Detail transaksi bisa lebih lambat pada permintaan pertama.</span>
+        </div>
+
+        <div class="field">
+          <label for="as-of">Tanggal acuan (opsional)</label>
+          <input id="as-of" type="date">
+          <span class="field-hint">Kosongkan untuk memakai hari ini.</span>
         </div>
 
         <div class="field">
@@ -419,15 +425,13 @@
         event.preventDefault();
         const days = Number($("#days").value);
         const topN = Number($("#top-n").value);
-        if (!Number.isInteger(days) || days < 1 || days > 60) {
-          result.replaceChildren(element("div", "error-box", "Rentang hari harus berupa angka 1 sampai 60."));
-          return;
-        }
         if (endpoint === "recommendations" && (!Number.isInteger(topN) || topN < 1 || topN > 20)) {
           result.replaceChildren(element("div", "error-box", "Jumlah menu harus berupa angka 1 sampai 20."));
           return;
         }
         const params = new URLSearchParams({ days: String(days), source: $("#source").value });
+        const asOf = $("#as-of")?.value;
+        if (asOf) params.set("as_of", asOf);
         if (endpoint === "recommendations") {
           params.set("top_n", String(topN));
           params.set("mode", $("#mode").value);

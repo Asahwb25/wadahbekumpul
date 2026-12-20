@@ -85,6 +85,13 @@ def test_recommendations_end_to_end_and_cache():
         assert fake.detail_calls == 2          # detail transaksi di-cache
 
 
+def test_supported_history_days_query_is_accepted():
+    with TestClient(make_app(FakeCafe())) as c:
+        response = c.get("/api/v1/promos/recommendations", params={"days": 14})
+
+    assert response.status_code == 200, response.text
+
+
 def test_summary_source_matches_detail_ranking():
     with TestClient(make_app(FakeCafe())) as c:
         r = c.get("/api/v1/promos/sales-ranking", params={"days": 3, "source": "summary"})

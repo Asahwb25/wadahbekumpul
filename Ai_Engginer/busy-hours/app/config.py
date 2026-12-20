@@ -59,8 +59,6 @@ class Settings:
     cafe_admin_id: int | None = None
     cafe_admin_pin: str | None = None
     promo_api_key: str | None = None   # nama variabel dipertahankan agar seragam dengan API promo
-    gemini_api_key: str | None = None
-    gemini_model: str = "gemini-3.5-flash-lite"
     timezone: str = "Asia/Makassar"    # WITA, sesuai dokumentasi API kafe
     concurrency: int = 8
     http_timeout: float = 15.0
@@ -75,8 +73,6 @@ class Settings:
             cafe_admin_id=int(admin_id) if admin_id else None,
             cafe_admin_pin=os.getenv("CAFE_ADMIN_PIN") or None,
             promo_api_key=os.getenv("PROMO_API_KEY") or None,
-            gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-            gemini_model=os.getenv("GEMINI_MODEL") or cls.gemini_model,
             timezone=os.getenv("TIMEZONE", cls.timezone),
             concurrency=_int("CONCURRENCY", cls.concurrency),
             http_timeout=_float("HTTP_TIMEOUT", cls.http_timeout),

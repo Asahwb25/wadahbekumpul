@@ -125,8 +125,7 @@ def recommend(
     ranked = rank_by_slowest(menus, sales)
     if sum(s.units for _, s in ranked) == 0:
         return [], [], [
-            f"Tidak ada penjualan dalam {days} hari terakhir, jadi menu yang "
-            "paling lambat tidak bisa ditentukan."
+            f"Tidak ada data pada periode ini ({days} hari); penjualan nol tidak dapat disimpulkan."
         ]
 
     ref = reference_units([s.units for _, s in ranked])

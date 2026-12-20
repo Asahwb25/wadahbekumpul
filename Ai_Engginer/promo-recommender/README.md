@@ -41,15 +41,27 @@ disimpan selama tab browser terbuka.
 Header: `X-API-Key: <PROMO_API_KEY>`
 
 Parameter query:
-- `days` (1-60, bawaan 14) - rentang hari terakhir
+- `days` (14, 60, atau 180; bawaan 14) - rentang hari terakhir
+- `as_of` (YYYY-MM-DD, opsional; bawaan hari ini) - tanggal akhir periode
+- `source` (`summary` atau `detail`; bawaan `summary`)
 - `top_n` (1-20, bawaan 5) - jumlah menu
 - `mode` - `auto` (bawaan) | `nominal` | `percent`
 - `source` - `detail` (akurat, bawaan) | `summary` (cepat, perkiraan)
 - `exclude_categories` - kategori yang dikecualikan, pisahkan koma
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:8000/api/v1/promos/recommendations?days=14&top_n=5"
+curl -H "X-API-Key: $KEY" "http://localhost:8000/api/v1/promos/recommendations?days=14&as_of=2026-11-09&source=summary&top_n=5"
 ```
+
+Contoh periode (rentang inklusif, respons melaporkan `period.start`, `period.end`, dan `period.days`):
+
+| Pilihan | Contoh request | Contoh `period` response |
+|---|---|---|
+| 14 hari | `?days=14&as_of=2026-11-09&source=summary` | `{"start":"2026-10-27","end":"2026-11-09","days":14}` |
+| 2 bulan (60 hari) | `?days=60&as_of=2026-11-09&source=summary` | `{"start":"2026-09-11","end":"2026-11-09","days":60}` |
+| 6 bulan (180 hari) | `?days=180&as_of=2026-11-09&source=summary` | `{"start":"2026-05-14","end":"2026-11-09","days":180}` |
+
+Contoh bentuk respons penuh: `{"status":"success","data":{"period":{"start":"2026-10-27","end":"2026-11-09","days":14},"source":"summary","recommendations":[],"skipped":[],"warnings":["Tidak ada data pada periode ini (14 hari); penjualan nol tidak dapat disimpulkan."]}}`.
 
 ## Deploy (Docker)
 ```bash

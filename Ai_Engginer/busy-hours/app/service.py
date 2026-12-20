@@ -10,7 +10,6 @@ from zoneinfo import ZoneInfo
 from .client import CafeApiError, CafeClient
 from .config import Settings
 from .forecast import InvalidRequestError, InsufficientDataError, build_forecast, history_dates
-from .gemini import GeminiApiError, GeminiClient
 from .models import DayForecast, DayProfile, Metric, SkippedDay, Source, WeekForecast
 
 MAX_DAYS_AHEAD = 30
@@ -31,21 +30,11 @@ class ForecastService:
         self,
         client: CafeClient,
         settings: Settings,
-        gemini: GeminiClient | None = None,
     ) -> None:
         self._client = client
         self._s = settings
-        self._gemini = gemini
         self._tz = ZoneInfo(settings.timezone)
         self._cache: OrderedDict[tuple[date, str], tuple[float, DayProfile]] = OrderedDict()
-
-    def _require_gemini(self) -> GeminiClient:
-        if self._gemini is None or not self._gemini.is_configured:
-            raise GeminiApiError(
-                "Gemini belum dikonfigurasi. Tambahkan GEMINI_API_KEY di .env server.",
-                503,
-            )
-        return self._gemini
 
     # ---------- pengambilan data ----------
     def today(self) -> date:
@@ -108,23 +97,19 @@ class ForecastService:
             raise InvalidRequestError(f"Tanggal prediksi maksimal {MAX_DAYS_AHEAD} hari ke depan.")
 
     # ---------- API ----------
-    async def forecast(self, *, target: date | None, weeks: int, metric: Metric,
-                       source: Source, smooth: bool, ai: bool = False) -> DayForecast:
-        gemini = self._require_gemini() if ai else None
-        today = self.today()
+    async def forecast(self, *, target: date | None, as_of: date | None = None, weeks: int, metric: Metric,
+                       source: Source, smooth: bool) -> DayForecast:
+        today = as_of or self.today()
         target = target or today
         self._check_target(target, today)
         profiles = await self._profiles(history_dates(target, today, weeks), source, today)
         result = build_forecast(target, today, profiles, self._s.forecast, weeks=weeks,
                                 metric=metric, smooth=smooth, source=source)
-        if gemini:
-            result.ai_insight, result.ai_sources = await gemini.explain_day(result)
         return result
 
-    async def forecast_week(self, *, start: date | None, days: int, weeks: int, metric: Metric,
-                            source: Source, smooth: bool, ai: bool = False) -> WeekForecast:
-        gemini = self._require_gemini() if ai else None
-        today = self.today()
+    async def forecast_week(self, *, start: date | None, as_of: date | None = None, days: int, weeks: int, metric: Metric,
+                            source: Source, smooth: bool) -> WeekForecast:
+        today = as_of or self.today()
         start = start or today
         targets = [start + timedelta(days=i) for i in range(days)]
         for t in targets:
@@ -141,6 +126,4 @@ class ForecastService:
                 skipped.append(SkippedDay(target_date=t, reason=str(exc)))
         result = WeekForecast(start=start, days=days, metric=metric, source=source,
                               forecasts=forecasts, skipped=skipped)
-        if gemini:
-            result.ai_insight, result.ai_sources = await gemini.explain_week(result)
         return result

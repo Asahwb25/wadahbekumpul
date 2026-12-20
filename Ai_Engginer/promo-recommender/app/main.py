@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import secrets
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -96,6 +96,11 @@ def create_app(client: CafeClient | None = None, settings: Settings | None = Non
     def parse_categories(raw: str | None) -> set[str]:
         return {c.strip().lower() for c in (raw or "").split(",") if c.strip()}
 
+    def validate_history_days(days: int) -> int:
+        if days not in (14, 60, 180):
+            raise HTTPException(status_code=400, detail="days harus bernilai 14, 60, atau 180.")
+        return days
+
     # ---------- rute ----------
     @app.get("/health", tags=["Sistem"])
     async def health():
@@ -111,14 +116,16 @@ def create_app(client: CafeClient | None = None, settings: Settings | None = Non
                 summary="Rekomendasi promo untuk menu paling sedikit terjual")
     async def get_recommendations(
         svc: PromoService = Depends(service),
-        days: int = Query(14, ge=1, le=60, description="Rentang hari terakhir (WITA), termasuk hari ini"),
+        days: int = Query(14, description="14 hari, 60 hari, atau 180 hari"),
+        as_of: date | None = Query(None, description="Tanggal acuan YYYY-MM-DD; bawaan hari ini"),
         top_n: int = Query(5, ge=1, le=20, description="Jumlah menu yang direkomendasikan"),
         mode: Literal["auto", "nominal", "percent"] = Query("auto", description="Jenis diskon"),
-        source: Literal["detail", "summary"] = Query("detail", description="detail = akurat, summary = cepat (perkiraan)"),
+        source: Literal["detail", "summary"] = Query("summary", description="summary = cepat; detail = panggilan per transaksi"),
         exclude_categories: str | None = Query(None, description="Kategori yang dikecualikan, pisahkan koma"),
     ):
+        days = validate_history_days(days)
         report = await svc.recommendations(
-            days=days, top_n=top_n, mode=mode, source=source,
+            days=days, as_of=as_of, top_n=top_n, mode=mode, source=source,
             exclude_categories=parse_categories(exclude_categories),
         )
         return {"status": "success", "data": report}
@@ -127,12 +134,14 @@ def create_app(client: CafeClient | None = None, settings: Settings | None = Non
                 summary="Peringkat penjualan menu (terlambat -> terlaris)")
     async def get_sales_ranking(
         svc: PromoService = Depends(service),
-        days: int = Query(14, ge=1, le=60),
-        source: Literal["detail", "summary"] = Query("detail"),
+        days: int = Query(14),
+        as_of: date | None = Query(None),
+        source: Literal["detail", "summary"] = Query("summary"),
         exclude_categories: str | None = Query(None),
     ):
+        days = validate_history_days(days)
         report = await svc.sales_ranking(
-            days=days, source=source, exclude_categories=parse_categories(exclude_categories)
+            days=days, as_of=as_of, source=source, exclude_categories=parse_categories(exclude_categories)
         )
         return {"status": "success", "data": report}
 

@@ -55,20 +55,10 @@ class FakeCafe:
         return httpx.Response(404, json={"status": "fail", "message": "tidak ditemukan"})
 
 
-def make_app(fake: FakeCafe, gemini_client=None, **overrides):
+def make_app(fake: FakeCafe, **overrides):
     settings = Settings(cafe_admin_id=1, cafe_admin_pin="1234", **overrides)
     http = httpx.AsyncClient(transport=httpx.MockTransport(fake.handler), base_url="https://cafe.test/api/v1/")
-    return create_app(CafeClient(settings, http), settings, gemini_client)
-
-
-class FakeGemini:
-    is_configured = True
-
-    async def explain_day(self, forecast):
-        return "Puncak diperkirakan pada jam 20.00.", []
-
-    async def explain_week(self, forecast):
-        return "Pola puncak mingguan relatif konsisten.", []
+    return create_app(CafeClient(settings, http), settings)
 
 
 def next_weekday(weekday: int):
@@ -84,8 +74,8 @@ def test_dashboard_and_assets_are_served():
         script = c.get("/ui/app.js")
         style = c.get("/ui/style.css")
 
-    assert page.status_code == 200 and "Insight Gemini + hari libur" in page.text
-    assert script.status_code == 200 and "params.set('ai','true')" in script.text
+    assert page.status_code == 200 and "Insight Gemini" not in page.text
+    assert script.status_code == 200 and "params.set('ai','true')" not in script.text
     assert "function heatmap(forecasts,metric)" in script.text
     assert "?v=heatmap-1" in page.text
     assert "Asia/Makassar" in script.text
@@ -111,37 +101,11 @@ def test_busy_hours_end_to_end_and_cache():
         assert fake.hourly_calls == 8          # hari lampau di-cache
 
 
-def test_gemini_insight_is_opt_in_and_added_to_daily_forecast():
-    fake = FakeCafe()
-    saturday = next_weekday(5)
-    with TestClient(make_app(fake, gemini_client=FakeGemini())) as c:
-        r = c.get(
-            "/api/v1/forecast/busy-hours",
-            params={"date": saturday.isoformat(), "ai": "true"},
-        )
+def test_supported_history_days_query_is_accepted():
+    with TestClient(make_app(FakeCafe())) as c:
+        response = c.get("/api/v1/forecast/busy-hours", params={"days": 14})
 
-    assert r.status_code == 200, r.text
-    assert r.json()["data"]["ai_insight"] == "Puncak diperkirakan pada jam 20.00."
-
-
-def test_gemini_insight_requires_server_key_before_fetching_data():
-    fake = FakeCafe()
-    with TestClient(make_app(fake)) as c:
-        r = c.get("/api/v1/forecast/busy-hours", params={"ai": "true"})
-
-    assert r.status_code == 503
-    assert "GEMINI_API_KEY" in r.json()["message"]
-    assert fake.hourly_calls == 0
-
-
-def test_gemini_week_insight_is_returned_separately_from_daily_forecasts():
-    with TestClient(make_app(FakeCafe(), gemini_client=FakeGemini())) as c:
-        r = c.get("/api/v1/forecast/week", params={"days": 3, "weeks": 4, "ai": "true"})
-
-    assert r.status_code == 200, r.text
-    data = r.json()["data"]
-    assert data["ai_insight"] == "Pola puncak mingguan relatif konsisten."
-    assert all(day["ai_insight"] is None for day in data["forecasts"])
+    assert response.status_code == 200, response.text
 
 
 def test_default_date_is_today_and_today_is_not_used_as_history():

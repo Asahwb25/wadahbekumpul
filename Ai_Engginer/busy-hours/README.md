@@ -22,24 +22,6 @@ Rata-rata musiman berbobot (detail di docstring `app/forecast.py`):
 7. **Level** relatif terhadap rata-rata jam buka hari itu: `sepi` (<0,6x), `normal`,
    `ramai` (>=1,2x), `sangat_ramai` (>=1,6x). Jam ramai berurutan digabung jadi `busy_windows`.
 
-### Insight opsional dengan Gemini
-Prediksi angka tetap dihitung oleh model statistik lokal. Jika `ai=true` dipilih,
-Gemini membuat penjelasan dengan memeriksa hari libur nasional, hari raya, dan cuti
-bersama resmi Indonesia melalui Google Search grounding. Referensi yang ditemukan
-ditampilkan bersama insight. Gemini tidak mengubah angka chart; faktor libur disajikan
-sebagai konteks kualitatif, bukan estimasi numerik yang terverifikasi. Data transaksi
-mentah tidak dikirim.
-
-1. Buat API key di [Google AI Studio](https://aistudio.google.com/apikey).
-2. Atur `GEMINI_API_KEY` di `.env` server. Opsional: ubah `GEMINI_MODEL`
-   (bawaan `gemini-3.5-flash-lite`; nama model dinormalisasi ke format API).
-3. Centang **Insight dengan Gemini** di dashboard, atau tambahkan `ai=true` ke endpoint.
-
-Simpan key hanya di server; jangan masukkan ke browser atau commit ke repository.
-Fitur ini opt-in dan memakai Google Search grounding, sehingga dapat memakai kuota/
-biaya Google. Jika key belum diatur atau Gemini gagal, API mengembalikan pesan error
-yang jelas.
-
 ### Akurasi (uji mundur otomatis)
 Tiap minggu lampau diprediksi memakai minggu-minggu sebelumnya, lalu dibandingkan dengan
 kenyataan. Hasilnya ada di field `accuracy`:
@@ -63,16 +45,18 @@ Header: `X-API-Key: <PROMO_API_KEY>`
 
 Parameter query:
 - `date` / `start` - tanggal (YYYY-MM-DD, WITA), bawaan hari ini, maksimal 30 hari ke depan
+- `as_of` - batas tanggal histori (YYYY-MM-DD), bawaan hari ini; hari sesudahnya tidak dihitung kosong/tutup
 - `days` (hanya `/week`, 1-30, bawaan 7)
 - `weeks` (1-26, bawaan 8) - berapa minggu ke belakang
 - `metric` - `transactions` (bawaan) | `cups` | `sales`
 - `source` - `hourly` (bawaan) | `transactions`
 - `smooth` - `true` (bawaan) | `false`
-- `ai` - `true` untuk meminta insight opsional dari Gemini (bawaan `false`)
 
 ```bash
-curl -H "X-API-Key: $KEY" "http://localhost:8000/api/v1/forecast/busy-hours?date=2026-12-12"
+curl -H "X-API-Key: $KEY" "http://localhost:8000/api/v1/forecast/busy-hours?date=2026-11-09&as_of=2026-11-09"
 ```
+
+Contoh request/response singkat: `GET /api/v1/forecast/busy-hours?date=2026-11-09&as_of=2026-11-09` menghasilkan `{"status":"success","data":{"target_date":"2026-11-09","data_quality":{"weeks_requested":8,"weeks_used":4,"history_dates":["2026-10-12","2026-10-19","2026-10-26","2026-11-02"]}}}` (field lainnya dipersingkat).
 
 Contoh potongan respons:
 ```json
@@ -87,7 +71,7 @@ Contoh potongan respons:
   "accuracy":{"folds":5,"wape":0.386,"baseline_wape":0.416,"peak_hit_rate":1.0}}}
 ```
 Respons error: `{"status":"fail"|"error","message":"..."}` (400 input salah, 401 API key,
-422 histori belum cukup, 502/503 masalah API kafe atau Gemini).
+422 histori belum cukup, 502/503 masalah API kafe).
 
 ## Menjalankan lokal
 ```bash

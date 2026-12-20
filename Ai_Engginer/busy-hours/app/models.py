@@ -79,11 +79,6 @@ class Accuracy(BaseModel):
     peak_hit_rate: float        # seberapa sering jam puncak tertebak (toleransi +-1 jam)
 
 
-class InsightSource(BaseModel):
-    title: str
-    url: str
-
-
 class DayForecast(BaseModel):
     target_date: date
     weekday: str
@@ -96,8 +91,6 @@ class DayForecast(BaseModel):
     data_quality: DataQuality
     accuracy: Accuracy | None
     warnings: list[str]
-    ai_insight: str | None = None
-    ai_sources: list[InsightSource] = Field(default_factory=list)
 
 
 class SkippedDay(BaseModel):
@@ -112,5 +105,3 @@ class WeekForecast(BaseModel):
     source: Source
     forecasts: list[DayForecast]
     skipped: list[SkippedDay]
-    ai_insight: str | None = None
-    ai_sources: list[InsightSource] = Field(default_factory=list)
