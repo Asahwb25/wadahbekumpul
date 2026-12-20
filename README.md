@@ -112,7 +112,6 @@ Halaman ini berfungsi sebagai arsip rekapitulasi penutupan kas untuk meninjau ke
 ![Halaman Beranda](images/laporan1.png)
 ![Halaman Beranda](images/laporan2.png)
 ![Halaman Beranda](images/laporan3.png)
-
 Halaman ini merupakan pusat analitik keuangan dan operasional yang membantu admin memantau performa Wadah Berkumpul secara bulanan maupun harian. Di bagian atas ditampilkan ringkasan penjualan bersih, laba kotor, pengeluaran di luar HPP, dan laba rugi, diikuti visualisasi margin per menu serta peta pola jam ramai transaksi
 Bagian lanjutan dari halaman laporan ini menyajikan proyeksi jumlah gelas dan transaksi untuk 7 hari ke depan berdasarkan model analitik historis. Selain itu, tersedia fitur prediksi jam ramai dengan opsi peralihan antara layanan AI dan model data science untuk membantu perencanaan shift serta stok.
 Bagian bawah halaman laporan ini menampilkan grafik tren omzet harian agar admin dapat membaca fluktuasi pendapatan dari waktu ke waktu. Di bawahnya terdapat rekomendasi promo berbasis AI yang mengidentifikasi menu paling lambat laku dalam rentang waktu tertentu sebagai bahan pertimbangan diskon tanpa menerapkannya secara otomatis.
@@ -133,7 +132,6 @@ Halaman ini merupakan pusat panduan operasional yang disusun khusus untuk memban
 **Role Staff**
 
 1. **Beranda**
-
 ![Halaman Beranda](images/berandastaff.png)
 Halaman ini merupakan dashboard awal untuk staf kasir yang merangkum performa kerja pribadi pada hari tersebut. Di dalamnya ditampilkan penjualan harian, jumlah cup terjual, informasi shift aktif, tombol pintasan ke fitur utama seperti kasir, sewa PlayBox, dan pengeluaran, serta daftar transaksi terakhir staf
 
