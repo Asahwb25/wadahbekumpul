@@ -55,6 +55,7 @@ Selain akses staff, tersedia juga pilihan **Login sebagai Admin** yang memungkin
 Halaman ini merupakan lapisan verifikasi keamanan yang muncul saat pengguna memilih akses khusus Admin atau Owner. Pengguna diminta memasukkan PIN admin untuk memastikan hanya pihak berwenang yang dapat membuka fitur pengelolaan sistem. Jika batal atau tidak memiliki akses, pengguna dapat menutup modal ini dan kembali ke alur pemilihan akun awal.
 
 **Role Admin**
+
 1.**Beranda/Dashboard**
 ![Halaman Beranda](images/Dashboard.png)
 
@@ -101,6 +102,7 @@ Halaman ini berfungsi sebagai arsip rekapitulasi penutupan kas harian untuk meng
 ![Halaman Beranda](images/laporan1.png)
 ![Halaman Beranda](images/laporan2.png)
 ![Halaman Beranda](images/laporan3.png)
+
 Halaman ini merupakan pusat analitik keuangan dan operasional yang membantu admin memantau performa Wadah Berkumpul secara bulanan maupun harian. Di bagian atas ditampilkan ringkasan penjualan bersih, laba kotor, pengeluaran di luar HPP, dan laba rugi, diikuti visualisasi margin per menu serta peta pola jam ramai transaksi
 Bagian lanjutan dari halaman laporan ini menyajikan proyeksi jumlah gelas dan transaksi untuk 7 hari ke depan berdasarkan model analitik historis. Selain itu, tersedia fitur prediksi jam ramai dengan opsi peralihan antara layanan AI dan model data science untuk membantu perencanaan shift serta stok.
 Bagian bawah halaman laporan ini menampilkan grafik tren omzet harian agar admin dapat membaca fluktuasi pendapatan dari waktu ke waktu. Di bawahnya terdapat rekomendasi promo berbasis AI yang mengidentifikasi menu paling lambat laku dalam rentang waktu tertentu sebagai bahan pertimbangan diskon tanpa menerapkannya secara otomatis.
@@ -108,7 +110,29 @@ Bagian bawah halaman laporan ini menampilkan grafik tren omzet harian agar admin
 18. **Halaman Kelola Staff**
 ![Halaman Beranda](images/kelolastaff.png)
 Halaman ini digunakan oleh admin untuk mengelola data akun staf yang terdaftar di sistem, mulai dari menambah staf baru, mengubah informasi, hingga mengaktifkan atau menonaktifkan akses. Admin dapat mengatur nama, PIN login, serta pembagian shift, sementara staf yang berstatus aktif akan otomatis muncul di layar pemilihan peran saat aplikasi dibuka.
+
 19. **Halaman Tarif Playbox**
+
 20. **Halaman Panduan**
 ![Halaman Beranda](images/panduanadmin.png)
 Halaman ini merupakan pusat panduan operasional yang disusun khusus untuk membantu admin memahami alur kerja Wadah Berkumpul dari buka hingga tutup. Di dalamnya terdapat rincian langkah per tahap yang dapat dibuka sesuai kebutuhan, dilengkapi ringkasan urutan operasional harian serta pintasan ke halaman yang paling sering digunakan.
+
+
+**Role Staff**
+
+1. **Beranda**
+
+![Halaman Beranda](images/berandastaff.png)
+Halaman ini merupakan dashboard awal untuk staf kasir yang merangkum performa kerja pribadi pada hari tersebut. Di dalamnya ditampilkan penjualan harian, jumlah cup terjual, informasi shift aktif, tombol pintasan ke fitur utama seperti kasir, sewa PlayBox, dan pengeluaran, serta daftar transaksi terakhir staf
+2. **Kasir**
+![Halaman Beranda](images/kasirstaff.png)
+3. **Riwayat Saya**
+4. **Sewa Playbox**
+5. **Pengeluaran**
+Halaman ini merupakan tampilan pencatatan pengeluaran yang disesuaikan untuk staf kasir dengan formulir input yang sama seperti versi admin. Perbedaannya terletak pada pembatasan ringkasan di sisi kanan, yang hanya menampilkan pengeluaran pribadi staf yang sedang login tanpa memperlihatkan akumulasi pengeluaran keseluruhan toko.
+6. **Riwayat Pengeluaran**
+Halaman ini menampilkan daftar historis pengeluaran yang dicatat secara pribadi oleh staf yang sedang login. Pengguna dapat menyaring catatan berdasarkan rentang tanggal, kategori, atau kata kunci, memeriksa rincian bahan maupun alasan pembatalan, serta membatalkan entri tertentu sesuai kebutuhan.
+7. **Stok Bahan**
+8. **Panduan Staff**
+![Halaman Beranda](images/panduankasir.png)
+Halaman ini merupakan panduan praktis bagi staf kasir untuk menjalankan tugas harian secara konsisten. Isinya merangkum langkah pencatatan transaksi, penyewaan, hingga pengeluaran, sekaligus memberi penanda khusus pada fitur yang hanya dapat diakses oleh admin agar pembagian peran tetap jelas.
