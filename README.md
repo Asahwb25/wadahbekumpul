@@ -69,6 +69,8 @@ Halaman ini merupakan ringkasan utama untuk admin yang menampilkan gambaran penj
 Halaman ini digunakan untuk menelusuri dan memantau seluruh transaksi penjualan yang telah tercatat di sistem. Pengguna dapat melihat ringkasan penjualan berhasil maupun yang dibatalkan, menyaring data berdasarkan tanggal, status, atau kata kunci, serta membuka nota atau menghapus catatan transaksi sesuai kebutuhan.
 
 6. **Halaman Sewa Playbox**
+<img width="950" height="435" alt="image" src="https://github.com/user-attachments/assets/55870978-7689-4186-8564-9e93496eb8db" />
+
 
 7. **Halaman Riwayat Playbox**
 ![Halaman riwayatplaybox](images/riwayatplaybox.png)
