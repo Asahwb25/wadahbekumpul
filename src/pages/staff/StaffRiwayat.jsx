@@ -242,7 +242,6 @@ export default function AdminRiwayat() {
               <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-2">
                 <button type="button" disabled={receiptLoadingId !== null} onClick={() => showReceipt(item)} className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon px-3 text-xs font-bold text-brand-maroon disabled:opacity-50"><FileText size={15} />Nota</button>
                 <button type="button" disabled={item.status === 'Dibatalkan'} onClick={() => { setCancelError(''); setPendingAction({ type: 'cancel', transaction: item }); }} aria-label={`Batalkan ${item.code}`} className="flex min-h-10 items-center gap-1 rounded-lg border border-brand-maroon px-3 text-xs font-bold text-brand-maroon disabled:opacity-40"><Ban size={15} />Batalkan</button>
-                <button type="button" disabled={item.status === 'Dibatalkan'} onClick={() => { setCancelError(''); setPendingAction({ type: 'delete', transaction: item }); }} aria-label={`Hapus ${item.code}`} className="flex min-h-10 items-center gap-1 rounded-lg border border-red-300 px-3 text-xs font-bold text-red-600 disabled:opacity-40"><Trash2 size={15} />Hapus</button>
               </div>
             </MobileDataCard>
           ))}
