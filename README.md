@@ -124,18 +124,25 @@ Halaman ini merupakan pusat panduan operasional yang disusun khusus untuk memban
 
 ![Halaman Beranda](images/berandastaff.png)
 Halaman ini merupakan dashboard awal untuk staf kasir yang merangkum performa kerja pribadi pada hari tersebut. Di dalamnya ditampilkan penjualan harian, jumlah cup terjual, informasi shift aktif, tombol pintasan ke fitur utama seperti kasir, sewa PlayBox, dan pengeluaran, serta daftar transaksi terakhir staf
+
 2. **Kasir**
 ![Halaman Beranda](images/kasirstaff.png)
 
 3. **Riwayat Saya**
+![Halaman Beranda](images/riwayattransaksikasir.png)
 
 4. **Sewa Playbox**
 
 5. **Pengeluaran**
+![Halaman Beranda](images/pengeluarankasir.png)
 Halaman ini merupakan tampilan pencatatan pengeluaran yang disesuaikan untuk staf kasir dengan formulir input yang sama seperti versi admin. Perbedaannya terletak pada pembatasan ringkasan di sisi kanan, yang hanya menampilkan pengeluaran pribadi staf yang sedang login tanpa memperlihatkan akumulasi pengeluaran keseluruhan toko.
+
 6. **Riwayat Pengeluaran**
+![Halaman Beranda](images/riwayatpengeluarankasir.png)
 Halaman ini menampilkan daftar historis pengeluaran yang dicatat secara pribadi oleh staf yang sedang login. Pengguna dapat menyaring catatan berdasarkan rentang tanggal, kategori, atau kata kunci, memeriksa rincian bahan maupun alasan pembatalan, serta membatalkan entri tertentu sesuai kebutuhan.
+
 7. **Stok Bahan**
+
 8. **Panduan Staff**
 ![Halaman Beranda](images/panduankasir.png)
 Halaman ini merupakan panduan praktis bagi staf kasir untuk menjalankan tugas harian secara konsisten. Isinya merangkum langkah pencatatan transaksi, penyewaan, hingga pengeluaran, sekaligus memberi penanda khusus pada fitur yang hanya dapat diakses oleh admin agar pembagian peran tetap jelas.
