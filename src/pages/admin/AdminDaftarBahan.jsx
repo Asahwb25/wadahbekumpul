@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import Modal from '../../components/Modal';
 import MobileDataCard from '../../components/MobileDataCard';
 import PageHeader from '../../components/PageHeader';
 import Pagination from '../../components/Pagination';
@@ -32,6 +33,9 @@ export default function AdminDaftarBahan() {
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingIngredient, setDeletingIngredient] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [modalError, setModalError] = useState('');
 
   const loadIngredients = async () => {
     try {
@@ -137,17 +141,34 @@ export default function AdminDaftarBahan() {
     }
   };
 
-  const removeIngredient = async (item) => {
-    if (!window.confirm(`Nonaktifkan ${item.name}? Bahan tidak akan muncul saat membuat resep.`)) return;
+  const askRemove = (item) => {
+    setModalError('');
+    setDeletingIngredient(item);
+  };
+
+  const closeRemove = () => {
+    if (deleting) return;
+    setDeletingIngredient(null);
+    setModalError('');
+  };
+
+  const confirmRemove = async () => {
+    if (!deletingIngredient || deleting) return;
+    const item = deletingIngredient;
+    setDeleting(true);
+    setModalError('');
     setError('');
     setMessage('');
     try {
       await api(`/ingredients/${item.id}`, { method: 'PATCH', body: { is_active: false } });
+      setDeletingIngredient(null);
       if (!await loadIngredients()) return;
       if (editing === item.id) resetForm();
       setMessage(`${item.name} berhasil dinonaktifkan.`);
     } catch (err) {
-      setError(err.message);
+      setModalError(err.message);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -204,7 +225,7 @@ export default function AdminDaftarBahan() {
                     <td className="py-4 font-mono text-sm text-brand-maroon">{item.unit_price == null ? '-' : `${money(item.unit_price)} / ${item.unit}`}</td>
                     <td className="py-4"><div className="flex justify-end gap-1">
                       <button type="button" onClick={() => startEdit(item)} aria-label={`Edit ${item.name}`} className="rounded-lg p-2 text-gray-500 hover:bg-[#FCEAE8] hover:text-brand-orange"><Pencil size={16} /></button>
-                      <button type="button" onClick={() => removeIngredient(item)} aria-label={`Hapus ${item.name}`} className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
+                      <button type="button" onClick={() => askRemove(item)} aria-label={`Hapus ${item.name}`} className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
                     </div></td>
                   </tr>
                 ))}
@@ -224,7 +245,7 @@ export default function AdminDaftarBahan() {
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <button type="button" onClick={() => startEdit(item)} aria-label={`Edit ${item.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-[#FCEAE8]"><Pencil size={16} /></button>
-                    <button type="button" onClick={() => removeIngredient(item)} aria-label={`Hapus ${item.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50"><Trash2 size={16} /></button>
+                    <button type="button" onClick={() => askRemove(item)} aria-label={`Hapus ${item.name}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 active:bg-red-50"><Trash2 size={16} /></button>
                   </div>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
@@ -241,6 +262,20 @@ export default function AdminDaftarBahan() {
           <Pagination {...pagination} itemLabel="bahan" />
         </section>
       </div>
+
+      {deletingIngredient && (
+        <Modal
+          title="Nonaktifkan bahan?"
+          description={`${deletingIngredient.name} tidak akan muncul lagi saat membuat resep.`}
+          onClose={closeRemove}
+        >
+          {modalError && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">{modalError}</p>}
+          <div className="flex justify-end gap-3">
+            <button type="button" onClick={closeRemove} disabled={deleting} className="rounded-xl border-2 border-brand-maroon bg-white px-4 py-2.5 text-sm font-bold text-brand-maroon disabled:opacity-50">Batal</button>
+            <button type="button" disabled={deleting} onClick={confirmRemove} className="rounded-xl border-2 border-red-700 bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{deleting ? 'Menonaktifkan...' : 'Nonaktifkan bahan'}</button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
