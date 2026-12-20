@@ -50,7 +50,7 @@ Halaman ini merupakan halaman awal aplikasi yang digunakan untuk proses autentik
 Selain akses staff, tersedia juga pilihan **Login sebagai Admin** yang memungkinkan admin masuk menggunakan hak akses khusus untuk mengelola aplikasi.
 
 **Halaman Input Password**
-![Halaman Login](images/masukadmin.png)
+![Halaman Input](main/images/masuk%20admin.png)
 Halaman ini merupakan lapisan verifikasi keamanan yang muncul saat pengguna memilih akses khusus Admin atau Owner. Pengguna diminta memasukkan PIN admin untuk memastikan hanya pihak berwenang yang dapat membuka fitur pengelolaan sistem. Jika batal atau tidak memiliki akses, pengguna dapat menutup modal ini dan kembali ke alur pemilihan akun awal.
 
 **Role Admin**
