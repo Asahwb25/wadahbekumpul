@@ -1,0 +1,12 @@
+indikator,hasil_notebook,pembanding,sumber_pembanding,cocok
+Total struk (termasuk pengembalian),906,906,Ringkasan Eksekutif: 906 struk,True
+Struk pengembalian,9,9,Ringkasan Eksekutif: 9 pengembalian,True
+Omzet bersih (Rp),23637737,23637737,README_Gabungan: Rp23.637.737,True
+Hari beroperasi (tanggal struk),59,59,Log_Anomali: 59 hari beroperasi,True
+Tanggal dengan omzet harian berbeda dari Harian_Bersih,0,0,Harian_Bersih kolom X,True
+Tanggal dengan jumlah struk berbeda dari Harian_Bersih,0,0,Harian_Bersih kolom J,True
+Total item (pecahan rincian) vs kolom Jumlah Item,1728,1728,Data Struk kolom Jumlah Item,True
+Jam sewa PlayBox (bersih),24,24,PlayBox_Bersih kolom durasi_jam,True
+Total data impor DB + selisih harga khusus (Rp),23637737,23637737,Omzet bersih notebook (sama dengan workbook),True
+Menu dengan HPP sama dengan catatan owner,12,12,Record owner: hpp galang / HPP Menu,True
+Total pengeluaran September (Rp),8636400,8636400,Record owner: baris Total di sheet Pengeluaran,True

@@ -1,0 +1,37 @@
+kelompok,pemeriksaan,lolos,detail
+Konsistensi pipeline,wadah/olah_data.py menghasilkan dashboard/main_data.csv yang sama,True,"1430 vs 1430 baris, 0 sel berbeda"
+Konsistensi pipeline,wadah/olah_data.py menghasilkan dashboard/struk_data.csv yang sama,True,"906 vs 906 baris, 0 sel berbeda"
+Konsistensi pipeline,HPP dan margin menu sama dengan dashboard/menu_hpp.csv,True,"22 vs 22 baris, 0 sel berbeda"
+Konsistensi pipeline,Grid jam sama dengan data_untuk_tim/dataset_jam_ramai.csv,True,"1020 vs 1020 baris, 0 sel berbeda"
+Validitas data,Nomor struk unik,True,0 duplikat
+Validitas data,Tidak ada nilai kosong di kolom penting,True,
+Validitas data,Qty positif dan omzet tidak negatif pada penjualan,True,
+Validitas data,Pengembalian bernilai negatif,True,
+Validitas data,Jam di rentang 0-23,True,
+Validitas data,Metode bayar hanya Tunai/QRIS,True,"['QRIS', 'Tunai']"
+Validitas data,"Shift konsisten dengan jam (Pagi 09.00-17.59, Sore 18.00-01.59)",True,
+Validitas data,Total item per struk = nominal struk,True,
+Validitas data,"Gelas = qty bersih untuk minuman, 0 untuk lainnya",True,
+Validitas data,Margin = (harga - HPP) / harga,True,
+Validitas data,Omzet bersih = angka resmi POS Rp23.637.737,True,Rp23.637.737
+Konsistensi antar file,transaksi_item_bersih.csv = dashboard/main_data.csv,True,"1430 vs 1430 baris, 0 sel berbeda"
+Konsistensi antar file,ringkasan_harian.csv: total omzet = total item,True,
+Konsistensi antar file,ringkasan_harian.csv: 71 hari operasional (31 Agu-9 Nov) dan 60 hari beroperasi,True,"71 tanggal, 60 beroperasi"
+Konsistensi antar file,Omzet per tanggal struk = rekap harian POS (Harian_Bersih),True,0 tanggal berbeda
+Konsistensi antar file,Hari operasional hanya menggeser transaksi 00.01-05.59 ke malam sebelumnya,True,
+Konsistensi antar file,Impor database: SELESAI + PlayBox + selisih harga khusus Rp15.000 = omzet,True,Rp23.622.737
+Konsistensi antar file,Impor database: setiap item punya transaksi induk,True,
+Konsistensi antar file,rekomendasi_promo.csv: kuadran sesuai batas median,True,
+Konsistensi antar file,hasil_cek_angka.csv dari notebook: semua indikator cocok,True,11 dari 11 cocok
+Data model,Fitur hanya memakai data sebelum tanggal yang diprediksi (8 tanggal diuji ulang),True,selisih maksimum 0.0e+00
+Data model,Semua tanggal latih lebih awal dari tanggal uji,True,"latih s.d. 19 Oct, uji mulai 20 Oct"
+Data model,Tidak ada tanggal yang muncul di latih dan uji sekaligus,True,
+Data model,dataset_jam_ramai_fitur.csv sama dengan hasil hitung ulang,True,"1020 vs 1020 baris, 0 sel berbeda"
+Data model,"Prediksi: 7 hari x 17 jam x 2 skenario, tanpa nilai negatif",True,238 baris
+Catatan kualitas pencatatan,Periode data (hari operasional),True,31-08-2026 s.d. 09-11-2026 (71 hari)
+Catatan kualitas pencatatan,Hari tanpa transaksi,True,11
+Catatan kualitas pencatatan,Hari pesanan digabung (> 3 item/struk),True,12
+Catatan kualitas pencatatan,Struk berjam tepat 00:00 (jam diragukan),True,11
+Catatan kualitas pencatatan,Struk pengembalian dana,True,9
+Catatan kualitas pencatatan,Struk sangat besar (> Rp500.000),True,1
+Catatan kualitas pencatatan,Item tanpa HPP lengkap,True,13

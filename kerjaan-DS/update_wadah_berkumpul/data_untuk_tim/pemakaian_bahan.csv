@@ -1,0 +1,25 @@
+id_bahan,nama_bahan,satuan_pakai,total_pakai,total_biaya_rp,jumlah_tampil,satuan_tampil,rata2_per_hari_beroperasi,porsi_biaya_pct
+B01,Biji kopi,gram,20952,4085640.0,20.952,kg,0.349,28.406
+B02,Susu UHT,ml,141400,3110800.0,141.4,liter,2.357,21.628
+B04,Gelas cup 14 oz + tutup,pcs,1499,2098600.0,1499.0,pcs,24.983,14.591
+B06,Krimer bubuk,gram,21215,891030.0,21.215,kg,0.354,6.195
+B07,Susu evaporasi,ml,16240,761656.0,16.24,liter,0.271,5.296
+B03,Gula aren,gram,9580,651440.0,9.58,kg,0.16,4.529
+B09,Caramel sauce,ml,3252,439020.0,3.252,liter,0.054,3.052
+B22,Cookies (titipan),pcs,47,305500.0,47.0,pcs,0.783,2.124
+B23,Kacang (titipan),pcs,76,304000.0,76.0,pcs,1.267,2.114
+B12,Sirup pandan,ml,2970,297000.0,2.97,liter,0.05,2.065
+B15,Bubuk cokelat,gram,2355,235500.0,2.355,kg,0.039,1.637
+B16,Bubuk matcha,gram,1530,201960.0,1.53,kg,0.026,1.404
+B11,Sirup vanila,ml,1815,181500.0,1.815,liter,0.03,1.262
+B24,Tempe (titipan),pcs,43,172000.0,43.0,pcs,0.717,1.196
+B08,Susu kental manis,ml,5305,171351.5,5.305,liter,0.088,1.191
+B10,Sirup caramel,ml,1355,135500.0,1.355,liter,0.023,0.942
+B05,Sedotan,pcs,1499,74950.0,1499.0,pcs,24.983,0.521
+B13,Sirup peach,ml,725,72500.0,0.725,liter,0.012,0.504
+B14,Bubuk red velvet,gram,795,68370.0,0.795,kg,0.013,0.475
+B19,Sirup pisang,ml,360,36000.0,0.36,liter,0.006,0.25
+B18,Sunquick,ml,250,33640.0,0.25,liter,0.004,0.234
+B20,Sirup butterscotch,ml,330,33000.0,0.33,liter,0.006,0.229
+B17,Sprite,ml,1300,14820.0,1.3,liter,0.022,0.103
+B21,Air mineral,ml,6900,7263.158,6.9,liter,0.115,0.05

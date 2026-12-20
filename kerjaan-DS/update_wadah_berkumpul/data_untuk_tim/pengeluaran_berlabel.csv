@@ -1,0 +1,71 @@
+tanggal,keterangan,qty_teks,jumlah_rp,kategori,masuk_hpp,dibayar_oleh
+2026-09-01,Gelas cup 14 OZ + Sippy LID,1,45000,Bahan baku,True,Galang
+2026-09-01,Pandan Syrup,1,100000,Bahan baku,True,Galang
+2026-09-01,Creamer,1,42000,Bahan baku,True,Galang
+2026-09-01,Bobaking Caramel Sauce,1,135000,Bahan baku,True,Galang
+2026-09-01,Roccia Vanilla,1,76000,Bahan baku,True,Galang
+2026-09-01,Roccia Caramel,12,912000,Bahan baku,True,Galang
+2026-09-01,Sunquick,1,92000,Bahan baku,True,Galang
+2026-09-01,Banana,1,76000,Bahan baku,True,Galang
+2026-09-01,Chocolate Base,1,100000,Bahan baku,True,Galang
+2026-09-01,Matcha,1,96000,Bahan baku,True,Galang
+2026-09-01,Red Velvet,1,86000,Bahan baku,True,Galang
+2026-09-01,UHT Diamond 1000ml,12,264000,Bahan baku,True,Galang
+2026-09-01,Evaporasi,2,38000,Bahan baku,True,Galang
+2026-09-01,SKM,2,32000,Bahan baku,True,Galang
+2026-09-01,Robusta Toraja,1,195000,Bahan baku,True,Galang
+2026-09-01,Honey,1,95000,Bahan baku,True,Galang
+2026-09-03,Gula Palm,1,29600,Bahan baku,True,Galang
+2026-09-03,Evaporasi,2,37800,Bahan baku,True,Galang
+2026-09-03,Plastik Kecil,2,14000,Perlengkapan,False,Galang
+2026-09-03,Plastik Sedang,1,15000,Perlengkapan,False,Galang
+2026-09-03,Sauce Keeper 400ml,4,62000,Perlengkapan,False,Galang
+2026-09-03,Sauce Keeper 600ml,1,14000,Perlengkapan,False,Galang
+2026-09-03,Kopi,1 kg,195000,Bahan baku,True,Galang
+2026-09-03,SKM,2,120000,Bahan baku,True,Galang
+2026-09-03,Krimer,2,84000,Bahan baku,True,Galang
+2026-09-03,Evaporasi,2,40000,Bahan baku,True,Galang
+2026-09-07,Krimer,2,80000,Bahan baku,True,Galang
+2026-09-07,Briwn Sugar,4,67000,Bahan baku,True,Galang
+2026-09-07,Evaporasi,4,75000,Bahan baku,True,Galang
+2026-09-07,Sprite,2,22800,Bahan baku,True,Galang
+2026-09-05,Susu UHT Diamond 1000Ml,1 dus,225000,Bahan baku,True,Galang
+2026-09-06,Asbak,10,100000,Perlengkapan,False,Galang
+2026-09-09,Kopi 50:50,2 kg,390000,Bahan baku,True,Galang
+2026-09-09,S Steril,1,23000,Perlengkapan,False,Galang
+2026-09-09,Plastik,1,30000,Perlengkapan,False,Galang
+2026-09-09,Baterai A3,1,22000,Perlengkapan,False,Galang
+2026-09-10,Krimer,4,80000,Bahan baku,True,Galang
+2026-09-10,Roccea Peach,1,78000,Bahan baku,True,Galang
+2026-09-10,Caramel Delifru,1,100000,Bahan baku,True,Galang
+2026-09-10,Diamond UHT 1000ml /dus,1,240000,Bahan baku,True,Galang
+2026-09-13,Evaporasi,3,60000,Bahan baku,True,Galang
+2026-09-14,Kopi,3 kg,585000,Bahan baku,True,Galang
+2026-09-14,Sprite,1,11400,Bahan baku,True,Galang
+2026-09-15,Susu UHT Diamond 1000Ml,1 dus,245000,Bahan baku,True,Galang
+2026-09-15,Roccea Pandan,1,75000,Bahan baku,True,Galang
+2026-09-15,Roccea Caramel,1,75000,Bahan baku,True,Galang
+2026-09-15,Roccea Vanilla,1,75000,Bahan baku,True,Galang
+2026-09-15,Evaporasi,1,16000,Bahan baku,True,Galang
+2026-09-15,Brown Sugar,4,67200,Bahan baku,True,Galang
+2026-09-15,Creamer,1,42000,Bahan baku,True,Galang
+2026-09-15,Bensin,,20000,Transportasi,False,Galang
+2026-09-17,Evaporasi,2,40000,Bahan baku,True,Galang
+2026-09-17,Creamer 1kg,1,42000,Bahan baku,True,Galang
+2026-09-18,Susu UHT Diamond 1000Ml,1,240000,Bahan baku,True,Galang
+2026-09-18,Brown Sugar,4,67000,Bahan baku,True,Galang
+2026-09-18,Krimer,4,160000,Bahan baku,True,Galang
+2026-09-18,Evaporasi,4,64000,Bahan baku,True,Galang
+2026-09-18,Kopi,3kg,585000,Bahan baku,True,Galang
+2026-09-24,Evaporasi,2,40000,Bahan baku,True,Galang
+2026-09-25,Susu UHT Diamond 1000Ml,1,244000,Bahan baku,True,Galang
+2026-09-25,Krimer,4,160000,Bahan baku,True,Galang
+2026-09-25,Brown Sugar,4,67000,Bahan baku,True,Galang
+2026-09-25,Evaporasi,4,75600,Bahan baku,True,Galang
+2026-09-28,Roccea Pandan,1,75000,Bahan baku,True,Galang
+2026-09-28,UHT Indomilk 950ml /dus,1,220000,Bahan baku,True,Galang
+2026-09-30,Palm Sugar,2,54000,Bahan baku,True,Galang
+2026-09-30,Matcha,1,132000,Bahan baku,True,Galang
+2026-09-30,Red Velvet,1,86000,Bahan baku,True,Galang
+2026-09-30,Kopi,2 kg,390000,Bahan baku,True,Galang
+2026-09-30,Caramel Sauce,1,95000,Bahan baku,True,Galang

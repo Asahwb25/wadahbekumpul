@@ -1,0 +1,22 @@
+code,name,category,price,is_cup,is_active,data_status,source_note
+M001,Kopi Signature,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M002,Salted Caramel,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M003,Kopi Aren,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M004,Kopi Cream,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M005,Kopi Pandan,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M006,Mocha,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M007,Matcha,Non-kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M008,Red Velvet,Non-kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M009,Chocoo,Non-kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M010,Sparkline Orange,Non-kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M011,Signature Peach,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M012,Americano,Kopi,12000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M013,Banana Coffe,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M014,Butterscotch,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M015,Kopi Nakal,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M016,Kopi Vanilla,Kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M017,Vanilla,Non-kopi,15000,True,True,ASLI,Dataset DS: Master_Menu_Bersih
+M018,Cookies,Camilan,8000,False,True,ASLI,Dataset DS: Master_Menu_Bersih
+M019,Kacang,Camilan,5000,False,True,ASLI,Dataset DS: Master_Menu_Bersih
+M020,Tempe,Camilan,5000,False,True,ASLI,Dataset DS: Master_Menu_Bersih
+X001,Item Lainnya (belum dikonfirmasi),Camilan,5000,False,True,ESTIMASI,"POS: No Category Rp5.000, nama produk belum dikonfirmasi"

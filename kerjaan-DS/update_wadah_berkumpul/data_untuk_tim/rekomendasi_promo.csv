@@ -1,0 +1,18 @@
+nama_menu,kategori_label,qty,harga_jual_rp,hpp_rp,margin_pct,kuadran,margin_diskon10_pct,tambahan_qty_impas_diskon10_pct,rekomendasi
+Americano,Kopi,46,12000,5118.0,57.4,Andalan (laris & untung),52.6,21.1,Jangan didiskon; jadikan menu utama di bundling
+Red Velvet,Non-kopi,53,15000,6670.0,55.5,Andalan (laris & untung),50.6,22.0,Jangan didiskon; jadikan menu utama di bundling
+Chocoo,Non-kopi,157,15000,6880.0,54.1,Andalan (laris & untung),49.0,22.7,Jangan didiskon; jadikan menu utama di bundling
+Matcha,Non-kopi,90,15000,7024.0,53.2,Andalan (laris & untung),48.0,23.2,Jangan didiskon; jadikan menu utama di bundling
+Kopi Cream,Kopi,118,15000,9374.0,37.5,Andalan (laris & untung),30.6,36.4,Jangan didiskon; jadikan menu utama di bundling
+Sparkline Orange,Non-kopi,10,15000,6296.0,58.0,"Kandidat promo (untung, kurang laku)",53.4,20.8,Promo diskon 10% atau bundling di jam sepi
+Vanilla,Non-kopi,25,15000,6880.0,54.1,"Kandidat promo (untung, kurang laku)",49.0,22.7,Promo diskon 10% atau bundling di jam sepi
+Signature Peach,Kopi,29,15000,7460.0,50.3,"Kandidat promo (untung, kurang laku)",44.7,24.8,Promo diskon 10% atau bundling di jam sepi
+Mocha,Kopi,9,15000,9374.0,37.5,"Kandidat promo (untung, kurang laku)",30.6,36.4,Promo diskon 10% atau bundling di jam sepi
+Kopi Pandan,Kopi,46,15000,9613.0,35.9,"Laris, margin tipis",28.8,38.6,"Tanpa diskon; tekan biaya bahan (takaran/supplier), harga tetap karena pelanggan sensitif harga"
+Kopi Signature,Kopi,216,15000,9810.0,34.6,"Laris, margin tipis",27.3,40.7,"Tanpa diskon; tekan biaya bahan (takaran/supplier), harga tetap karena pelanggan sensitif harga"
+Kopi Aren,Kopi,311,15000,10088.0,32.7,"Laris, margin tipis",25.3,44.0,"Tanpa diskon; tekan biaya bahan (takaran/supplier), harga tetap karena pelanggan sensitif harga"
+Salted Caramel,Kopi,271,15000,10120.0,32.5,"Laris, margin tipis",25.0,44.4,"Tanpa diskon; tekan biaya bahan (takaran/supplier), harga tetap karena pelanggan sensitif harga"
+Kopi Vanilla,Kopi,66,15000,10390.0,30.7,"Laris, margin tipis",23.0,48.2,"Tanpa diskon; tekan biaya bahan (takaran/supplier), harga tetap karena pelanggan sensitif harga"
+Kopi Nakal,Kopi,6,15000,10088.0,32.7,Perlu evaluasi,25.3,44.0,Evaluasi resep/tampilan menu; promo hanya sebagai paket
+Banana Coffe,Kopi,24,15000,10113.0,32.6,Perlu evaluasi,25.1,44.3,Evaluasi resep/tampilan menu; promo hanya sebagai paket
+Butterscotch,Kopi,22,15000,10390.0,30.7,Perlu evaluasi,23.0,48.2,Evaluasi resep/tampilan menu; promo hanya sebagai paket
