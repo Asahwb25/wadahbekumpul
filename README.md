@@ -4,6 +4,38 @@ Monorepo aplikasi UMKM **Wadah Berkumpul** yang mengelola operasional kafe,
 serta beberapa layanan AI untuk prediksi jam ramai, rekomendasi promo,
 klasifikasi pengeluaran, dan chatbot admin.
 
+## Masalah dan Tujuan
+
+Wadah Berkumpul membutuhkan pencatatan penjualan per transaksi, rekonsiliasi
+kas, pemantauan HPP dan stok, prediksi jam ramai, serta rekomendasi promo.
+Masalah utama yang ditangani adalah pencatatan yang tidak konsisten,
+ketidakteraturan shift dan pembatalan, kesulitan menghitung HPP, serta
+perlunya prediksi operasional berdasarkan data historis.
+
+## Sumber Data
+
+- Data POS: workbook struk dan detail menu.
+- Catatan owner: HPP, harga bahan, resep, dan pengeluaran.
+- PostgreSQL/Neon: transaksi, shift, staff, stok, pengeluaran, dan kas.
+- Dataset sintetis: pengujian intent dan klasifikasi pengeluaran chatbot.
+
+## Evaluasi Singkat Model
+
+Model Jam Ramai:
+- Ridge MAE uji: 0,9693
+- Baseline historis MAE uji: 0,9666
+- Model belum mengungguli baseline secara konsisten.
+
+Model gelas harian:
+- Random Forest MAE uji: 14,6998
+- Baseline tujuh hari MAE uji: 10,7738
+- Model belum mengungguli baseline.
+
+Chatbot:
+- Intent lokal Macro-F1: 0,9819
+- Pengeluaran test A: 0,8741
+- Pengeluaran test B: 0,9500
+
 ## Arsitektur
 
 ```text
