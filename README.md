@@ -43,6 +43,10 @@ menambahkan metode pembayaran atau upgrade jika ingin tetap tanpa biaya. Periksa
 detail plan terbaru di [halaman harga Railway](https://railway.com/pricing).
 
 Dokumentasi Hasil WEB 
-1. Halaman Login
+1. **Halaman Login dan Pemilihan Akun Staff**
 ![Halaman Login](images/login.jpeg)
+Halaman ini merupakan halaman awal aplikasi yang digunakan untuk proses autentikasi pengguna. Pengguna dapat memilih akun staff yang telah terdaftar sesuai dengan identitas dan jadwal kerja masing-masing. Setelah memilih akun, pengguna diminta memasukkan PIN untuk melakukan verifikasi sebelum masuk ke aplikasi.
 
+Selain akses staff, tersedia juga pilihan **Login sebagai Admin** yang memungkinkan admin masuk menggunakan hak akses khusus untuk mengelola aplikasi.
+
+2. 
